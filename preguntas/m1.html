@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preguntas C2-M1 · En tierra: antes y después del vuelo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#071226;--panel:#0d1d38;--line:rgba(79,216,255,.35);--cyan:#4fd8ff;--txt:#e8f0fb;--mut:#a9bdd8;--green:#22c55e;--red:#ef4444}
+*{box-sizing:border-box}body{margin:0;background:var(--navy);color:var(--txt);font-family:Inter,system-ui,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:20px 16px 40px}
+.code{font-size:13px;font-weight:700;letter-spacing:.12em;color:var(--cyan)}h1{margin:4px 0 14px;font-size:26px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+nav a{padding:10px 14px;border-radius:999px;border:1px solid var(--line);color:var(--txt);text-decoration:none;font-weight:700;font-size:14px;min-height:44px;display:inline-flex;align-items:center}
+nav a[aria-current=page]{background:var(--cyan);color:var(--navy);border-color:var(--cyan)}
+.q{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
+.q h2{font-size:17px;margin:0 0 12px;line-height:1.4}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;padding:12px 14px;min-height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.04);color:var(--txt);font:600 15px Inter;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--cyan)}
+.opt.ok{background:rgba(34,197,94,.18);border-color:var(--green)}.opt.bad{background:rgba(239,68,68,.18);border-color:var(--red)}
+.fb{display:none;margin-top:10px;font-size:14px;line-height:1.5;color:var(--mut)}.fb.show{display:block}.fb b{color:var(--txt)}
+.rep{display:inline-block;margin-top:6px;padding:4px 10px;border-radius:999px;background:rgba(34,197,94,.15);color:#86efac;font-weight:700;font-size:13px}
+.score{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;font-size:16px}
+button.reset{margin-top:10px;min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--cyan);color:var(--navy);font:800 15px Inter;cursor:pointer}
+footer{text-align:right;color:var(--mut);font-size:12px;margin-top:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="code">C2 · M1 · EN TIERRA: ANTES Y DESPUÉS DEL VUELO</div>
+  <h1 id="h">Preguntas</h1>
+  <nav id="nav" aria-label="Lecciones"></nav>
+  <div id="qs"></div>
+  <div class="score" id="score" aria-live="polite"></div>
+  <footer>Maniobras · Piloto en USA · Freddy Sandoval</footer>
+</div>
+<script>
+const Q = {"L1": ["Inspección prevuelo", [["¿Qué documentos deben estar a bordo del avión?", ["Solo la licencia del piloto", "Certificado de aeronavegabilidad, registro, manual con limitaciones y peso y balance", "La bitácora del motor y la factura de combustible", "El plan de vuelo y la carta"], 1, "Aeronavegabilidad, registro, manual (POH) con las limitaciones y peso y balance.", "Video + Teoría"], ["Un avión de instrucción o de alquiler necesita, además de la anual…", ["Inspección de 50 horas", "Inspección de 100 horas", "Inspección cada 30 días", "Nada más"], 1, "Si se usa para instrucción pagada o alquiler, también la de 100 horas.", "Video + Teoría"], ["¿Para qué drenas los tanques de combustible?", ["Para medir la cantidad", "Para buscar agua y sedimentos y revisar el color", "Para enfriar el motor", "Para vaciar el tanque"], 1, "El drenaje muestra agua, sedimentos y el color correcto del combustible.", "Video"], ["En el Cessna 172 (ala alta), ¿cómo ves el combustible en los tanques?", ["Desde la cabina, mirando hacia arriba", "Con una escalera, en las tapas encima del ala", "Por debajo del ala", "No se puede ver"], 1, "Las tapas están encima del ala alta: necesitas una escalera.", "Video"], ["Encuentras una muesca en la hélice. ¿Qué haces?", ["La ignoras si es pequeña", "No vuelas y consultas al instructor o al mecánico", "Vuelas con cuidado", "La lijas tú mismo"], 1, "Si algo no está bien, no vueles. Decide si el avión es apto.", "Video + Teoría"]]], "L2": ["Manejo de la cabina y listas de chequeo", [["¿Qué debe estar a la mano antes de arrancar?", ["Solo el teléfono", "Lista de chequeo, carta o tableta y linterna", "La bitácora del motor", "Nada; se busca en vuelo"], 1, "Organiza la cabina antes de arrancar para no buscar cosas en vuelo.", "Video"], ["¿Qué incluye el briefing a los pasajeros?", ["El precio del vuelo", "Cinturones, ventilación, extintor, puertas y silencio en momentos críticos", "Cómo volar el avión", "El pronóstico de la semana"], 1, "Cinturones, ventilación, extintor, salida y silencio en el despegue y el aterrizaje.", "Video + Teoría"], ["¿Cuántas puertas tiene el Piper PA-28-140 y dónde?", ["Dos, una a cada lado", "Una, a la derecha", "Una, a la izquierda", "Ninguna; se entra por arriba"], 1, "Una sola puerta, a la derecha, con seguro arriba y manija.", "Video"], ["¿Cuándo usas «leer y hacer» con la lista de chequeo?", ["En una emergencia", "Cuando no hay prisa, como antes de arrancar", "Nunca", "Solo en vuelo nocturno"], 1, "Leer y hacer cuando hay tiempo; flujo y luego confirmar cuando hay más trabajo.", "Video + Teoría"], ["En una emergencia, ¿qué haces primero?", ["Leer toda la lista", "Los puntos de memoria, y luego la lista", "Llamar a la escuela", "Nada"], 1, "Primero los puntos de memoria; después confirmas con la lista.", "Video"]]], "L3": ["Arranque del motor", [["¿Qué dices en voz alta antes de arrancar?", ["«¡Listo!»", "«¡Hélice libre!»", "«¡Contacto!» sin mirar", "Nada"], 1, "Revisas el área y avisas: ¡hélice libre!", "Video"], ["¿Qué tipo de motor tiene el Cessna 172S?", ["Carburador", "Inyección de combustible", "Turbina", "Diésel"], 1, "El C172S tiene inyección; el PA-28-140 tiene carburador.", "Video + Teoría"], ["En el C172S, ¿cómo se ceba el motor?", ["Con el cebador manual", "Bomba auxiliar ON y mezcla rica 3 a 5 segundos", "Abriendo todo el acelerador", "No se ceba nunca"], 1, "Bomba auxiliar ON, mezcla rica 3 a 5 s, luego mezcla cortada y bomba OFF.", "Video"], ["Si el motor está ahogado, ¿qué haces?", ["Más cebado", "Mezcla cortada, acelerador abierto y arrancas", "Esperas una hora", "Mezcla rica y acelerador cerrado"], 1, "Mezcla cortada y acelerador abierto; al arrancar, reduce y lleva la mezcla a rico.", "Video + Teoría"], ["Después del arranque, ¿en cuánto tiempo debe subir la presión de aceite?", ["En unos 30 segundos", "En 5 minutos", "Al despegar", "No importa"], 0, "Si no sube en unos 30 segundos, apaga el motor.", "Video"]]], "L4": ["Rodaje y uso de los controles con viento", [["¿Cuándo pruebas los frenos?", ["Antes de arrancar", "Apenas el avión empieza a moverse", "En la pista", "Nunca"], 1, "Prueba los frenos apenas se mueva.", "Video"], ["¿A qué velocidad se rueda normalmente?", ["La de una persona caminando rápido", "30 nudos", "La más rápida posible", "La velocidad de rotación"], 0, "Rueda despacio y controla la velocidad con la potencia, no con los frenos.", "Video"], ["Viento de frente por la izquierda. ¿Cómo pones el yugo?", ["Hacia adelante y a la derecha", "Hacia la izquierda (hacia el viento), elevador neutro", "Atrás y a la derecha", "Centrado"], 1, "Con viento de frente, yugo hacia el viento.", "Video + Teoría"], ["Viento de cola por la derecha. ¿Cómo pones el yugo?", ["Atrás y a la derecha", "Adelante y a la izquierda (alejado del viento)", "Adelante y a la derecha", "Centrado"], 1, "Con viento de cola: yugo adelante y alejado del viento.", "Video + Teoría"], ["¿Qué indica la marca de espera (dos líneas continuas y dos discontinuas)?", ["Que puedes cruzar sin parar", "Dónde te detienes antes de la pista", "El final de la plataforma", "Un área de estacionamiento"], 1, "Te detienes antes de la marca y no la cruzas sin autorización.", "Video"]]], "L5": ["Chequeo antes del despegue", [["¿Dónde haces la prueba de motor?", ["En la pista activa", "En el área de prueba, contra el viento y sin piedras", "En la plataforma, frente al hangar", "En la calle de rodaje, en movimiento"], 1, "Área de prueba, nariz contra el viento, pavimento limpio, sin soplar a otros.", "Video"], ["¿A cuántas RPM se prueban los magnetos en el C172S?", ["1,000 RPM", "1,800 RPM", "2,000 RPM", "2,400 RPM"], 1, "C172S: 1,800 RPM. El PA-28-140 usa 2,000 RPM.", "Video + Teoría"], ["En el C172S, ¿cuál es la caída máxima por magneto?", ["50 RPM", "100 RPM", "150 RPM", "300 RPM"], 2, "Máximo 150 RPM por magneto y 50 RPM de diferencia entre los dos.", "Video + Teoría"], ["En el PA-28-140, aplicas el carb heat y las RPM bajan, y luego suben un poco. ¿Qué significa?", ["Falla de magneto", "Había hielo en el carburador", "La mezcla está pobre", "Todo es normal y no significa nada"], 1, "Si suben después de bajar, el calor derritió hielo del carburador.", "Video"], ["Algo no da los números en la prueba. ¿Qué haces?", ["Despegas y lo revisas en vuelo", "Regresas a la plataforma", "Repites hasta que salga", "Lo ignoras"], 1, "Nunca despegues con una duda: regresa.", "Video + Teoría"]]], "L6": ["Después del aterrizaje, estacionar y asegurar", [["Después de salir de la pista, ¿dónde te detienes para la lista?", ["Sobre la marca de espera", "Después de cruzar completamente la marca de espera", "En la pista", "En la plataforma solamente"], 1, "Cruza completamente la marca de espera y luego haz la lista.", "Video"], ["¿Con qué control se apaga el motor?", ["Con la llave de magnetos", "Con la mezcla cortada", "Con el máster", "Con el acelerador"], 1, "Mezcla cortada; después magnetos OFF, llave fuera y máster OFF.", "Video"], ["¿Dónde se amarra el avión?", ["Solo en la cola", "En las dos alas y la cola", "Solo en la rueda de nariz", "No se amarra"], 1, "Amarres en las dos alas y la cola, más calzas.", "Video"], ["¿Qué va en el tubo pitot al estacionar?", ["Nada", "La cubierta del pitot", "Cinta adhesiva", "Un trapo"], 1, "La cubierta del pitot evita insectos y agua.", "Video"], ["¿Qué anotas al terminar?", ["Nada", "Las horas del vuelo y cualquier falla", "Solo la hora de salida", "El clima"], 1, "Horas en la bitácora y reporta cualquier falla al mecánico o a la escuela.", "Video + Teoría"]]]};
+const keys = Object.keys(Q);
+function shuffle(a, seed) { const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647; const b = a.map((x, i) => [x, i]); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; }
+let cur, answers;
+function show() {
+  cur = keys.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'L1'; answers = {};
+  const [title, qs] = Q[cur];
+  document.getElementById('h').textContent = `${cur} · ${title}`;
+  document.getElementById('nav').innerHTML = keys.map(k => `<a href="#${k}" ${k === cur ? 'aria-current="page"' : ''}>${k} · ${Q[k][0]}</a>`).join('');
+  const box = document.getElementById('qs'); box.innerHTML = '';
+  qs.forEach(([text, opts, ok, why, part], qi) => {
+    const d = document.createElement('div'); d.className = 'q';
+    d.innerHTML = `<h2>${qi + 1}. ${text}</h2>`;
+    const fb = document.createElement('div'); fb.className = 'fb';
+    shuffle(opts, 7 + qi * 31 + cur.charCodeAt(1) * 13).forEach(([o, i]) => { const b = document.createElement('button'); b.className = 'opt'; b.textContent = o;
+      b.onclick = () => { d.querySelectorAll('.opt').forEach(x => x.disabled = true); const right = i === ok; b.classList.add(right ? 'ok' : 'bad');
+        if (!right) d.querySelectorAll('.opt').forEach(x => { if (x.textContent === opts[ok]) x.classList.add('ok'); });
+        fb.innerHTML = `<b>${right ? 'Correcto.' : 'No es correcto.'}</b> ${why}` + (right ? '' : `<br><span class="rep">Repasa: C2 · M1 · ${cur} ${title} → ${part}</span>`); fb.classList.add('show');
+        answers[qi] = right; score(); };
+      d.appendChild(b); });
+    d.appendChild(fb); box.appendChild(d); });
+  score();
+}
+function score() { const n = Object.keys(answers).length, c = Object.values(answers).filter(Boolean).length, t = Q[cur][1].length;
+  const el = document.getElementById('score');
+  el.innerHTML = n < t ? `Respondidas ${n} de ${t}` : `<b>Resultado: ${c} de ${t}.</b> ${c === t ? '¡Excelente! Pasa a la siguiente lección.' : 'Repasa las partes indicadas y vuelve a intentarlo.'}<br><button class="reset" onclick="show()">Intentar de nuevo</button>`; }
+addEventListener('hashchange', show); show();
+</script>
+</body>
+</html>
