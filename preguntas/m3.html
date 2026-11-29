@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preguntas C2-M3 · Vuelo lento y pérdidas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#071226;--panel:#0d1d38;--line:rgba(79,216,255,.35);--cyan:#4fd8ff;--txt:#e8f0fb;--mut:#a9bdd8;--green:#22c55e;--red:#ef4444}
+*{box-sizing:border-box}body{margin:0;background:var(--navy);color:var(--txt);font-family:Inter,system-ui,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:20px 16px 40px}
+.code{font-size:13px;font-weight:700;letter-spacing:.12em;color:var(--cyan)}h1{margin:4px 0 14px;font-size:26px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+nav a{padding:10px 14px;border-radius:999px;border:1px solid var(--line);color:var(--txt);text-decoration:none;font-weight:700;font-size:14px;min-height:44px;display:inline-flex;align-items:center}
+nav a[aria-current=page]{background:var(--cyan);color:var(--navy);border-color:var(--cyan)}
+.q{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
+.q h2{font-size:17px;margin:0 0 12px;line-height:1.4}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;padding:12px 14px;min-height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.04);color:var(--txt);font:600 15px Inter;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--cyan)}
+.opt.ok{background:rgba(34,197,94,.18);border-color:var(--green)}.opt.bad{background:rgba(239,68,68,.18);border-color:var(--red)}
+.fb{display:none;margin-top:10px;font-size:14px;line-height:1.5;color:var(--mut)}.fb.show{display:block}.fb b{color:var(--txt)}
+.rep{display:inline-block;margin-top:6px;padding:4px 10px;border-radius:999px;background:rgba(34,197,94,.15);color:#86efac;font-weight:700;font-size:13px}
+.score{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;font-size:16px}
+button.reset{margin-top:10px;min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--cyan);color:var(--navy);font:800 15px Inter;cursor:pointer}
+footer{text-align:right;color:var(--mut);font-size:12px;margin-top:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="code">C2 · M3 · VUELO LENTO Y PÉRDIDAS</div>
+  <h1 id="h">Preguntas</h1>
+  <nav id="nav" aria-label="Lecciones"></nav>
+  <div id="qs"></div>
+  <div class="score" id="score" aria-live="polite"></div>
+  <footer>Maniobras · Piloto en USA · Freddy Sandoval</footer>
+</div>
+<script>
+const Q = {"L1": ["Vuelo lento", [["¿Qué pide el ACS del piloto privado en vuelo lento?", ["Volar con la bocina sonando todo el tiempo", "Una velocidad a la que cualquier aumento del ángulo de ataque, del factor de carga o reducción de potencia haría sonar la alarma", "Volar a VY", "Volar 20 nudos por encima de la pérdida"], 1, "Se vuela justo antes de la alarma, sin que suene.", "Video + Teoría"], ["¿Cuál es la tolerancia de velocidad en vuelo lento (piloto privado)?", ["±10 kt", "+10/−0 kt", "±5 kt", "+0/−10 kt"], 1, "Velocidad +10/−0 kt; altitud ±100 ft; rumbo ±10°; inclinación ±10°.", "Video + Simulación"], ["En vuelo lento, para mantener la altitud volando más despacio necesitas…", ["Menos potencia", "Más potencia", "La misma potencia", "Flaps arriba"], 1, "Detrás de la curva de potencia, más lento requiere más potencia.", "Video"], ["¿Cuál es la velocidad de pérdida sin flaps (VS1) del Cessna 172S?", ["40 KIAS", "44 KIAS", "48 KIAS", "50 KIAS"], 2, "48 KIAS en el C172S; 56 en el PA-28-140 Cherokee. Con flaps: 40 y 48.", "Video + Teoría"], ["¿Cuál es un error común en vuelo lento?", ["Mantener la bola centrada", "Mirar solo el velocímetro y perder altitud", "Compensar el avión", "Despejar el área"], 1, "Afuera-adentro-afuera; vigila altitud y velocidad, no solo un instrumento.", "Video"]]], "L2": ["Pérdida sin potencia", [["¿Qué causa una pérdida?", ["Volar por debajo de cierta velocidad, siempre", "Superar el ángulo de ataque crítico", "Reducir la potencia", "Inclinar más de 30°"], 1, "La pérdida ocurre al pasar el ángulo de ataque crítico, a cualquier velocidad y actitud.", "Video"], ["La pérdida sin potencia simula una situación de…", ["Despegue", "Aproximación y aterrizaje", "Crucero", "Rodaje"], 1, "Configuración de aproximación: lento, con flaps y poca potencia.", "Video"], ["¿Cuál es el primer paso de la recuperación?", ["Aplicar potencia completa", "Reducir el ángulo de ataque bajando la nariz", "Subir los flaps", "Nivelar las alas"], 1, "Primero reducir el ángulo de ataque; luego alas niveladas, potencia y flaps por etapas.", "Video + Simulación"], ["Según el ACS del piloto privado, ¿cuándo se recupera?", ["Al primer sonido de la bocina", "En cuanto ocurre la pérdida completa", "Después de perder 500 ft", "Cuando el instructor lo indique"], 1, "Reconocer las señales de la pérdida inminente y recuperar al ocurrir la pérdida completa.", "Video + Teoría"], ["¿Desde qué altura mínima se deben completar estas maniobras?", ["500 ft AGL", "1,000 ft AGL", "1,500 ft AGL", "3,000 ft AGL"], 2, "Elige una altitud que permita completarlas por encima de 1,500 ft AGL.", "Video"]]], "L3": ["Pérdida con potencia", [["La pérdida con potencia simula…", ["La aproximación", "El despegue y el ascenso", "El rodaje", "El descenso en crucero"], 1, "Nariz alta y potencia de despegue, como en el despegue y el ascenso.", "Video"], ["¿Qué potencia se usa como mínimo para la pérdida con potencia?", ["La de ralentí", "No menos del 65% de la disponible", "50%", "La de crucero"], 1, "Potencia de despegue o no menos del 65% de la disponible.", "Video + Teoría"], ["Con la nariz alta y mucha potencia, ¿qué pedal necesitas?", ["Izquierdo", "Derecho", "Ninguno", "Los dos"], 1, "Las tendencias a la izquierda se corrigen con pedal derecho.", "Video + Simulación"], ["Si la pérdida ocurre descoordinada, ¿qué pasa?", ["Nada", "Un ala cae primero", "El motor se apaga", "La nariz sube más"], 1, "Una pérdida descoordinada hace caer un ala y puede llevar a una barrena.", "Video"], ["En viraje, ¿qué inclinación máxima se usa en estas pérdidas (piloto privado)?", ["10°", "20° (±10°)", "45°", "60°"], 1, "No más de 20°, con un margen de ±10°.", "Video + Teoría"]]], "L4": ["Pérdidas de demostración", [["¿Qué pasa con la velocidad de pérdida en un viraje de 60°?", ["Baja", "No cambia", "Sube alrededor de 41%", "Se duplica"], 2, "Con 2 G, la velocidad de pérdida se multiplica por √2 ≈ 1.41.", "Video + Simulación"], ["En una pérdida acelerada, ¿qué haces primero?", ["Nivelar las alas", "Soltar la presión hacia atrás", "Reducir la potencia", "Pisar pedal contrario"], 1, "Primero reduce el ángulo de ataque (suelta la presión), luego nivela.", "Video + Simulación"], ["La pérdida con controles cruzados es típica en…", ["El despegue", "El viraje de base a final", "El crucero", "El rodaje"], 1, "Pedal hacia adentro, alerón contrario y tirar: el ala de adentro entra en pérdida primero.", "Video"], ["¿Cómo se evita la pérdida con controles cruzados?", ["Pisando más pedal hacia adentro", "Volando coordinado; si te pasas, corrige o da motor y al aire", "Inclinando 60°", "Bajando flaps"], 1, "Viraje coordinado y, si te pasas del final, motor y al aire.", "Video"], ["En la pérdida por compensador, al aplicar potencia en un motor y al aire…", ["La nariz baja", "La nariz sube mucho", "No pasa nada", "El avión rueda a la derecha"], 1, "Con el compensador atrás, la nariz sube: empuja y compensa hacia adelante.", "Video"]]], "L5": ["Conciencia de barrena", [["¿Qué hace falta para una barrena?", ["Solo velocidad alta", "Pérdida y guiñada", "Solo inclinación", "Flaps abajo"], 1, "Una barrena es una pérdida agravada con rotación: pérdida + guiñada.", "Video"], ["¿Qué significa la «R» de PARE?", ["Reducir la potencia", "Timón (rudder) completo contrario a la rotación", "Retraer flaps", "Radio"], 1, "Potencia ralentí · Alerones neutrales · Rudder contrario · Elevador adelante.", "Video + Simulación"], ["¿Cuáles son las fases de una barrena?", ["Entrada, crucero y salida", "Incipiente, desarrollada y recuperación", "Pérdida, picado y viraje", "Solo una"], 1, "Incipiente, desarrollada y recuperación.", "Video"], ["¿El Piper PA-28-140 Cherokee permite barrenas intencionales?", ["Sí, siempre", "Sí, en categoría utility y solo con flaps arriba", "No, tiene una placa que las prohíbe", "Solo con flaps abajo"], 1, "El Cherokee 140 las tiene aprobadas en categoría utility, solo con flaps arriba (Piper SB 753). El Warrior, en cambio, tiene una placa que las prohíbe. Revisa siempre el POH y las placas.", "Video + Teoría"], ["¿Cuál es la mejor defensa contra la barrena?", ["Volar siempre rápido", "La prevención: volar coordinado y reconocer las señales de la pérdida", "Usar flaps", "Volar alto"], 1, "Coordinación, sobre todo lento y cerca del suelo, y reconocer la pérdida a tiempo.", "Video"]]]};
+const keys = Object.keys(Q);
+function shuffle(a, seed) { const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647; const b = a.map((x, i) => [x, i]); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; }
+let cur, answers;
+function show() {
+  cur = keys.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'L1'; answers = {};
+  const [title, qs] = Q[cur];
+  document.getElementById('h').textContent = `${cur} · ${title}`;
+  document.getElementById('nav').innerHTML = keys.map(k => `<a href="#${k}" ${k === cur ? 'aria-current="page"' : ''}>${k} · ${Q[k][0]}</a>`).join('');
+  const box = document.getElementById('qs'); box.innerHTML = '';
+  qs.forEach(([text, opts, ok, why, part], qi) => {
+    const d = document.createElement('div'); d.className = 'q';
+    d.innerHTML = `<h2>${qi + 1}. ${text}</h2>`;
+    const fb = document.createElement('div'); fb.className = 'fb';
+    shuffle(opts, 7 + qi * 31 + cur.charCodeAt(1) * 13).forEach(([o, i]) => { const b = document.createElement('button'); b.className = 'opt'; b.textContent = o;
+      b.onclick = () => { d.querySelectorAll('.opt').forEach(x => x.disabled = true); const right = i === ok; b.classList.add(right ? 'ok' : 'bad');
+        if (!right) d.querySelectorAll('.opt').forEach(x => { if (x.textContent === opts[ok]) x.classList.add('ok'); });
+        fb.innerHTML = `<b>${right ? 'Correcto.' : 'No es correcto.'}</b> ${why}` + (right ? '' : `<br><span class="rep">Repasa: C2 · M3 · ${cur} ${title} → ${part}</span>`); fb.classList.add('show');
+        answers[qi] = right; score(); };
+      d.appendChild(b); });
+    d.appendChild(fb); box.appendChild(d); });
+  score();
+}
+function score() { const n = Object.keys(answers).length, c = Object.values(answers).filter(Boolean).length, t = Q[cur][1].length;
+  const el = document.getElementById('score');
+  el.innerHTML = n < t ? `Respondidas ${n} de ${t}` : `<b>Resultado: ${c} de ${t}.</b> ${c === t ? '¡Excelente! Pasa a la siguiente lección.' : 'Repasa las partes indicadas y vuelve a intentarlo.'}<br><button class="reset" onclick="show()">Intentar de nuevo</button>`; }
+addEventListener('hashchange', show); show();
+</script>
+</body>
+</html>

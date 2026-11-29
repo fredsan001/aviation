@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preguntas C2-M2 · Las cuatro maniobras básicas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#071226;--panel:#0d1d38;--line:rgba(79,216,255,.35);--cyan:#4fd8ff;--txt:#e8f0fb;--mut:#a9bdd8;--green:#22c55e;--red:#ef4444}
+*{box-sizing:border-box}body{margin:0;background:var(--navy);color:var(--txt);font-family:Inter,system-ui,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:20px 16px 40px}
+.code{font-size:13px;font-weight:700;letter-spacing:.12em;color:var(--cyan)}h1{margin:4px 0 14px;font-size:26px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+nav a{padding:10px 14px;border-radius:999px;border:1px solid var(--line);color:var(--txt);text-decoration:none;font-weight:700;font-size:14px;min-height:44px;display:inline-flex;align-items:center}
+nav a[aria-current=page]{background:var(--cyan);color:var(--navy);border-color:var(--cyan)}
+.q{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
+.q h2{font-size:17px;margin:0 0 12px;line-height:1.4}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;padding:12px 14px;min-height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.04);color:var(--txt);font:600 15px Inter;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--cyan)}
+.opt.ok{background:rgba(34,197,94,.18);border-color:var(--green)}.opt.bad{background:rgba(239,68,68,.18);border-color:var(--red)}
+.fb{display:none;margin-top:10px;font-size:14px;line-height:1.5;color:var(--mut)}.fb.show{display:block}.fb b{color:var(--txt)}
+.rep{display:inline-block;margin-top:6px;padding:4px 10px;border-radius:999px;background:rgba(34,197,94,.15);color:#86efac;font-weight:700;font-size:13px}
+.score{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;font-size:16px}
+button.reset{margin-top:10px;min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--cyan);color:var(--navy);font:800 15px Inter;cursor:pointer}
+footer{text-align:right;color:var(--mut);font-size:12px;margin-top:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="code">C2 · M2 · LAS CUATRO MANIOBRAS BÁSICAS</div>
+  <h1 id="h">Preguntas</h1>
+  <nav id="nav" aria-label="Lecciones"></nav>
+  <div id="qs"></div>
+  <div class="score" id="score" aria-live="polite"></div>
+  <footer>Maniobras · Piloto en USA · Freddy Sandoval</footer>
+</div>
+<script>
+const Q = {"L1": ["Actitud y potencia", [["¿Qué produce el rendimiento del avión (velocidad y velocidad vertical)?", ["Solo la potencia", "La actitud más la potencia", "Solo el compensador", "La posición de los flaps"], 1, "Actitud + potencia = rendimiento. Si mantienes las dos, el resultado se repite.", "Video + Teoría"], ["¿Con qué control cambias el cabeceo?", ["Alerones", "Timón de dirección", "Elevador", "Acelerador"], 2, "El elevador sube o baja la nariz (cabeceo).", "Video"], ["¿Cuál es el método correcto para controlar la actitud?", ["Mirar los instrumentos todo el tiempo", "Afuera para fijar la actitud, adentro para confirmar, y afuera otra vez", "Mirar solo afuera, nunca los instrumentos", "Mirar el altímetro y corregir con potencia"], 1, "La mayor parte del tiempo afuera; unos segundos adentro para confirmar.", "Video + Simulación"], ["En el Piper PA-28 (ala baja), ¿qué zona tapa el ala?", ["Hacia arriba", "Hacia abajo", "Hacia el frente", "Ninguna"], 1, "El ala baja tapa lo que está debajo; en el C172 el ala alta tapa hacia arriba.", "Video"], ["Con potencia de ascenso, ¿qué controla principalmente la velocidad?", ["El acelerador", "La actitud (cabeceo)", "El compensador de timón", "Los flaps"], 1, "Con potencia fija, la nariz controla la velocidad: más nariz arriba, menos velocidad.", "Simulación"]]], "L2": ["Vuelo recto y nivelado", [["¿Cuál es la referencia principal para mantener el nivel?", ["La aguja de velocidad vertical", "La imagen del capó contra el horizonte", "El tacómetro", "El indicador de rumbo"], 1, "Mantén siempre la misma imagen del capó contra el horizonte.", "Video + Teoría"], ["¿En qué orden se usa el compensador?", ["Primero el compensador, después la actitud", "Primero la actitud con el control, después el compensador", "Solo el compensador, sin tocar el control", "Se compensa antes de despegar y no se toca más"], 1, "Fija la actitud con el control y luego quita la presión con el compensador.", "Video + Simulación"], ["Vas recto y nivelado. ¿Qué indica el variómetro (VSI)?", ["500 ft/min", "Cero", "Depende de la potencia", "−500 ft/min"], 1, "En vuelo nivelado la velocidad vertical es cero.", "Teoría"], ["¿Cuál es un error común?", ["Hacer correcciones pequeñas", "Perseguir la aguja de velocidad vertical", "Usar un punto lejano para el rumbo", "Compensar el avión"], 1, "La aguja tiene retraso: corrige la actitud afuera y deja que se estabilice.", "Video"], ["¿Qué tolerancias de altitud y velocidad piden muchas tareas del ACS?", ["±50 ft y ±5 kt", "±100 ft y ±10 kt", "±200 ft y ±20 kt", "±300 ft y ±15 kt"], 1, "Muchas tareas usan ±100 ft y ±10 kt; practícalas desde ahora.", "Video + Teoría"]]], "L3": ["Ascensos y nivelar", [["¿Cuál es el orden para entrar en ascenso?", ["Potencia, actitud, compensador", "Actitud, potencia, compensador", "Compensador, potencia, actitud", "Actitud, compensador, potencia"], 1, "APT: actitud, potencia, compensador.", "Video + Teoría"], ["¿Cuál es la VY del Piper PA-28-140 Cherokee (en nudos)?", ["64 KIAS", "69 KIAS", "74 KIAS", "79 KIAS"], 2, "VY = 74 KIAS en el Cherokee 140 (85 mph en su POH) y también 74 en el C172S. Verifica la lista de chequeo de tu escuela.", "Video + Teoría"], ["En ascenso, con mucha potencia y poca velocidad, ¿qué pedal necesitas?", ["Izquierdo", "Derecho", "Ninguno", "Los dos"], 1, "Las tendencias a la izquierda se corrigen con pedal derecho: pisa la bola.", "Video + Simulación"], ["Subes a 500 ft/min. ¿Cuándo empiezas a nivelar?", ["Al llegar a la altitud", "Unos 50 ft antes", "Unos 200 ft antes", "Unos 10 ft después"], 1, "Anticipa ≈10 % de la velocidad vertical: 500 ft/min → 50 ft.", "Video + Simulación"], ["Al nivelar desde un ascenso, ¿cuándo reduces la potencia?", ["Antes de bajar la nariz", "Cuando el avión ya aceleró a crucero", "Nunca", "Al mismo tiempo que subes la nariz"], 1, "Nariz a crucero, deja que acelere, luego reduce y compensa.", "Video + Simulación"]]], "L4": ["Descensos y nivelar", [["En un descenso en crucero, ¿qué haces primero?", ["Bajar la nariz sin tocar la potencia", "Reducir la potencia", "Bajar flaps", "Subir la nariz"], 1, "Reduce la potencia y ajusta la actitud para mantener la velocidad.", "Video + Teoría"], ["¿Cuál es la velocidad de mejor planeo del Cessna 172S?", ["62 KIAS", "68 KIAS", "73 KIAS", "79 KIAS"], 1, "68 KIAS en el C172S; 69 en el PA-28-140 Cherokee.", "Video + Teoría"], ["¿Cuál de los dos aviones de ejemplo tiene carburador y usa carb heat?", ["Cessna 172S", "Piper PA-28-140 Cherokee", "Los dos", "Ninguno"], 1, "El PA-28-140 es carburado; el C172S tiene inyección.", "Video + Teoría"], ["Con los flaps abajo, el descenso es…", ["Más plano y más rápido", "Más empinado sin ganar velocidad", "Igual que sin flaps", "Imposible"], 1, "Los flaps permiten bajar más empinado sin aumentar la velocidad.", "Video"], ["Bajas a 500 ft/min hacia 3,500 ft. ¿Cuándo empiezas a nivelar?", ["A 3,550 ft", "A 3,500 ft", "A 3,450 ft", "A 3,700 ft"], 0, "Anticipa ≈10 %: 50 ft antes, a 3,550 ft.", "Simulación"]]], "L5": ["Virajes coordinados", [["¿Qué hace virar al avión?", ["El timón de dirección", "La componente horizontal de la sustentación", "El peso", "La potencia"], 1, "La sustentación inclinada tiene una componente horizontal que lo hace virar.", "Video"], ["Inclinas a la derecha solo con alerón y la nariz se va a la izquierda. ¿Cómo se llama?", ["Factor P", "Guiñada adversa", "Torque", "Tendencia a sobreinclinarse"], 1, "Es la guiñada adversa; se corrige con pedal hacia el lado del viraje.", "Video + Simulación"], ["En un viraje nivelado, ¿qué necesitas para no perder altitud?", ["Empujar un poco", "Un poco de presión hacia atrás", "Reducir potencia", "Pedal contrario"], 1, "Hay menos sustentación vertical; compensa con presión hacia atrás.", "Video + Simulación"], ["¿Qué viraje tiende a inclinarse más por sí solo?", ["Suave (menos de ~20°)", "Medio (20°–45°)", "Pronunciado (45° o más)", "Ninguno"], 2, "En el pronunciado aparece la tendencia a sobreinclinarse: alerón contrario.", "Video + Teoría"], ["Viras con 20° y quieres salir en rumbo 090. ¿Cuándo empiezas a nivelar?", ["En 090", "Unos 10° antes (080)", "Unos 30° antes", "Unos 10° después"], 1, "Anticipa ≈ la mitad de la inclinación: 10° antes.", "Video + Simulación"]]], "L6": ["Virajes en ascenso y descenso", [["¿Qué inclinación conviene en un viraje en ascenso?", ["Suave, por ejemplo 15°–20°", "45°", "60°", "No importa"], 0, "En ascenso vas más lento: inclinación suave.", "Video + Simulación"], ["En un viraje en descenso, ¿qué tiende a aumentar?", ["La altitud", "La velocidad y la inclinación", "Las RPM", "Nada"], 1, "Controla la velocidad con la actitud y vigila que la inclinación no crezca.", "Video"], ["En un viraje en ascenso llegas al rumbo antes que a la altitud. ¿Qué haces?", ["Sigues virando", "Nivelas las alas y sigues ascendiendo", "Nivelas todo", "Reduces potencia"], 1, "Rumbo primero → alas niveladas y sigue el ascenso.", "Video + Simulación"], ["Llegas a la altitud antes que al rumbo. ¿Qué haces?", ["Nivelas y sigues virando", "Sigues ascendiendo", "Nivelas las alas", "Aceleras a fondo"], 0, "Altitud primero → nivela y sigue virando hasta el rumbo.", "Simulación"], ["¿Cuáles son las cuatro maniobras básicas?", ["Despegue, ascenso, crucero, aterrizaje", "Recto y nivelado, ascensos, descensos y virajes", "Pérdidas, barrenas, virajes y planeos", "Rodaje, despegue, patrón y aterrizaje"], 1, "Todo lo demás es una combinación de estas cuatro.", "Video"]]]};
+const keys = Object.keys(Q);
+function shuffle(a, seed) { const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647; const b = a.map((x, i) => [x, i]); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; }
+let cur, answers;
+function show() {
+  cur = keys.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'L1'; answers = {};
+  const [title, qs] = Q[cur];
+  document.getElementById('h').textContent = `${cur} · ${title}`;
+  document.getElementById('nav').innerHTML = keys.map(k => `<a href="#${k}" ${k === cur ? 'aria-current="page"' : ''}>${k} · ${Q[k][0]}</a>`).join('');
+  const box = document.getElementById('qs'); box.innerHTML = '';
+  qs.forEach(([text, opts, ok, why, part], qi) => {
+    const d = document.createElement('div'); d.className = 'q';
+    d.innerHTML = `<h2>${qi + 1}. ${text}</h2>`;
+    const fb = document.createElement('div'); fb.className = 'fb';
+    shuffle(opts, 7 + qi * 31 + cur.charCodeAt(1) * 13).forEach(([o, i]) => { const b = document.createElement('button'); b.className = 'opt'; b.textContent = o;
+      b.onclick = () => { d.querySelectorAll('.opt').forEach(x => x.disabled = true); const right = i === ok; b.classList.add(right ? 'ok' : 'bad');
+        if (!right) d.querySelectorAll('.opt').forEach(x => { if (x.textContent === opts[ok]) x.classList.add('ok'); });
+        fb.innerHTML = `<b>${right ? 'Correcto.' : 'No es correcto.'}</b> ${why}` + (right ? '' : `<br><span class="rep">Repasa: C2 · M2 · ${cur} ${title} → ${part}</span>`); fb.classList.add('show');
+        answers[qi] = right; score(); };
+      d.appendChild(b); });
+    d.appendChild(fb); box.appendChild(d); });
+  score();
+}
+function score() { const n = Object.keys(answers).length, c = Object.values(answers).filter(Boolean).length, t = Q[cur][1].length;
+  const el = document.getElementById('score');
+  el.innerHTML = n < t ? `Respondidas ${n} de ${t}` : `<b>Resultado: ${c} de ${t}.</b> ${c === t ? '¡Excelente! Pasa a la siguiente lección.' : 'Repasa las partes indicadas y vuelve a intentarlo.'}<br><button class="reset" onclick="show()">Intentar de nuevo</button>`; }
+addEventListener('hashchange', show); show();
+</script>
+</body>
+</html>
