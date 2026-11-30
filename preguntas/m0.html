@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preguntas C2-M0 · Bienvenida al entrenamiento de vuelo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#071226;--panel:#0d1d38;--line:rgba(79,216,255,.35);--cyan:#4fd8ff;--txt:#e8f0fb;--mut:#a9bdd8;--green:#22c55e;--red:#ef4444}
+*{box-sizing:border-box}body{margin:0;background:var(--navy);color:var(--txt);font-family:Inter,system-ui,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:20px 16px 40px}
+.code{font-size:13px;font-weight:700;letter-spacing:.12em;color:var(--cyan)}h1{margin:4px 0 14px;font-size:26px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+nav a{padding:10px 14px;border-radius:999px;border:1px solid var(--line);color:var(--txt);text-decoration:none;font-weight:700;font-size:14px;min-height:44px;display:inline-flex;align-items:center}
+nav a[aria-current=page]{background:var(--cyan);color:var(--navy);border-color:var(--cyan)}
+.q{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
+.q h2{font-size:17px;margin:0 0 12px;line-height:1.4}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;padding:12px 14px;min-height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.04);color:var(--txt);font:600 15px Inter;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--cyan)}
+.opt.ok{background:rgba(34,197,94,.18);border-color:var(--green)}.opt.bad{background:rgba(239,68,68,.18);border-color:var(--red)}
+.fb{display:none;margin-top:10px;font-size:14px;line-height:1.5;color:var(--mut)}.fb.show{display:block}.fb b{color:var(--txt)}
+.rep{display:inline-block;margin-top:6px;padding:4px 10px;border-radius:999px;background:rgba(34,197,94,.15);color:#86efac;font-weight:700;font-size:13px}
+.score{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;font-size:16px}
+button.reset{margin-top:10px;min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--cyan);color:var(--navy);font:800 15px Inter;cursor:pointer}
+footer{text-align:right;color:var(--mut);font-size:12px;margin-top:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="code">C2 · M0 · BIENVENIDA AL ENTRENAMIENTO DE VUELO</div>
+  <h1 id="h">Preguntas</h1>
+  <nav id="nav" aria-label="Lecciones"></nav>
+  <div id="qs"></div>
+  <div class="score" id="score" aria-live="polite"></div>
+  <footer>Maniobras · Piloto en USA · Freddy Sandoval</footer>
+</div>
+<script>
+const Q = {"L1": ["Cómo funciona el curso", [["¿Cuántas etapas tiene el entrenamiento en este curso?", ["2", "3", "4", "6"], 2, "Antes del solo, después del solo, travesías y noche, y preparación del checkride.", "Video"], ["¿Qué conviene hacer antes de cada clase de vuelo?", ["Nada, el instructor explica todo en el avión", "Ver el video, leer la teoría, practicar en el simulador y responder las preguntas", "Solo leer el POH", "Solo practicar en el simulador"], 1, "Llegar preparado hace que cada hora de vuelo rinda más.", "Video + Teoría"], ["Si una velocidad del curso no coincide con la del avión de tu escuela, ¿cuál usas?", ["La del curso", "La del POH del avión de tu escuela", "La más alta", "La que diga otro alumno"], 1, "El POH y la lista de chequeo del avión mandan siempre.", "Video + Teoría"]]], "L2": ["El ACS y cómo te evalúan", [["¿Qué es el ACS de piloto privado?", ["Un manual de mantenimiento", "El estándar de la FAA que dice qué debes saber y hacer en el checkride", "El POH del avión", "Una regla de tránsito aéreo"], 1, "Airman Certification Standards: conocimiento, manejo de riesgo y habilidad para cada tarea.", "Video + Teoría"], ["¿Cuántas áreas de operación tiene el ACS de piloto privado, avión?", ["6", "9", "12", "15"], 2, "12 áreas, de la I (preparación antes del vuelo) a la XII (procedimientos después del vuelo).", "Video + Teoría"], ["En el código PA.V.B.S3, ¿qué significa la S?", ["Seguridad", "Elemento de habilidad (skill)", "Solo", "Simulador"], 1, "K = conocimiento, R = manejo de riesgo, S = habilidad.", "Video"], ["¿Qué tolerancias piden muchas maniobras del ACS?", ["Altitud ±300 ft, velocidad ±20 kt", "Altitud ±100 ft, velocidad ±10 kt, rumbo ±10°", "Altitud ±50 ft, velocidad ±5 kt", "No hay tolerancias"], 1, "Son las típicas; cada tarea dice las suyas.", "Video + Teoría"], ["¿Para qué sirven los códigos en el reporte del examen escrito?", ["Para nada", "Muestran los temas que fallaste; el examinador los revisa en el oral", "Son el número de pregunta", "Indican la nota final"], 1, "Repásalos con tu instructor antes del checkride.", "Video + Teoría"]]], "L3": ["Cómo es una clase de vuelo", [["¿En qué orden va una clase de vuelo?", ["Vuelo → briefing → debriefing", "Briefing → vuelo → debriefing", "Debriefing → vuelo → briefing", "Solo vuelo"], 1, "Brief, fly, debrief.", "Video"], ["¿Qué se hace en el briefing?", ["Se llena el tanque", "Qué se practica, cómo, con qué tolerancias y qué riesgos hay", "Se firma la bitácora", "Se hace el run-up"], 1, "Es el momento de preguntar lo que no entendiste.", "Video + Teoría"], ["¿Por qué conviene decir en voz alta lo que haces en el avión?", ["Para entretener al instructor", "Para que el instructor sepa lo que piensas y te corrija a tiempo", "Porque lo exige la torre", "No conviene"], 1, "Así el instructor ve tu razonamiento, no solo tus manos.", "Video"], ["¿Qué es un endoso?", ["Un sello del aeropuerto", "Una autorización escrita del instructor en tu bitácora (por ejemplo, para volar solo)", "Un tipo de licencia", "Un reporte del tiempo"], 1, "Endosos para el solo, las travesías solo, el examen escrito y el checkride.", "Video + Teoría"]]], "L4": ["Lo que exige la FAA para la licencia", [["¿Cuántas horas de vuelo pide como mínimo 14 CFR 61.109(a)?", ["20", "35", "40", "60"], 2, "40 h totales: al menos 20 con instructor y 10 solo.", "Video + Teoría"], ["¿Cuántas horas de vuelo nocturno con instructor se exigen?", ["1", "3", "5", "10"], 1, "3 h de noche, con una travesía de más de 100 NM y 10 despegues y aterrizajes completos.", "Video + Teoría"], ["¿Cómo es la travesía larga solo?", ["50 NM con 2 aterrizajes", "150 NM en total, aterrizajes completos en 3 puntos y un tramo de más de 50 NM", "300 NM sin escalas", "100 NM de noche"], 1, "150 NM total, 3 puntos y un tramo de más de 50 NM en línea recta.", "Video + Teoría"], ["¿Cuántas horas de preparación para el checkride se piden y cuándo?", ["1 h en cualquier momento", "3 h en los 2 meses calendario antes del examen", "10 h el día anterior", "No se piden"], 1, "3 h con instructor en los 2 meses calendario antes del examen práctico.", "Video + Teoría"], ["¿Qué edad mínima se necesita para la licencia de piloto privado de avión?", ["16", "17", "18", "21"], 1, "17 años para la licencia; 16 para el certificado de alumno y volar solo.", "Video + Teoría"]]]};
+const keys = Object.keys(Q);
+function shuffle(a, seed) { const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647; const b = a.map((x, i) => [x, i]); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; }
+let cur, answers;
+function show() {
+  cur = keys.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'L1'; answers = {};
+  const [title, qs] = Q[cur];
+  document.getElementById('h').textContent = `${cur} · ${title}`;
+  document.getElementById('nav').innerHTML = keys.map(k => `<a href="#${k}" ${k === cur ? 'aria-current="page"' : ''}>${k} · ${Q[k][0]}</a>`).join('');
+  const box = document.getElementById('qs'); box.innerHTML = '';
+  qs.forEach(([text, opts, ok, why, part], qi) => {
+    const d = document.createElement('div'); d.className = 'q';
+    d.innerHTML = `<h2>${qi + 1}. ${text}</h2>`;
+    const fb = document.createElement('div'); fb.className = 'fb';
+    shuffle(opts, 7 + qi * 31 + cur.charCodeAt(1) * 13).forEach(([o, i]) => { const b = document.createElement('button'); b.className = 'opt'; b.textContent = o;
+      b.onclick = () => { d.querySelectorAll('.opt').forEach(x => x.disabled = true); const right = i === ok; b.classList.add(right ? 'ok' : 'bad');
+        if (!right) d.querySelectorAll('.opt').forEach(x => { if (x.textContent === opts[ok]) x.classList.add('ok'); });
+        fb.innerHTML = `<b>${right ? 'Correcto.' : 'No es correcto.'}</b> ${why}` + (right ? '' : `<br><span class="rep">Repasa: C2 · M0 · ${cur} ${title} → ${part}</span>`); fb.classList.add('show');
+        answers[qi] = right; score(); };
+      d.appendChild(b); });
+    d.appendChild(fb); box.appendChild(d); });
+  score();
+}
+function score() { const n = Object.keys(answers).length, c = Object.values(answers).filter(Boolean).length, t = Q[cur][1].length;
+  const el = document.getElementById('score');
+  el.innerHTML = n < t ? `Respondidas ${n} de ${t}` : `<b>Resultado: ${c} de ${t}.</b> ${c === t ? '¡Excelente! Pasa a la siguiente lección.' : 'Repasa las partes indicadas y vuelve a intentarlo.'}<br><button class="reset" onclick="show()">Intentar de nuevo</button>`; }
+addEventListener('hashchange', show); show();
+</script>
+</body>
+</html>
