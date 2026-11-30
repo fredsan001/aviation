@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preguntas C2-M4 · Maniobras de referencia en tierra</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#071226;--panel:#0d1d38;--line:rgba(79,216,255,.35);--cyan:#4fd8ff;--txt:#e8f0fb;--mut:#a9bdd8;--green:#22c55e;--red:#ef4444}
+*{box-sizing:border-box}body{margin:0;background:var(--navy);color:var(--txt);font-family:Inter,system-ui,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:20px 16px 40px}
+.code{font-size:13px;font-weight:700;letter-spacing:.12em;color:var(--cyan)}h1{margin:4px 0 14px;font-size:26px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+nav a{padding:10px 14px;border-radius:999px;border:1px solid var(--line);color:var(--txt);text-decoration:none;font-weight:700;font-size:14px;min-height:44px;display:inline-flex;align-items:center}
+nav a[aria-current=page]{background:var(--cyan);color:var(--navy);border-color:var(--cyan)}
+.q{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
+.q h2{font-size:17px;margin:0 0 12px;line-height:1.4}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;padding:12px 14px;min-height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.04);color:var(--txt);font:600 15px Inter;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--cyan)}
+.opt.ok{background:rgba(34,197,94,.18);border-color:var(--green)}.opt.bad{background:rgba(239,68,68,.18);border-color:var(--red)}
+.fb{display:none;margin-top:10px;font-size:14px;line-height:1.5;color:var(--mut)}.fb.show{display:block}.fb b{color:var(--txt)}
+.rep{display:inline-block;margin-top:6px;padding:4px 10px;border-radius:999px;background:rgba(34,197,94,.15);color:#86efac;font-weight:700;font-size:13px}
+.score{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;font-size:16px}
+button.reset{margin-top:10px;min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--cyan);color:var(--navy);font:800 15px Inter;cursor:pointer}
+footer{text-align:right;color:var(--mut);font-size:12px;margin-top:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="code">C2 · M4 · MANIOBRAS DE REFERENCIA EN TIERRA</div>
+  <h1 id="h">Preguntas</h1>
+  <nav id="nav" aria-label="Lecciones"></nav>
+  <div id="qs"></div>
+  <div class="score" id="score" aria-live="polite"></div>
+  <footer>Maniobras · Piloto en USA · Freddy Sandoval</footer>
+</div>
+<script>
+const Q = {"L1": ["Viento y deriva: la idea clave", [["Vuelas a 90 kt con 15 kt de viento de cola. ¿Cuál es tu velocidad aproximada sobre el terreno?", ["75 kt", "90 kt", "105 kt", "120 kt"], 2, "Con viento de cola se suma: 90 + 15 ≈ 105 kt sobre el terreno. La velocidad indicada no cambia.", "Video + Teoría"], ["Vuelas a lo largo de un camino con viento cruzado y no corriges. ¿Qué pasa?", ["Nada; el avión sigue el camino", "El viento te saca del camino (deriva)", "El avión pierde altitud", "Aumenta la velocidad indicada"], 1, "Sin corrección, el viento cruzado te desplaza: eso es la deriva.", "Video"], ["¿Cómo corriges la deriva en un tramo recto?", ["Inclinando las alas todo el tiempo", "Girando la nariz un poco hacia el viento (ángulo de corrección)", "Girando la nariz alejada del viento", "Usando solo el pedal"], 1, "La nariz un poco hacia el viento: el avión avanza «de cangrejo» y la trayectoria sigue la línea.", "Video + Teoría"], ["En un viraje sobre el terreno, ¿cuándo necesitas más inclinación?", ["Cuando la velocidad sobre el terreno es más alta (viento de cola)", "Cuando vas contra el viento", "Siempre la misma", "Solo con viento cruzado"], 0, "Más velocidad sobre el terreno → más inclinación para mantener el mismo radio.", "Video + Teoría"], ["¿A qué altura se vuelan las maniobras de referencia en tierra según el ACS?", ["300 a 500 ft sobre el terreno", "600 a 1,000 ft sobre el terreno", "1,500 a 2,000 ft sobre el terreno", "3,000 ft o más"], 1, "Entre 600 y 1,000 ft sobre el terreno, con altitud ±100 ft y velocidad ±10 kt.", "Video + Teoría"]]], "L2": ["Circuito rectangular", [["¿Cómo entras al circuito rectangular?", ["Por el tramo contra el viento", "A 45° hacia el tramo con el viento de cola", "Directo a la base", "Perpendicular al viento, en cualquier tramo"], 1, "Se entra a 45° hacia el tramo con viento de cola, ya en la altitud elegida.", "Video + Teoría"], ["¿En qué esquina va el viraje más pronunciado?", ["Del tramo con viento de cola a la base", "Del tramo contra el viento al tramo cruzado", "Todas iguales", "En la entrada"], 0, "Sales del tramo con viento de cola con la velocidad sobre el terreno más alta: más inclinación.", "Video + Teoría"], ["En la base (viento cruzado), ¿qué haces?", ["Nada", "Corriges con la nariz hacia el viento", "Inclinas las alas hacia el campo", "Subes 200 ft"], 1, "En los tramos con viento cruzado se corrige hacia el viento para mantener la distancia al campo.", "Video"], ["En el tramo con viento de frente, ¿cómo es tu velocidad sobre el terreno?", ["La más alta", "La más baja", "Igual a la indicada", "Cero"], 1, "Contra el viento, la velocidad sobre el terreno es la más baja; no hay corrección.", "Video + Teoría"], ["¿Por qué se practica el circuito rectangular?", ["Para aprender acrobacia", "Porque sus tramos son los del patrón de tránsito", "Para ahorrar combustible", "Solo para el examen escrito"], 1, "Es la base del patrón de tránsito: corregir el viento a una distancia constante de la pista.", "Video"]]], "L3": ["Virajes en S", [["¿Cómo debe estar la línea de referencia respecto al viento?", ["Paralela al viento", "Perpendicular al viento", "A 45° del viento", "No importa"], 1, "Se elige una línea recta (camino o cerca) perpendicular al viento.", "Video + Teoría"], ["¿Cómo cruzas la línea de referencia?", ["Inclinado 30°", "Con las alas niveladas, justo encima y perpendicular", "Descendiendo", "En diagonal"], 1, "Alas niveladas al cruzar; luego empieza el siguiente semicírculo.", "Video"], ["En el lado con viento de cola, ¿cómo cambia la inclinación?", ["Empieza pronunciada y se reduce", "Empieza suave y aumenta", "Siempre igual", "Empieza a 60°"], 0, "Con viento de cola vas rápido sobre el suelo: empiezas pronunciado y reduces.", "Video + Teoría"], ["En el lado contra el viento, ¿cómo cambia la inclinación?", ["Empieza pronunciada y se reduce", "Empieza suave y aumenta al acercarte a la línea", "Siempre igual", "No se inclina"], 1, "Vas lento sobre el suelo al principio; la inclinación aumenta al acercarte a la línea.", "Video + Teoría"], ["¿Cuál es la inclinación máxima en estas maniobras?", ["30°", "45°", "60°", "No hay límite"], 1, "No pases de 45° de inclinación.", "Video + Teoría"]]], "L4": ["Virajes alrededor de un punto", [["¿Con qué viento entras a los virajes alrededor de un punto?", ["Con viento de frente", "Con viento de cola", "Con viento cruzado", "Da igual"], 1, "Se entra con viento de cola, a la distancia que quieres mantener.", "Video + Teoría"], ["¿Dónde va la inclinación más pronunciada?", ["Con viento de cola", "Contra el viento", "Con viento cruzado", "Siempre igual"], 0, "Con viento de cola la velocidad sobre el terreno es la más alta: más inclinación.", "Video + Teoría"], ["¿Dónde va la inclinación más suave?", ["Con viento de cola", "Contra el viento", "Al entrar", "Nunca cambia"], 1, "Contra el viento vas más lento sobre el suelo: menos inclinación.", "Video"], ["En el Piper PA-28 (ala baja), ¿qué cuidado tienes con el punto?", ["Ninguno", "El ala puede taparlo: míralo por encima del ala", "Se ve mejor que en el C172", "Hay que volar a la derecha"], 1, "El ala baja puede tapar el punto en el viraje; en el C172 el ala alta lo puede tapar arriba.", "Video + Teoría"], ["¿Qué pide el ACS en esta maniobra?", ["Altitud ±200 ft", "Altitud ±100 ft, velocidad ±10 kt y radio constante", "Velocidad ±20 kt", "Inclinación de 60°"], 1, "Altitud ±100 ft, velocidad ±10 kt, máximo 45° y radio constante alrededor del punto.", "Video + Teoría"]]]};
+const keys = Object.keys(Q);
+function shuffle(a, seed) { const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647; const b = a.map((x, i) => [x, i]); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; }
+let cur, answers;
+function show() {
+  cur = keys.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'L1'; answers = {};
+  const [title, qs] = Q[cur];
+  document.getElementById('h').textContent = `${cur} · ${title}`;
+  document.getElementById('nav').innerHTML = keys.map(k => `<a href="#${k}" ${k === cur ? 'aria-current="page"' : ''}>${k} · ${Q[k][0]}</a>`).join('');
+  const box = document.getElementById('qs'); box.innerHTML = '';
+  qs.forEach(([text, opts, ok, why, part], qi) => {
+    const d = document.createElement('div'); d.className = 'q';
+    d.innerHTML = `<h2>${qi + 1}. ${text}</h2>`;
+    const fb = document.createElement('div'); fb.className = 'fb';
+    shuffle(opts, 7 + qi * 31 + cur.charCodeAt(1) * 13).forEach(([o, i]) => { const b = document.createElement('button'); b.className = 'opt'; b.textContent = o;
+      b.onclick = () => { d.querySelectorAll('.opt').forEach(x => x.disabled = true); const right = i === ok; b.classList.add(right ? 'ok' : 'bad');
+        if (!right) d.querySelectorAll('.opt').forEach(x => { if (x.textContent === opts[ok]) x.classList.add('ok'); });
+        fb.innerHTML = `<b>${right ? 'Correcto.' : 'No es correcto.'}</b> ${why}` + (right ? '' : `<br><span class="rep">Repasa: C2 · M4 · ${cur} ${title} → ${part}</span>`); fb.classList.add('show');
+        answers[qi] = right; score(); };
+      d.appendChild(b); });
+    d.appendChild(fb); box.appendChild(d); });
+  score();
+}
+function score() { const n = Object.keys(answers).length, c = Object.values(answers).filter(Boolean).length, t = Q[cur][1].length;
+  const el = document.getElementById('score');
+  el.innerHTML = n < t ? `Respondidas ${n} de ${t}` : `<b>Resultado: ${c} de ${t}.</b> ${c === t ? '¡Excelente! Pasa a la siguiente lección.' : 'Repasa las partes indicadas y vuelve a intentarlo.'}<br><button class="reset" onclick="show()">Intentar de nuevo</button>`; }
+addEventListener('hashchange', show); show();
+</script>
+</body>
+</html>
