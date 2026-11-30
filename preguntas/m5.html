@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preguntas C2-M5 · Patrón de tránsito, despegues y aterrizajes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#071226;--panel:#0d1d38;--line:rgba(79,216,255,.35);--cyan:#4fd8ff;--txt:#e8f0fb;--mut:#a9bdd8;--green:#22c55e;--red:#ef4444}
+*{box-sizing:border-box}body{margin:0;background:var(--navy);color:var(--txt);font-family:Inter,system-ui,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:20px 16px 40px}
+.code{font-size:13px;font-weight:700;letter-spacing:.12em;color:var(--cyan)}h1{margin:4px 0 14px;font-size:26px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+nav a{padding:10px 14px;border-radius:999px;border:1px solid var(--line);color:var(--txt);text-decoration:none;font-weight:700;font-size:14px;min-height:44px;display:inline-flex;align-items:center}
+nav a[aria-current=page]{background:var(--cyan);color:var(--navy);border-color:var(--cyan)}
+.q{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
+.q h2{font-size:17px;margin:0 0 12px;line-height:1.4}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;padding:12px 14px;min-height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.04);color:var(--txt);font:600 15px Inter;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--cyan)}
+.opt.ok{background:rgba(34,197,94,.18);border-color:var(--green)}.opt.bad{background:rgba(239,68,68,.18);border-color:var(--red)}
+.fb{display:none;margin-top:10px;font-size:14px;line-height:1.5;color:var(--mut)}.fb.show{display:block}.fb b{color:var(--txt)}
+.rep{display:inline-block;margin-top:6px;padding:4px 10px;border-radius:999px;background:rgba(34,197,94,.15);color:#86efac;font-weight:700;font-size:13px}
+.score{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;font-size:16px}
+button.reset{margin-top:10px;min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--cyan);color:var(--navy);font:800 15px Inter;cursor:pointer}
+footer{text-align:right;color:var(--mut);font-size:12px;margin-top:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="code">C2 · M5 · PATRÓN DE TRÁNSITO, DESPEGUES Y ATERRIZAJES</div>
+  <h1 id="h">Preguntas</h1>
+  <nav id="nav" aria-label="Lecciones"></nav>
+  <div id="qs"></div>
+  <div class="score" id="score" aria-live="polite"></div>
+  <footer>Maniobras · Piloto en USA · Freddy Sandoval</footer>
+</div>
+<script>
+const Q = {"L1": ["El patrón de tránsito en vuelo", [["Salvo que el aeropuerto indique otra cosa, ¿cómo se vuela el patrón?", ["Virajes a la derecha a 500 ft", "Virajes a la izquierda a unos 1,000 ft sobre el terreno", "Virajes a la izquierda a 2,000 ft", "Como el piloto prefiera"], 1, "Patrón estándar: virajes a la izquierda, unos 1,000 ft sobre el terreno. Revisa el Chart Supplement.", "Video + Teoría"], ["¿Cuál es la entrada recomendada en un aeropuerto sin torre?", ["Directo a la final", "A 45° hacia el tramo a favor del viento, a la altitud del patrón", "Por la base, descendiendo", "Sobrevolando la pista a 500 ft"], 1, "A 45° hacia el tramo a favor del viento, más o menos a la mitad de la pista, ya a la altitud del patrón.", "Video + Teoría"], ["¿Cuándo empiezas a reducir potencia y a descender en el tramo a favor del viento?", ["Al entrar al patrón", "Frente al punto donde vas a aterrizar", "En la final", "Al virar a la base"], 1, "Frente al punto de aterrizaje: potencia, primer escalón de flaps y unos 500 ft/min.", "Video + Teoría"], ["Al virar de la base a la final te pasas del eje de la pista. ¿Qué NO debes hacer?", ["Corregir con un viraje coordinado", "Hacer motor y al aire", "Pisar el pedal para derrapar el viraje", "Avisar por radio si es necesario"], 2, "Derrapar el viraje de base a final (controles cruzados) puede llevar a una pérdida y barrena cerca del suelo.", "Video + Teoría"], ["¿Qué tolerancias pide el ACS en el patrón de tránsito?", ["Altitud ±200 ft, velocidad ±15 kt", "Altitud ±100 ft, velocidad ±10 kt", "Altitud ±50 ft, velocidad ±5 kt", "No hay tolerancias"], 1, "ACS PA.III.B: altitud del patrón ±100 ft y velocidad ±10 kt.", "Video + Teoría"]]], "L2": ["Despegue y ascenso normal", [["Durante la carrera de despegue, ¿qué pedal necesitas normalmente?", ["Izquierdo", "Derecho", "Ninguno", "Los dos frenos"], 1, "Con potencia alta, los efectos de la hélice tiran la nariz a la izquierda: pedal derecho.", "Video + Teoría"], ["¿A qué velocidad aproximada se rota en el C172S?", ["40 KIAS", "55 KIAS", "74 KIAS", "85 KIAS"], 1, "C172S: rotación a unos 55 KIAS. El PA-28-140, unos 56 kt (65 mph).", "Video + Teoría"], ["Muchos PA-28-140 tienen el velocímetro en mph. ¿Cuánto es VY ≈ 74 kt?", ["65 mph", "74 mph", "85 mph", "100 mph"], 2, "74 kt ≈ 85 mph. Usa siempre las unidades de tu POH y de tu velocímetro.", "Video + Teoría"], ["¿Cuándo haces el primer viraje después del despegue?", ["A 100 ft", "Apenas despegas", "Después del final de la pista y a unos 300 ft de la altitud del patrón", "A 3,000 ft"], 2, "Después de pasar el final de la pista y a unos 300 ft de la altitud del patrón.", "Video + Teoría"], ["¿Qué tolerancia de velocidad pide el ACS en el ascenso a VY?", ["±5 kt", "+10/−5 kt", "±15 kt", "+20/−10 kt"], 1, "ACS PA.IV.A: VY +10/−5 kt.", "Video + Teoría"]]], "L3": ["Aproximación y aterrizaje normal", [["En la final, el punto de aterrizaje sube en el parabrisas. ¿Qué pasa?", ["Estás alto", "Estás bajo", "Vas bien", "Vas muy rápido"], 1, "Si el punto sube, te estás quedando bajo: agrega potencia.", "Video + Teoría"], ["¿Cuál es la velocidad de aproximación del C172S con flaps de aterrizaje?", ["50–55 KIAS", "60–70 KIAS", "80–90 KIAS", "100 KIAS"], 1, "C172S: 60–70 KIAS con 30° de flaps (65–75 KIAS flaps arriba).", "Video + Teoría"], ["¿Dónde miras durante el redondeo?", ["Justo frente al avión", "Al velocímetro", "Hacia el final de la pista", "Al ala"], 2, "Mira hacia el final de la pista: así juzgas mejor la altura.", "Video + Teoría"], ["¿Qué ruedas tocan primero en un aterrizaje normal?", ["La de nariz", "Las principales", "Todas a la vez", "Da igual"], 1, "Ruedas principales primero, con la nariz arriba.", "Video + Teoría"], ["¿Dentro de qué distancia del punto elegido debes tocar según el ACS?", ["100 ft", "200 ft", "400 ft después del punto", "1,000 ft"], 2, "ACS PA.IV.B: dentro de 400 ft después del punto elegido, sobre la línea central y sin deriva.", "Video + Teoría"]]], "L4": ["Viento cruzado", [["Viento cruzado de la izquierda. Al empezar la carrera de despegue, ¿dónde pones el alerón?", ["Completo a la derecha", "Completo a la izquierda (hacia el viento)", "Neutral", "Da igual"], 1, "Alerón completo hacia el viento al empezar, y lo reduces al ganar velocidad.", "Video + Teoría"], ["Si llegas en cangrejo, ¿qué debes hacer antes de tocar?", ["Nada", "Alinear la nariz con la pista", "Subir los flaps", "Agregar potencia"], 1, "Tocar de lado carga mucho el tren: alinea la nariz con la pista.", "Video + Teoría"], ["En el método del ala baja, ¿qué hace el pedal?", ["Baja el ala", "Mantiene la nariz alineada con la pista", "Frena el avión", "Nada"], 1, "El ala baja evita la deriva y el pedal contrario mantiene la nariz alineada con la pista.", "Video + Teoría"], ["¿Cuál es el viento cruzado máximo demostrado del C172S?", ["10 kt", "15 kt", "20 kt", "25 kt"], 1, "15 kt. No es un límite legal, pero es lo que probó el fabricante.", "Video + Teoría"], ["Con el método del ala baja, ¿qué rueda toca primero?", ["La de nariz", "La del lado contrario al viento", "La del lado del viento", "Las tres juntas"], 2, "Tocas primero con la rueda del lado del viento.", "Video + Teoría"]]], "L5": ["Resbale hacia el aterrizaje", [["¿Para qué sirve el resbale hacia el aterrizaje?", ["Para ganar velocidad", "Para perder altura sin ganar velocidad", "Para virar más rápido", "Para despegar más corto"], 1, "Más resistencia: bajas más rápido sin ganar velocidad.", "Video + Teoría"], ["¿Cómo se hace?", ["Alerón y pedal hacia el mismo lado", "Alerón hacia un lado y pedal al contrario", "Solo con el pedal", "Solo con el elevador"], 1, "Controles cruzados: alerón hacia un lado, pedal al contrario.", "Video + Teoría"], ["Con viento cruzado, ¿qué ala bajas?", ["La del lado del viento", "La del lado contrario al viento", "Cualquiera", "Ninguna"], 0, "Baja el ala del lado del viento; así el resbale también corrige la deriva.", "Video + Teoría"], ["¿Qué advierte el POH del C172S sobre los resbales?", ["Prohibidos siempre", "Evitar resbales pronunciados con más de 20° de flaps", "Solo con flaps arriba a más de 100 kt", "Nada"], 1, "Evita resbales pronunciados con más de 20° de flaps (oscilaciones del elevador).", "Video + Teoría"], ["¿Cuándo sales del resbale?", ["Después de tocar", "Antes del redondeo, nivelando las alas y alineando la nariz", "A 500 ft", "Nunca"], 1, "Sal suavemente antes del redondeo para tocar alineado y sin deriva.", "Video + Teoría"]]], "L6": ["Motor y al aire", [["¿Cuál de estas es una razón para hacer motor y al aire?", ["Aproximación no estable", "Un avión en la pista", "Te lo pide el ATC", "Todas las anteriores"], 3, "Cualquiera de esas, o cualquier duda. Decidir a tiempo es una buena decisión.", "Video + Teoría"], ["¿Qué es lo primero en un motor y al aire?", ["Subir todos los flaps", "Potencia completa", "Llamar por radio", "Frenar"], 1, "Potencia completa (carb heat fuera), luego actitud de ascenso y después los flaps.", "Video + Teoría"], ["En el C172S, ¿qué haces con los flaps de inmediato?", ["Subirlos todos", "Dejarlos en 30°", "Subirlos a 20°", "Bajarlos más"], 2, "C172S: flaps a 20° enseguida y 60 KIAS; el resto poco a poco.", "Video + Teoría"], ["¿Por qué no subes todos los flaps de una vez?", ["Porque se rompen", "Porque el avión pierde sustentación y se hunde", "Porque gasta combustible", "No hay problema"], 1, "Al quitar todos los flaps de golpe el avión pierde sustentación y puede hundirse cerca del suelo.", "Video + Teoría"], ["Si hay un avión en la pista, ¿hacia dónde vuelas en el motor y al aire?", ["Justo encima de la pista", "Un poco a un lado, para verlo", "Hacia la base", "Descendiendo"], 1, "Desplázate a un lado para ver el tráfico y no perderlo debajo del avión.", "Video + Teoría"]]]};
+const keys = Object.keys(Q);
+function shuffle(a, seed) { const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647; const b = a.map((x, i) => [x, i]); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; }
+let cur, answers;
+function show() {
+  cur = keys.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'L1'; answers = {};
+  const [title, qs] = Q[cur];
+  document.getElementById('h').textContent = `${cur} · ${title}`;
+  document.getElementById('nav').innerHTML = keys.map(k => `<a href="#${k}" ${k === cur ? 'aria-current="page"' : ''}>${k} · ${Q[k][0]}</a>`).join('');
+  const box = document.getElementById('qs'); box.innerHTML = '';
+  qs.forEach(([text, opts, ok, why, part], qi) => {
+    const d = document.createElement('div'); d.className = 'q';
+    d.innerHTML = `<h2>${qi + 1}. ${text}</h2>`;
+    const fb = document.createElement('div'); fb.className = 'fb';
+    shuffle(opts, 7 + qi * 31 + cur.charCodeAt(1) * 13).forEach(([o, i]) => { const b = document.createElement('button'); b.className = 'opt'; b.textContent = o;
+      b.onclick = () => { d.querySelectorAll('.opt').forEach(x => x.disabled = true); const right = i === ok; b.classList.add(right ? 'ok' : 'bad');
+        if (!right) d.querySelectorAll('.opt').forEach(x => { if (x.textContent === opts[ok]) x.classList.add('ok'); });
+        fb.innerHTML = `<b>${right ? 'Correcto.' : 'No es correcto.'}</b> ${why}` + (right ? '' : `<br><span class="rep">Repasa: C2 · M5 · ${cur} ${title} → ${part}</span>`); fb.classList.add('show');
+        answers[qi] = right; score(); };
+      d.appendChild(b); });
+    d.appendChild(fb); box.appendChild(d); });
+  score();
+}
+function score() { const n = Object.keys(answers).length, c = Object.values(answers).filter(Boolean).length, t = Q[cur][1].length;
+  const el = document.getElementById('score');
+  el.innerHTML = n < t ? `Respondidas ${n} de ${t}` : `<b>Resultado: ${c} de ${t}.</b> ${c === t ? '¡Excelente! Pasa a la siguiente lección.' : 'Repasa las partes indicadas y vuelve a intentarlo.'}<br><button class="reset" onclick="show()">Intentar de nuevo</button>`; }
+addEventListener('hashchange', show); show();
+</script>
+</body>
+</html>
