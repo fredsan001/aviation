@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preguntas C2-M6 · Emergencias</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#071226;--panel:#0d1d38;--line:rgba(79,216,255,.35);--cyan:#4fd8ff;--txt:#e8f0fb;--mut:#a9bdd8;--green:#22c55e;--red:#ef4444}
+*{box-sizing:border-box}body{margin:0;background:var(--navy);color:var(--txt);font-family:Inter,system-ui,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:20px 16px 40px}
+.code{font-size:13px;font-weight:700;letter-spacing:.12em;color:var(--cyan)}h1{margin:4px 0 14px;font-size:26px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+nav a{padding:10px 14px;border-radius:999px;border:1px solid var(--line);color:var(--txt);text-decoration:none;font-weight:700;font-size:14px;min-height:44px;display:inline-flex;align-items:center}
+nav a[aria-current=page]{background:var(--cyan);color:var(--navy);border-color:var(--cyan)}
+.q{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
+.q h2{font-size:17px;margin:0 0 12px;line-height:1.4}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;padding:12px 14px;min-height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.04);color:var(--txt);font:600 15px Inter;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--cyan)}
+.opt.ok{background:rgba(34,197,94,.18);border-color:var(--green)}.opt.bad{background:rgba(239,68,68,.18);border-color:var(--red)}
+.fb{display:none;margin-top:10px;font-size:14px;line-height:1.5;color:var(--mut)}.fb.show{display:block}.fb b{color:var(--txt)}
+.rep{display:inline-block;margin-top:6px;padding:4px 10px;border-radius:999px;background:rgba(34,197,94,.15);color:#86efac;font-weight:700;font-size:13px}
+.score{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;font-size:16px}
+button.reset{margin-top:10px;min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--cyan);color:var(--navy);font:800 15px Inter;cursor:pointer}
+footer{text-align:right;color:var(--mut);font-size:12px;margin-top:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="code">C2 · M6 · EMERGENCIAS</div>
+  <h1 id="h">Preguntas</h1>
+  <nav id="nav" aria-label="Lecciones"></nav>
+  <div id="qs"></div>
+  <div class="score" id="score" aria-live="polite"></div>
+  <footer>Maniobras · Piloto en USA · Freddy Sandoval</footer>
+</div>
+<script>
+const Q = {"L1": ["Falla de motor y aterrizaje de emergencia", [["Se para el motor en vuelo. ¿Qué haces primero?", ["Llamar por radio", "Volar el avión: velocidad de mejor planeo", "Buscar el problema en el motor", "Poner flaps"], 1, "Primero la A: velocidad de mejor planeo y compensar. Lo demás viene después.", "Video + Teoría"], ["¿Cuál es la velocidad de mejor planeo del C172S?", ["55 KIAS", "68 KIAS", "80 KIAS", "100 KIAS"], 1, "68 KIAS en el C172S. En el PA-28-140, unos 69 kt (80 mph).", "Video + Teoría"], ["¿Qué campo eliges para aterrizar?", ["El más lejano, para tener tiempo", "Uno al alcance del planeo, largo, plano y sin obstáculos", "Cualquier carretera", "Un lago"], 1, "Al alcance del planeo, largo, plano, de preferencia contra el viento y sin cables ni personas.", "Video + Teoría"], ["¿Por qué el C172S no lleva calefacción del carburador en su lista?", ["Porque está prohibida", "Porque tiene inyección de combustible", "Porque se usa solo en tierra", "Porque la tiene encendida siempre"], 1, "El 172S tiene inyección. El PA-28-140 tiene carburador: su lista incluye carb heat ON.", "Video + Teoría"], ["¿Qué código pones en el transponder en una emergencia?", ["1200", "7500", "7600", "7700"], 3, "7700 = emergencia. 7600 = falla de radio. 7500 = interferencia ilícita.", "Video + Teoría"]]], "L2": ["Falla de motor después del despegue", [["El motor falla a 300 ft después del despegue. ¿Qué haces?", ["Viro 180° para volver a la pista", "Bajo la nariz y aterrizo al frente", "Subo la nariz para no perder altura", "Hago un viraje pronunciado de 60°"], 1, "Nariz abajo de inmediato y aterriza al frente, con cambios de rumbo pequeños.", "Video + Teoría"], ["¿Por qué es peligroso volver a la pista a baja altura?", ["Porque está prohibido", "Porque el viraje pierde mucha altura y puede llevar a la pérdida y barrena", "Porque gasta combustible", "No es peligroso"], 1, "El viraje de 180° pierde mucha altura y la inclinación con poca velocidad lleva a la pérdida.", "Video + Teoría"], ["¿Hasta cuánto puedes girar al buscar dónde aterrizar al frente?", ["Unos 30° a cada lado", "90°", "180°", "Nada"], 0, "Cambios de rumbo pequeños, hasta unos 30° a cada lado del frente.", "Video + Teoría"], ["C172S, falla después del despegue con flaps arriba: ¿qué velocidad?", ["55 KIAS", "70 KIAS", "85 KIAS", "100 KIAS"], 1, "70 KIAS flaps arriba · 65 KIAS con flaps (POH C172S).", "Video + Teoría"], ["¿Cuándo se decide qué hacer si el motor falla en el despegue?", ["En el momento", "En el briefing antes de despegar", "Después de aterrizar", "No hace falta decidir"], 1, "En el briefing de despegue, para no perder segundos cuando pase.", "Video + Teoría"]]], "L3": ["Descenso de emergencia", [["¿Cuál de estas situaciones pide un descenso de emergencia?", ["Viento cruzado", "Humo en la cabina", "Una radio que no funciona", "Llegar tarde"], 1, "Fuego, humo, emergencia médica: situaciones que exigen aterrizar ya.", "Video + Teoría"], ["¿Por qué se desciende en viraje de 30° a 45°?", ["Para gastar menos", "Para ver debajo y mantener carga positiva", "Porque lo exige la torre", "Para subir"], 1, "Ves el área debajo del avión y mantienes una carga positiva.", "Video + Teoría"], ["¿Qué límite no debes pasar con turbulencia?", ["VS0", "VX", "VNO", "VY"], 2, "Con turbulencia, no pases VNO; con flaps, no pases VFE.", "Video + Teoría"], ["C172S con fuego en el motor: ¿qué va primero?", ["Mezcla en corte y válvula de combustible OFF", "Calefacción ON", "Flaps abajo", "Más potencia"], 0, "Mezcla en corte, combustible OFF, master OFF, calefacción y aire OFF, 100 KIAS y aterrizaje de emergencia.", "Video + Teoría"], ["¿Qué tolerancia de velocidad pide el ACS en el descenso de emergencia?", ["±20 kt", "+0/−10 kt", "+10/−5 kt", "No hay"], 1, "+0/−10 kt, y nivelar a la altitud indicada ±100 ft.", "Video + Teoría"]]], "L4": ["Fallas de sistemas y equipo", [["El amperímetro marca descarga. ¿Qué haces?", ["Apago el motor", "Reduzco la carga eléctrica y aterrizo en cuanto sea práctico", "Nada", "Subo a más altura"], 1, "Apaga lo que no necesites, revisa breakers, sigue el POH y aterriza pronto.", "Video + Teoría"], ["Si falla el alternador, ¿se para el motor?", ["Sí, de inmediato", "No: los magnetos no dependen de la batería", "Solo de noche", "Solo en el PA-28"], 1, "El encendido del motor viene de los magnetos.", "Video + Teoría"], ["Falla el sistema de vacío. ¿Qué instrumentos dejan de ser confiables?", ["Velocímetro y altímetro", "Horizonte artificial y giro direccional", "Coordinador de virajes", "Brújula"], 1, "Horizonte y giro direccional. El coordinador de virajes es eléctrico.", "Video + Teoría"], ["En el PA-28-140 bajan las RPM y el motor se pone áspero. ¿Qué haces?", ["Carb heat total", "Mezcla en corte", "Apagar el master", "Más flaps"], 0, "Probable hielo en el carburador: calefacción del carburador total.", "Video + Teoría"], ["Se abre la puerta en vuelo. ¿Qué es lo más importante?", ["Cerrarla de inmediato", "Volar el avión y aterrizar para cerrarla", "Declarar mayday", "Saltar"], 1, "No es una emergencia grave: vuela el avión y ciérrala en tierra.", "Video + Teoría"]]], "L5": ["Equipo de emergencia y supervivencia", [["¿Cada cuánto se inspecciona el ELT?", ["Cada 100 horas", "Cada 12 meses calendario", "Cada 24 meses", "Nunca"], 1, "14 CFR 91.207: inspección cada 12 meses calendario.", "Video + Teoría"], ["¿Cuándo se cambian las baterías del ELT?", ["Cada año", "Tras más de 1 hora acumulada de uso o al pasar la mitad de su vida útil", "Cada 10 años", "Cuando se apaga"], 1, "Más de 1 hora acumulada de uso, o al pasar el 50 % de su vida útil.", "Video + Teoría"], ["¿Cuándo se puede probar el ELT?", ["En cualquier momento", "En los primeros 5 minutos de cada hora", "Solo en vuelo", "Solo de noche"], 1, "Solo en los primeros 5 minutos de cada hora y por poco tiempo.", "Video + Teoría"], ["¿A dónde apuntas el extintor?", ["A las llamas de arriba", "A la base del fuego", "Al techo", "Al piloto"], 1, "A la base del fuego; luego ventila la cabina.", "Video + Teoría"], ["¿Qué significa 7600 en el transponder?", ["Emergencia", "Falla de radio", "Interferencia ilícita", "Vuelo VFR"], 1, "7600 = falla de radio. 7700 = emergencia. 7500 = interferencia ilícita.", "Video + Teoría"]]]};
+const keys = Object.keys(Q);
+function shuffle(a, seed) { const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647; const b = a.map((x, i) => [x, i]); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; }
+let cur, answers;
+function show() {
+  cur = keys.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'L1'; answers = {};
+  const [title, qs] = Q[cur];
+  document.getElementById('h').textContent = `${cur} · ${title}`;
+  document.getElementById('nav').innerHTML = keys.map(k => `<a href="#${k}" ${k === cur ? 'aria-current="page"' : ''}>${k} · ${Q[k][0]}</a>`).join('');
+  const box = document.getElementById('qs'); box.innerHTML = '';
+  qs.forEach(([text, opts, ok, why, part], qi) => {
+    const d = document.createElement('div'); d.className = 'q';
+    d.innerHTML = `<h2>${qi + 1}. ${text}</h2>`;
+    const fb = document.createElement('div'); fb.className = 'fb';
+    shuffle(opts, 7 + qi * 31 + cur.charCodeAt(1) * 13).forEach(([o, i]) => { const b = document.createElement('button'); b.className = 'opt'; b.textContent = o;
+      b.onclick = () => { d.querySelectorAll('.opt').forEach(x => x.disabled = true); const right = i === ok; b.classList.add(right ? 'ok' : 'bad');
+        if (!right) d.querySelectorAll('.opt').forEach(x => { if (x.textContent === opts[ok]) x.classList.add('ok'); });
+        fb.innerHTML = `<b>${right ? 'Correcto.' : 'No es correcto.'}</b> ${why}` + (right ? '' : `<br><span class="rep">Repasa: C2 · M6 · ${cur} ${title} → ${part}</span>`); fb.classList.add('show');
+        answers[qi] = right; score(); };
+      d.appendChild(b); });
+    d.appendChild(fb); box.appendChild(d); });
+  score();
+}
+function score() { const n = Object.keys(answers).length, c = Object.values(answers).filter(Boolean).length, t = Q[cur][1].length;
+  const el = document.getElementById('score');
+  el.innerHTML = n < t ? `Respondidas ${n} de ${t}` : `<b>Resultado: ${c} de ${t}.</b> ${c === t ? '¡Excelente! Pasa a la siguiente lección.' : 'Repasa las partes indicadas y vuelve a intentarlo.'}<br><button class="reset" onclick="show()">Intentar de nuevo</button>`; }
+addEventListener('hashchange', show); show();
+</script>
+</body>
+</html>
