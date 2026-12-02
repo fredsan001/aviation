@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preguntas C2-M7 · Preparación para el primer solo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#071226;--panel:#0d1d38;--line:rgba(79,216,255,.35);--cyan:#4fd8ff;--txt:#e8f0fb;--mut:#a9bdd8;--green:#22c55e;--red:#ef4444}
+*{box-sizing:border-box}body{margin:0;background:var(--navy);color:var(--txt);font-family:Inter,system-ui,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:20px 16px 40px}
+.code{font-size:13px;font-weight:700;letter-spacing:.12em;color:var(--cyan)}h1{margin:4px 0 14px;font-size:26px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+nav a{padding:10px 14px;border-radius:999px;border:1px solid var(--line);color:var(--txt);text-decoration:none;font-weight:700;font-size:14px;min-height:44px;display:inline-flex;align-items:center}
+nav a[aria-current=page]{background:var(--cyan);color:var(--navy);border-color:var(--cyan)}
+.q{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
+.q h2{font-size:17px;margin:0 0 12px;line-height:1.4}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;padding:12px 14px;min-height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.04);color:var(--txt);font:600 15px Inter;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--cyan)}
+.opt.ok{background:rgba(34,197,94,.18);border-color:var(--green)}.opt.bad{background:rgba(239,68,68,.18);border-color:var(--red)}
+.fb{display:none;margin-top:10px;font-size:14px;line-height:1.5;color:var(--mut)}.fb.show{display:block}.fb b{color:var(--txt)}
+.rep{display:inline-block;margin-top:6px;padding:4px 10px;border-radius:999px;background:rgba(34,197,94,.15);color:#86efac;font-weight:700;font-size:13px}
+.score{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;font-size:16px}
+button.reset{margin-top:10px;min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--cyan);color:var(--navy);font:800 15px Inter;cursor:pointer}
+footer{text-align:right;color:var(--mut);font-size:12px;margin-top:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="code">C2 · M7 · PREPARACIÓN PARA EL PRIMER SOLO</div>
+  <h1 id="h">Preguntas</h1>
+  <nav id="nav" aria-label="Lecciones"></nav>
+  <div id="qs"></div>
+  <div class="score" id="score" aria-live="polite"></div>
+  <footer>Maniobras · Piloto en USA · Freddy Sandoval</footer>
+</div>
+<script>
+const Q = {"L1": ["Lo que exige la FAA para volar solo", [["¿Cuál es la edad mínima para volar solo en avión?", ["14 años", "16 años", "17 años", "18 años"], 1, "16 años para el certificado de alumno piloto (61.83). La licencia de piloto privado pide 17.", "Video + Teoría"], ["¿Quién prepara y califica el examen pre-solo?", ["La FAA, en un centro de exámenes", "Tu instructor", "El examinador (DPE)", "Nadie: es opcional"], 1, "61.87(b): lo prepara y lo califica tu instructor, y repasa contigo las respuestas incorrectas.", "Video + Teoría"], ["¿Por cuánto tiempo vale el endoso de solo en tu bitácora?", ["30 días", "60 días", "90 días", "12 meses"], 2, "El endoso de solo es válido por 90 días; después tu instructor tiene que renovarlo.", "Video + Teoría"], ["¿Puedes llevar a un amigo como pasajero siendo alumno piloto?", ["Sí, si paga su parte", "Sí, de día", "No", "Sí, con permiso del instructor"], 2, "61.89: un alumno piloto no puede llevar pasajeros.", "Video + Teoría"], ["¿Cuál es la visibilidad mínima de día para un alumno piloto volando solo?", ["1 SM", "3 SM", "5 SM", "10 SM"], 1, "61.89: 3 SM de día y 5 SM de noche, y siempre con referencia visual con la superficie.", "Video + Teoría"]]], "L2": ["El examen pre-solo", [["¿Dónde encuentras las frecuencias y la altitud del patrón de tu aeropuerto?", ["En el POH", "En el Chart Supplement", "En la bitácora", "En el ACS"], 1, "El Chart Supplement (y la carta seccional) traen frecuencias, pistas y datos del patrón.", "Video + Teoría"], ["¿Qué es VY?", ["La velocidad de mejor ángulo de ascenso", "La velocidad de mejor régimen de ascenso", "La velocidad de nunca exceder", "La velocidad de pérdida"], 1, "VY = mejor régimen: más altura en menos tiempo. 74 kt en el C172S y en el PA-28-140.", "Video + Teoría"], ["¿Cuál es la VNE del Cessna 172S?", ["129 KIAS", "148 KIAS", "163 KIAS", "105 KIAS"], 2, "VNE del C172S: 163 KIAS. En el PA-28-140, unos 149 kt (171 mph).", "Video + Teoría"], ["¿De dónde deben salir las respuestas sobre los sistemas y emergencias de tu avión?", ["De memoria de otro avión", "Del POH de tu avión", "De internet", "Del examen escrito de la FAA"], 1, "Siempre del POH del avión que vuelas: los números cambian entre modelos.", "Video + Teoría"], ["¿Qué regla trata los mínimos VFR de visibilidad y distancia a las nubes?", ["91.103", "91.119", "91.155", "61.87"], 2, "91.155. La 91.119 son altitudes mínimas de seguridad y la 91.151 el combustible de reserva VFR.", "Video + Teoría"]]], "L3": ["Tu primer solo", [["Sin el instructor a bordo, ¿cómo se comporta el avión?", ["Igual", "Despega antes, sube más rápido y flota más", "Despega más tarde y sube menos", "Entra en pérdida más rápido"], 1, "Con menos peso despega antes, sube más rápido y flota más en el redondeo.", "Video + Teoría"], ["En la final de tu solo, la aproximación no está estable. ¿Qué haces?", ["La corrijo cerca del suelo", "Motor y al aire", "Aterrizo igual", "Llamo al instructor y espero"], 1, "Motor y al aire siempre es una buena decisión: vuelve al patrón e inténtalo de nuevo.", "Video + Teoría"], ["¿Cuántos despegues y aterrizajes se hacen normalmente en el primer solo?", ["Uno", "Tres completos", "Diez", "Los que quieras"], 1, "Lo típico son tres despegues y aterrizajes completos en el patrón.", "Video + Teoría"], ["¿Qué significa la A de IMSAFE?", ["Altitud", "Alcohol", "Aeropuerto", "Actitud"], 1, "Illness, Medication, Stress, Alcohol, Fatigue, Emotion.", "Video + Teoría"], ["El viento de hoy pasa el límite de tu endoso. ¿Qué haces?", ["Vuelo con cuidado", "No vuelo solo", "Vuelo solo un circuito", "Le pido permiso a la torre"], 1, "Las limitaciones del endoso son obligatorias. Y si dudas, no vas.", "Video + Teoría"]]], "L4": ["Repaso general pre-solo", [["En la carrera de despegue el motor no da las RPM normales. ¿Qué haces?", ["Sigo y veo si mejora", "Corto la potencia y freno", "Roto antes", "Pongo flaps"], 1, "Si algo no está bien en la carrera, aborta mientras tienes pista por delante.", "Video + Teoría"], ["El motor falla a 400 ft en el ascenso. ¿Qué haces?", ["Viro para volver a la pista", "Nariz abajo y aterrizo al frente", "Subo la nariz", "Busco la falla"], 1, "Nariz abajo (planeo) y aterriza al frente, girando como mucho unos 30°.", "Video + Teoría"], ["¿Qué tolerancia de altitud pide el ACS en el patrón?", ["±50 ft", "±100 ft", "±200 ft", "±300 ft"], 1, "PA.III.B: altitud del patrón ±100 ft y velocidad ±10 kt.", "Video + Teoría"], ["¿Qué tres cosas tiene una aproximación estable?", ["Flaps, luces y radio", "Alineación, velocidad y senda constante", "Altitud, rumbo y combustible", "Potencia, mezcla y trim"], 1, "Alineado con la línea central, velocidad +10/−5 kt y senda constante. Si falta algo, motor y al aire.", "Video + Teoría"], ["Rebotas fuerte en el aterrizaje. ¿Qué es lo más seguro?", ["Empujar la nariz", "Motor y al aire", "Cortar la mezcla", "Frenar fuerte en el aire"], 1, "Ante un rebote fuerte, potencia completa, actitud de ascenso y motor y al aire.", "Video + Teoría"]]]};
+const keys = Object.keys(Q);
+function shuffle(a, seed) { const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647; const b = a.map((x, i) => [x, i]); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; }
+let cur, answers;
+function show() {
+  cur = keys.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'L1'; answers = {};
+  const [title, qs] = Q[cur];
+  document.getElementById('h').textContent = `${cur} · ${title}`;
+  document.getElementById('nav').innerHTML = keys.map(k => `<a href="#${k}" ${k === cur ? 'aria-current="page"' : ''}>${k} · ${Q[k][0]}</a>`).join('');
+  const box = document.getElementById('qs'); box.innerHTML = '';
+  qs.forEach(([text, opts, ok, why, part], qi) => {
+    const d = document.createElement('div'); d.className = 'q';
+    d.innerHTML = `<h2>${qi + 1}. ${text}</h2>`;
+    const fb = document.createElement('div'); fb.className = 'fb';
+    shuffle(opts, 7 + qi * 31 + cur.charCodeAt(1) * 13).forEach(([o, i]) => { const b = document.createElement('button'); b.className = 'opt'; b.textContent = o;
+      b.onclick = () => { d.querySelectorAll('.opt').forEach(x => x.disabled = true); const right = i === ok; b.classList.add(right ? 'ok' : 'bad');
+        if (!right) d.querySelectorAll('.opt').forEach(x => { if (x.textContent === opts[ok]) x.classList.add('ok'); });
+        fb.innerHTML = `<b>${right ? 'Correcto.' : 'No es correcto.'}</b> ${why}` + (right ? '' : `<br><span class="rep">Repasa: C2 · M7 · ${cur} ${title} → ${part}</span>`); fb.classList.add('show');
+        answers[qi] = right; score(); };
+      d.appendChild(b); });
+    d.appendChild(fb); box.appendChild(d); });
+  score();
+}
+function score() { const n = Object.keys(answers).length, c = Object.values(answers).filter(Boolean).length, t = Q[cur][1].length;
+  const el = document.getElementById('score');
+  el.innerHTML = n < t ? `Respondidas ${n} de ${t}` : `<b>Resultado: ${c} de ${t}.</b> ${c === t ? '¡Excelente! Pasa a la siguiente lección.' : 'Repasa las partes indicadas y vuelve a intentarlo.'}<br><button class="reset" onclick="show()">Intentar de nuevo</button>`; }
+addEventListener('hashchange', show); show();
+</script>
+</body>
+</html>
