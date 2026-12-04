@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C1-M4-L4 · Simulación: Prueba de magnetos</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b1220;--panel:#121b2e;--line:#22304d;--text:#e7ecf5;--muted:#93a1bb;--adm:#3b82f6;--comp:#60a5fa;--pot:#f97316;--esc:#ef4444;--ok:#22c55e;--fuel:#38bdf8;--oil:#f59e0b;--elec:#facc15;--warn:#f59e0b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+header{padding:14px 16px 6px;max-width:1100px;margin:auto}
+header .tag{font-size:12px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+header h1{margin:4px 0 0;font-size:20px;font-weight:800}
+header p{margin:6px 0 0;color:var(--muted);font-size:14px;line-height:1.45}
+main{max-width:1100px;margin:auto;padding:8px 12px 40px;display:grid;gap:12px}
+@media(min-width:900px){main.two{grid-template-columns:1.3fr 1fr;align-items:start}}
+.col{display:grid;gap:12px;align-content:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}
+.panel h2{margin:0 0 10px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button{font:inherit;font-weight:600;border:1px solid var(--line);background:#1a2540;color:var(--text);padding:10px 14px;border-radius:10px;cursor:pointer;touch-action:manipulation}
+button:active{transform:scale(.97)}
+button.primary{background:var(--adm);border-color:var(--adm)}
+button.on{background:var(--ok);border-color:var(--ok);color:#06210f}
+button.danger{background:#7f1d1d;border-color:#b91c1c}
+button:disabled{opacity:.45}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0;flex:1}
+.seg button.sel{background:var(--adm)}
+input[type=range]{width:100%;accent-color:var(--adm);height:28px}
+.lbl{font-size:13px;color:var(--muted);display:flex;justify-content:space-between;margin:10px 0 2px}
+.lbl b{color:var(--text)}
+.note{font-size:13px;color:var(--muted);margin:8px 0 0;line-height:1.5}
+.fb{margin-top:10px;font-size:14px;line-height:1.5;min-height:20px}
+.gauges{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.gauges svg{width:150px;height:150px}
+.pill{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid var(--line)}
+.ok{color:var(--ok)}.bad{color:#f87171}.warn{color:var(--warn)}
+.tasks{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.tasks li{font-size:14px;padding:8px 10px;border-radius:10px;background:#0e172a;border:1px solid var(--line)}
+.tasks li.done{border-color:var(--ok);color:#bbf7d0}
+.tasks li.done::before{content:"✔ ";color:var(--ok)}
+.score{font-size:13px;color:var(--muted)}
+.big{font-size:28px;font-weight:800}
+</style>
+</head>
+<body>
+<header><div class="tag">C1 · Módulo 4 · Lección 4 · Simulación</div><h1>Prueba de magnetos en el run-up</h1><p>Motor a 1.800 RPM. Gira la llave a R, vuelve a BOTH, luego a L y vuelve a BOTH. Observa la caída de RPM y decide si el avión puede volar. Cada avión trae un caso diferente.</p></header>
+<main class="two">
+<div class="col">
+  <div class="panel">
+    <div class="gauges" id="gg"></div>
+    <div style="display:flex;justify-content:center;margin-top:8px">
+      <svg id="key" viewBox="0 0 300 220" style="width:300px;max-width:100%"></svg>
+    </div>
+    <div class="row" style="justify-content:center" id="keyBtns"></div>
+    <p class="note" style="text-align:center" id="drops"></p>
+  </div>
+</div>
+<div class="col">
+  <div class="panel"><h2>Tu decisión</h2>
+    <p class="note">Límites del POH del C172: caída máxima <b>150 RPM</b> en cada magneto y diferencia máxima de <b>50 RPM</b> entre ellos.</p>
+    <div class="row" style="margin-top:8px"><button class="primary" id="ok">✔ Normal · puedo volar</button><button class="danger" id="bad">✘ Problema · no vuelo</button></div>
+    <div class="fb" id="fb"></div>
+    <div class="row" style="margin-top:8px"><button id="next">Siguiente avión ▶</button><span class="score" id="score"></span></div>
+  </div>
+  <div class="panel"><h2>Qué buscar</h2><p class="note">• <b>Caída pequeña y pareja</b> = normal.<br>• <b>Caída excesiva o motor áspero</b> en un magneto = bujía sucia o problema de ese magneto.<br>• <b>Sin caída</b> = el magneto no se está apagando: posible <b>P-lead</b> desconectado. ¡Peligro en tierra!<br>• <b>El motor se apaga</b> en un magneto = ese magneto no funciona.</p></div>
+</div>
+</main>
+<script>
+// ===== utilidades comunes =====
+const $=id=>document.getElementById(id);
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const lerp=(a,b,t)=>a+(b-a)*t;
+function gaugeSVG(id,title,min,max,unit,arcs){
+  const R=110,cx=140,cy=140,a0=-225,a1=45;const ang=v=>a0+(a1-a0)*(v-min)/(max-min);
+  const pt=(a,r)=>[cx+r*Math.cos(a*Math.PI/180),cy+r*Math.sin(a*Math.PI/180)];
+  const arc=(v0,v1,c)=>{const [x0,y0]=pt(ang(v0),R),[x1,y1]=pt(ang(v1),R);return `<path d="M${x0} ${y0} A${R} ${R} 0 ${(ang(v1)-ang(v0))>180?1:0} 1 ${x1} ${y1}" stroke="${c}" stroke-width="16" fill="none"/>`;};
+  let t='';for(let k=0;k<=10;k++){const v=min+(max-min)*k/10;const [x0,y0]=pt(ang(v),R-14),[x1,y1]=pt(ang(v),R-30);t+=`<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="#cbd5e1" stroke-width="3"/>`;}
+  return `<svg viewBox="0 0 280 280" id="${id}" data-min="${min}" data-max="${max}"><circle cx="140" cy="140" r="134" fill="#0d1526" stroke="#33415c" stroke-width="6"/>${arcs.map(a=>arc(...a)).join('')}${t}
+  <text x="140" y="196" fill="#e2e8f0" font-size="22" font-weight="700" text-anchor="middle" font-family="Inter">${title}</text>
+  <text x="140" y="222" fill="#94a3b8" font-size="17" text-anchor="middle" font-family="Inter">${unit}</text>
+  <g class="nd"><line x1="140" y1="140" x2="140" y2="48" stroke="#fff" stroke-width="7" stroke-linecap="round"/></g><circle cx="140" cy="140" r="12" fill="#fff"/>
+  <text class="vv" x="140" y="108" fill="#fff" font-size="30" font-weight="800" text-anchor="middle" font-family="Inter"></text></svg>`;}
+function setG(id,v,label){const s=$(id);const mn=+s.dataset.min,mx=+s.dataset.max;const an=-225+270*clamp((v-mn)/(mx-mn));
+  s.querySelector('.nd').setAttribute('transform',`rotate(${an+90} 140 140)`);s.querySelector('.vv').textContent=label!==undefined?label:Math.round(v);}
+</script>
+<script>
+$('gg').innerHTML=gaugeSVG('tach','RPM',0,3500,'',[[2100,2700,'#22c55e'],[2700,2800,'#ef4444']]);
+const POS=['OFF','R','L','BOTH','START'];let pos=3;
+function drawKey(){let s='<circle cx="150" cy="150" r="70" fill="#0d1526" stroke="#33415c" stroke-width="6"/>';
+  POS.forEach((p,k)=>{const a=(-150+k*30)*Math.PI/180;s+=`<text x="${150+105*Math.cos(a)}" y="${150+105*Math.sin(a)+8}" fill="${k===pos?'#facc15':'#94a3b8'}" font-size="22" font-weight="800" text-anchor="middle" font-family="Inter">${p}</text>`;});
+  s+=`<g transform="rotate(${-60+pos*30} 150 150)"><rect x="140" y="80" width="20" height="90" rx="9" fill="#cbd5e1"/></g><circle cx="150" cy="150" r="22" fill="#475569"/>`;$('key').innerHTML=s;}
+$('keyBtns').innerHTML=['R','BOTH','L'].map(p=>`<button data-p="${p}">${p}</button>`).join('');
+const CASES=[
+ {n:'Normal',dR:75,dL:100,rough:'',ok:true,why:'Caídas pequeñas (menos de 150) y diferencia de 25 RPM (menos de 50). Puedes volar.'},
+ {n:'Normal',dR:60,dL:80,rough:'',ok:true,why:'Caídas pequeñas y parejas. Todo normal.'},
+ {n:'Bujía sucia en L',dR:80,dL:260,rough:'L',ok:false,why:'Caída de más de 150 RPM y motor áspero en L: probablemente una bujía sucia. A veces se limpia empobreciendo la mezcla a RPM más altas, pero si no se corrige, no vueles.'},
+ {n:'Diferencia excesiva',dR:50,dL:130,rough:'',ok:false,why:'Ninguna caída pasa de 150, pero la diferencia es de 80 RPM (más de 50). No cumple el POH: no vueles.'},
+ {n:'P-lead desconectado (R)',dR:0,dL:90,rough:'',ok:false,why:'¡Sin caída en R! Ese magneto no se está aislando: probable P-lead roto o desconectado. El motor podría arrancar al mover la hélice aunque la llave esté en OFF. No vueles y avisa a mantenimiento.'},
+ {n:'Magneto L muerto',dR:70,dL:1800,rough:'',ok:false,why:'En L el motor casi se apaga: el magneto izquierdo no funciona. Vuelve rápido a BOTH. No vueles.'}];
+let C,answered=false,score=[0,0],seen={R:false,L:false},rpm=1800;
+function newCase(){C=CASES[Math.floor(Math.random()*CASES.length)];answered=false;seen={R:false,L:false};pos=3;$('fb').textContent='';$('drops').textContent='Prueba R y L para medir la caída.';drawKey();}
+$('keyBtns').onclick=e=>{const b=e.target.closest('button');if(!b)return;pos=POS.indexOf(b.dataset.p);if(b.dataset.p==='R')seen.R=true;if(b.dataset.p==='L')seen.L=true;drawKey();
+  if(seen.R&&seen.L)$('drops').textContent='Ya revisaste los dos magnetos. Toma tu decisión.';};
+function decide(v){if(answered||!C)return;if(!(seen.R&&seen.L)){$('fb').innerHTML='<b class="warn">Primero revisa los dos magnetos (R y L).</b>';return;}
+  answered=true;score[1]++;const ok=v===C.ok;if(ok)score[0]++;
+  $('fb').innerHTML=(ok?'<b class="ok">¡Correcto!</b> ':'<b class="bad">No.</b> ')+`<b>Caso: ${C.n}.</b> Caída R: ${C.dR>1000?'el motor casi se apaga':C.dR+' RPM'} · Caída L: ${C.dL>1000?'el motor casi se apaga':C.dL+' RPM'}. ${C.why}`;
+  $('score').textContent=`Aciertos: ${score[0]} de ${score[1]}`;}
+$('ok').onclick=()=>decide(true);$('bad').onclick=()=>decide(false);$('next').onclick=newCase;
+let last=performance.now();
+function loop(t){const dt=Math.min(.1,(t-last)/1000);last=t;
+  let target=1800,rough=false;if(pos===1){target=1800-C.dR;rough=C.rough==='R';}if(pos===2){target=1800-C.dL;rough=C.rough==='L';}if(pos===0)target=0;
+  rpm+=(target-rpm)*Math.min(1,dt*2.5);const n=(rough?(Math.random()-.5)*120:(Math.random()-.5)*8);setG('tach',Math.max(0,rpm+n),Math.round(Math.max(0,rpm+n)/5)*5);
+  requestAnimationFrame(loop);}
+newCase();requestAnimationFrame(loop);
+</script>
+</body>
+</html>

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C1-M4-L8 · Simulación: Rodaje con pedales y frenos</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b1220;--panel:#121b2e;--line:#22304d;--text:#e7ecf5;--muted:#93a1bb;--adm:#3b82f6;--comp:#60a5fa;--pot:#f97316;--esc:#ef4444;--ok:#22c55e;--fuel:#38bdf8;--oil:#f59e0b;--elec:#facc15;--warn:#f59e0b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+header{padding:14px 16px 6px;max-width:1100px;margin:auto}
+header .tag{font-size:12px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+header h1{margin:4px 0 0;font-size:20px;font-weight:800}
+header p{margin:6px 0 0;color:var(--muted);font-size:14px;line-height:1.45}
+main{max-width:1100px;margin:auto;padding:8px 12px 40px;display:grid;gap:12px}
+@media(min-width:900px){main.two{grid-template-columns:1.3fr 1fr;align-items:start}}
+.col{display:grid;gap:12px;align-content:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}
+.panel h2{margin:0 0 10px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button{font:inherit;font-weight:600;border:1px solid var(--line);background:#1a2540;color:var(--text);padding:10px 14px;border-radius:10px;cursor:pointer;touch-action:manipulation}
+button:active{transform:scale(.97)}
+button.primary{background:var(--adm);border-color:var(--adm)}
+button.on{background:var(--ok);border-color:var(--ok);color:#06210f}
+button.danger{background:#7f1d1d;border-color:#b91c1c}
+button:disabled{opacity:.45}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0;flex:1}
+.seg button.sel{background:var(--adm)}
+input[type=range]{width:100%;accent-color:var(--adm);height:28px}
+.lbl{font-size:13px;color:var(--muted);display:flex;justify-content:space-between;margin:10px 0 2px}
+.lbl b{color:var(--text)}
+.note{font-size:13px;color:var(--muted);margin:8px 0 0;line-height:1.5}
+.fb{margin-top:10px;font-size:14px;line-height:1.5;min-height:20px}
+.gauges{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.gauges svg{width:150px;height:150px}
+.pill{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid var(--line)}
+.ok{color:var(--ok)}.bad{color:#f87171}.warn{color:var(--warn)}
+.tasks{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.tasks li{font-size:14px;padding:8px 10px;border-radius:10px;background:#0e172a;border:1px solid var(--line)}
+.tasks li.done{border-color:var(--ok);color:#bbf7d0}
+.tasks li.done::before{content:"✔ ";color:var(--ok)}
+.score{font-size:13px;color:var(--muted)}
+.big{font-size:28px;font-weight:800}
+</style>
+</head>
+<body>
+<header><div class="tag">C1 · Módulo 4 · Lección 8 · Simulación</div><h1>Rodaje: pedales, frenos diferenciales y frenos hidráulicos</h1><p>Lleva el Cessna 172 por la calle de rodaje hasta la línea de espera sin salirte. Usa los pedales para girar la rueda de nariz y los frenos diferenciales para la curva cerrada. Velocidad máxima de rodaje: la de una persona caminando rápido.</p></header>
+<main class="two">
+<div class="col">
+  <div class="panel" style="padding:8px"><canvas id="cv" width="700" height="700" style="width:100%;border-radius:12px;background:#24301f"></canvas></div>
+</div>
+<div class="col">
+  <div class="panel"><h2>Controles</h2>
+    <div class="lbl"><span>Potencia</span><b id="pwV"></b></div><input type="range" id="pw" min="0" max="100" value="0">
+    <div class="row" style="margin-top:10px;justify-content:space-between">
+      <button id="rl" style="flex:1;min-height:56px">◀ Pedal izq.</button><button id="rr" style="flex:1;min-height:56px">Pedal der. ▶</button></div>
+    <div class="row" style="margin-top:8px;justify-content:space-between">
+      <button id="bl" class="danger" style="flex:1;min-height:56px">Freno izq.</button><button id="bb" class="danger" style="flex:1;min-height:56px">Ambos</button><button id="br" class="danger" style="flex:1;min-height:56px">Freno der.</button></div>
+    <p class="note">Mantén presionado. En computadora: flechas ← → para pedales, A / D para frenos, espacio para ambos, ↑ ↓ potencia.</p>
+    <div class="row" style="margin-top:8px"><button class="primary" id="reset">Reiniciar</button><span class="pill" id="spd"></span></div>
+    <div class="fb" id="fb"></div>
+  </div>
+  <div class="panel"><h2>Freno hidráulico</h2>
+    <svg viewBox="0 0 400 120" style="width:100%"><rect x="10" y="40" width="40" height="70" rx="6" fill="#374151"/><rect id="toe" x="10" y="20" width="40" height="30" rx="6" fill="#dc2626"/>
+    <rect x="80" y="55" width="80" height="30" rx="6" fill="none" stroke="#cbd5e1" stroke-width="3"/><rect id="mc" x="82" y="57" width="20" height="26" fill="#9ca3af"/><rect id="fl" x="102" y="57" width="56" height="26" fill="#dc2626" opacity=".7"/>
+    <path d="M160 70 L300 70 L320 60" stroke="#dc2626" stroke-width="6" fill="none"/><circle cx="350" cy="70" r="40" fill="#111827"/><circle cx="350" cy="70" r="26" fill="#6b7280"/><rect id="cal" x="336" y="20" width="28" height="22" rx="4" fill="#dc2626"/>
+    <text x="80" y="110" fill="#93a1bb" font-size="12" font-family="Inter">Cilindro maestro</text><text x="300" y="118" fill="#93a1bb" font-size="12" font-family="Inter">Caliper + disco</text></svg>
+    <p class="note">Al frenar ves el principio de Pascal: la presión en el pedal llega por el líquido (rojo) hasta el caliper.</p></div>
+</div>
+</main>
+<script>
+// ===== utilidades comunes =====
+const $=id=>document.getElementById(id);
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const lerp=(a,b,t)=>a+(b-a)*t;
+function gaugeSVG(id,title,min,max,unit,arcs){
+  const R=110,cx=140,cy=140,a0=-225,a1=45;const ang=v=>a0+(a1-a0)*(v-min)/(max-min);
+  const pt=(a,r)=>[cx+r*Math.cos(a*Math.PI/180),cy+r*Math.sin(a*Math.PI/180)];
+  const arc=(v0,v1,c)=>{const [x0,y0]=pt(ang(v0),R),[x1,y1]=pt(ang(v1),R);return `<path d="M${x0} ${y0} A${R} ${R} 0 ${(ang(v1)-ang(v0))>180?1:0} 1 ${x1} ${y1}" stroke="${c}" stroke-width="16" fill="none"/>`;};
+  let t='';for(let k=0;k<=10;k++){const v=min+(max-min)*k/10;const [x0,y0]=pt(ang(v),R-14),[x1,y1]=pt(ang(v),R-30);t+=`<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="#cbd5e1" stroke-width="3"/>`;}
+  return `<svg viewBox="0 0 280 280" id="${id}" data-min="${min}" data-max="${max}"><circle cx="140" cy="140" r="134" fill="#0d1526" stroke="#33415c" stroke-width="6"/>${arcs.map(a=>arc(...a)).join('')}${t}
+  <text x="140" y="196" fill="#e2e8f0" font-size="22" font-weight="700" text-anchor="middle" font-family="Inter">${title}</text>
+  <text x="140" y="222" fill="#94a3b8" font-size="17" text-anchor="middle" font-family="Inter">${unit}</text>
+  <g class="nd"><line x1="140" y1="140" x2="140" y2="48" stroke="#fff" stroke-width="7" stroke-linecap="round"/></g><circle cx="140" cy="140" r="12" fill="#fff"/>
+  <text class="vv" x="140" y="108" fill="#fff" font-size="30" font-weight="800" text-anchor="middle" font-family="Inter"></text></svg>`;}
+function setG(id,v,label){const s=$(id);const mn=+s.dataset.min,mx=+s.dataset.max;const an=-225+270*clamp((v-mn)/(mx-mn));
+  s.querySelector('.nd').setAttribute('transform',`rotate(${an+90} 140 140)`);s.querySelector('.vv').textContent=label!==undefined?label:Math.round(v);}
+</script>
+<script>
+const cv=$('cv'),c=cv.getContext('2d');
+const path=[[120,640],[120,420],[130,330],[200,280],[420,270],[520,260],[560,200],[560,90]];
+function ptsAlong(){const out=[];for(let i=0;i<path.length-1;i++){const [x0,y0]=path[i],[x1,y1]=path[i+1];const n=Math.ceil(Math.hypot(x1-x0,y1-y0)/4);for(let k=0;k<n;k++)out.push([x0+(x1-x0)*k/n,y0+(y1-y0)*k/n]);}return out;}
+const P=ptsAlong();
+let pl,keys={},msg='',done=false;
+function reset(){done=false;pl={x:120,y:650,h:-Math.PI/2,v:0};$('pw').value=0;msg='';$('fb').textContent='';}
+reset();$('reset').onclick=reset;
+const hold=(id,k)=>{const b=$(id);const on=e=>{e.preventDefault();keys[k]=true;},off=()=>keys[k]=false;b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointerleave',off);b.addEventListener('pointercancel',off);};
+hold('rl','rl');hold('rr','rr');hold('bl','bl');hold('br','br');hold('bb','bb');
+addEventListener('keydown',e=>{const m={ArrowLeft:'rl',ArrowRight:'rr',a:'bl',d:'br',' ':'bb'}[e.key];if(m){keys[m]=true;e.preventDefault();}if(e.key==='ArrowUp')$('pw').value=+$('pw').value+5;if(e.key==='ArrowDown')$('pw').value=+$('pw').value-5;});
+addEventListener('keyup',e=>{const m={ArrowLeft:'rl',ArrowRight:'rr',a:'bl',d:'br',' ':'bb'}[e.key];if(m)keys[m]=false;});
+function distPath(x,y){let d=1e9;for(const [px,py] of P)d=Math.min(d,Math.hypot(px-x,py-y));return d;}
+function drawPlane(){c.save();c.translate(pl.x,pl.y);c.rotate(pl.h+Math.PI/2);c.fillStyle='#f5f6f8';
+  c.fillRect(-4,-26,8,46);c.fillRect(-34,-10,68,10);c.fillRect(-13,16,26,6);c.fillStyle='#1e3a8a';c.fillRect(-34,-10,8,10);c.fillRect(26,-10,8,10);
+  c.fillStyle='#0a1626';c.fillRect(-4,-16,8,8);c.fillStyle='#111';c.fillRect(-12,-28,24,2);c.restore();}
+let last=performance.now();
+function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;
+  const pw=$('pw').value/100;const bl=keys.bl||keys.bb,br=keys.br||keys.bb;
+  if(!done){let acc=pw*40-pl.v*.6-6*(pl.v>0?1:0);if(bl||br)acc-=(bl&&br?60:30);pl.v=Math.max(0,pl.v+acc*dt);
+    let turn=(keys.rl?-1:0)+(keys.rr?1:0);let rate=turn*0.9*Math.min(1,pl.v/12);
+    if(bl&&!br)rate-=1.6*Math.min(1,pl.v/6+.3);if(br&&!bl)rate+=1.6*Math.min(1,pl.v/6+.3);
+    pl.h+=rate*dt;pl.x+=Math.cos(pl.h)*pl.v*dt*2;pl.y+=Math.sin(pl.h)*pl.v*dt*2;
+    const d=distPath(pl.x,pl.y);
+    if(d>34){done=true;$('fb').innerHTML='<b class="bad">Te saliste de la calle de rodaje.</b> Ve más despacio antes de las curvas. Reinicia.';}
+    else if(pl.v>22){$('fb').innerHTML='<b class="warn">Muy rápido para rodar.</b> Reduce potencia y frena con suavidad.';}
+    else if(pl.y<120&&pl.x>520){if(pl.v<2){done=true;$('fb').innerHTML='<b class="ok">¡Perfecto! Te detuviste en la línea de espera.</b>';}else $('fb').innerHTML='Detente antes de la línea de espera (frenos ambos).';}
+    else if(d>20)$('fb').innerHTML='<b class="warn">Estás saliendo de la línea amarilla…</b>';else if(!/Muy/.test($('fb').innerHTML))$('fb').innerHTML='';}
+  c.clearRect(0,0,700,700);c.fillStyle='#24301f';c.fillRect(0,0,700,700);
+  c.strokeStyle='#3a3f47';c.lineWidth=70;c.lineJoin='round';c.lineCap='round';c.beginPath();path.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke();
+  c.strokeStyle='#facc15';c.lineWidth=3;c.setLineDash([]);c.beginPath();path.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke();
+  c.fillStyle='#2b2f36';c.fillRect(470,10,180,60);c.fillStyle='#e5e7eb';c.font='bold 16px Inter';c.fillText('PISTA 36',525,45);
+  c.strokeStyle='#facc15';c.lineWidth=4;for(let k=0;k<2;k++){c.beginPath();c.moveTo(525,105+k*8);c.lineTo(595,105+k*8);c.stroke();}
+  c.setLineDash([8,8]);for(let k=0;k<2;k++){c.beginPath();c.moveTo(525,125+k*8);c.lineTo(595,125+k*8);c.stroke();}c.setLineDash([]);
+  c.fillStyle='#93a1bb';c.font='13px Inter';c.fillText('Línea de espera',600,122);
+  drawPlane();
+  $('spd').textContent=Math.round(pl.v*.6)+' nudos';$('pwV').textContent=Math.round(pw*100)+'%';
+  const press=(bl||br)?1:0;$('toe').setAttribute('y',20+press*8);$('mc').setAttribute('width',20+press*30);$('fl').setAttribute('x',102+press*30);$('fl').setAttribute('width',56-press*30);$('cal').setAttribute('y',20+press*14);
+  requestAnimationFrame(loop);}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

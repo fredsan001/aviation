@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C1-M4-L5 · Simulación: Muestra de combustible y selector</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b1220;--panel:#121b2e;--line:#22304d;--text:#e7ecf5;--muted:#93a1bb;--adm:#3b82f6;--comp:#60a5fa;--pot:#f97316;--esc:#ef4444;--ok:#22c55e;--fuel:#38bdf8;--oil:#f59e0b;--elec:#facc15;--warn:#f59e0b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+header{padding:14px 16px 6px;max-width:1100px;margin:auto}
+header .tag{font-size:12px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+header h1{margin:4px 0 0;font-size:20px;font-weight:800}
+header p{margin:6px 0 0;color:var(--muted);font-size:14px;line-height:1.45}
+main{max-width:1100px;margin:auto;padding:8px 12px 40px;display:grid;gap:12px}
+@media(min-width:900px){main.two{grid-template-columns:1.3fr 1fr;align-items:start}}
+.col{display:grid;gap:12px;align-content:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}
+.panel h2{margin:0 0 10px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button{font:inherit;font-weight:600;border:1px solid var(--line);background:#1a2540;color:var(--text);padding:10px 14px;border-radius:10px;cursor:pointer;touch-action:manipulation}
+button:active{transform:scale(.97)}
+button.primary{background:var(--adm);border-color:var(--adm)}
+button.on{background:var(--ok);border-color:var(--ok);color:#06210f}
+button.danger{background:#7f1d1d;border-color:#b91c1c}
+button:disabled{opacity:.45}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0;flex:1}
+.seg button.sel{background:var(--adm)}
+input[type=range]{width:100%;accent-color:var(--adm);height:28px}
+.lbl{font-size:13px;color:var(--muted);display:flex;justify-content:space-between;margin:10px 0 2px}
+.lbl b{color:var(--text)}
+.note{font-size:13px;color:var(--muted);margin:8px 0 0;line-height:1.5}
+.fb{margin-top:10px;font-size:14px;line-height:1.5;min-height:20px}
+.gauges{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.gauges svg{width:150px;height:150px}
+.pill{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid var(--line)}
+.ok{color:var(--ok)}.bad{color:#f87171}.warn{color:var(--warn)}
+.tasks{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.tasks li{font-size:14px;padding:8px 10px;border-radius:10px;background:#0e172a;border:1px solid var(--line)}
+.tasks li.done{border-color:var(--ok);color:#bbf7d0}
+.tasks li.done::before{content:"✔ ";color:var(--ok)}
+.score{font-size:13px;color:var(--muted)}
+.big{font-size:28px;font-weight:800}
+</style>
+</head>
+<body>
+<header><div class="tag">C1 · Módulo 4 · Lección 5 · Simulación</div><h1>Pre-vuelo de combustible</h1><p>Parte 1: toma muestras de combustible y decide qué hacer con cada una. Parte 2: maneja el selector de combustible del Cessna 172 y mira qué tanque alimenta el motor.</p></header>
+<main class="two">
+<div class="col">
+  <div class="panel"><h2>1 · Muestra de combustible</h2>
+    <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+      <svg id="cup" viewBox="0 0 160 220" style="width:160px"></svg>
+      <div style="flex:1;min-width:180px"><p class="note" id="where" style="font-size:15px;color:#e7ecf5"></p><p class="note">Mira el color, si hay burbujas o capas en el fondo, y partículas.</p></div>
+    </div>
+    <div class="row" style="margin-top:10px"><button class="primary" data-a="ok">✔ Combustible correcto</button><button data-a="drain">↻ Seguir drenando</button><button class="danger" data-a="stop">✘ No volar</button></div>
+    <div class="fb" id="fb"></div>
+    <div class="row" style="margin-top:6px"><button id="next">Siguiente muestra ▶</button><span class="score" id="score"></span></div>
+  </div>
+</div>
+<div class="col">
+  <div class="panel"><h2>2 · Selector de combustible (C172)</h2>
+    <svg id="sys" viewBox="0 0 400 260" style="width:100%"></svg>
+    <div class="row" id="sel" style="justify-content:center"></div>
+    <p class="note" id="selN"></p>
+  </div>
+  <div class="panel"><h2>Para recordar</h2><p class="note">• <b>100LL</b>: azul. <b>Jet A</b>: transparente o amarillento, olor a queroseno — nunca en un motor de pistón.<br>• El agua es más pesada: se va <b>al fondo</b> (burbujas o capa).<br>• Si hay agua o sedimentos: <b>sigue drenando</b> hasta que salga limpio.<br>• Si es el combustible incorrecto: <b>no vueles</b>.</p></div>
+</div>
+</main>
+<script>
+// ===== utilidades comunes =====
+const $=id=>document.getElementById(id);
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const lerp=(a,b,t)=>a+(b-a)*t;
+function gaugeSVG(id,title,min,max,unit,arcs){
+  const R=110,cx=140,cy=140,a0=-225,a1=45;const ang=v=>a0+(a1-a0)*(v-min)/(max-min);
+  const pt=(a,r)=>[cx+r*Math.cos(a*Math.PI/180),cy+r*Math.sin(a*Math.PI/180)];
+  const arc=(v0,v1,c)=>{const [x0,y0]=pt(ang(v0),R),[x1,y1]=pt(ang(v1),R);return `<path d="M${x0} ${y0} A${R} ${R} 0 ${(ang(v1)-ang(v0))>180?1:0} 1 ${x1} ${y1}" stroke="${c}" stroke-width="16" fill="none"/>`;};
+  let t='';for(let k=0;k<=10;k++){const v=min+(max-min)*k/10;const [x0,y0]=pt(ang(v),R-14),[x1,y1]=pt(ang(v),R-30);t+=`<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="#cbd5e1" stroke-width="3"/>`;}
+  return `<svg viewBox="0 0 280 280" id="${id}" data-min="${min}" data-max="${max}"><circle cx="140" cy="140" r="134" fill="#0d1526" stroke="#33415c" stroke-width="6"/>${arcs.map(a=>arc(...a)).join('')}${t}
+  <text x="140" y="196" fill="#e2e8f0" font-size="22" font-weight="700" text-anchor="middle" font-family="Inter">${title}</text>
+  <text x="140" y="222" fill="#94a3b8" font-size="17" text-anchor="middle" font-family="Inter">${unit}</text>
+  <g class="nd"><line x1="140" y1="140" x2="140" y2="48" stroke="#fff" stroke-width="7" stroke-linecap="round"/></g><circle cx="140" cy="140" r="12" fill="#fff"/>
+  <text class="vv" x="140" y="108" fill="#fff" font-size="30" font-weight="800" text-anchor="middle" font-family="Inter"></text></svg>`;}
+function setG(id,v,label){const s=$(id);const mn=+s.dataset.min,mx=+s.dataset.max;const an=-225+270*clamp((v-mn)/(mx-mn));
+  s.querySelector('.nd').setAttribute('transform',`rotate(${an+90} 140 140)`);s.querySelector('.vv').textContent=label!==undefined?label:Math.round(v);}
+</script>
+<script>
+const PTS=['tanque izquierdo (ala)','tanque derecho (ala)','filtro (strainer), bajo el motor','drenaje del selector'];
+const SAMPLES=[
+ {c:'#3b82f6',o:.7,a:'ok',why:'Azul, transparente y sin agua ni partículas: 100LL en buen estado.'},
+ {c:'#3b82f6',o:.7,a:'ok',why:'100LL limpio. Correcto.'},
+ {c:'#3b82f6',o:.7,water:true,a:'drain',why:'Hay agua en el fondo (las burbujas/capa clara). Sigue drenando hasta que la muestra salga limpia; si no se limpia, no vueles.'},
+ {c:'#3b82f6',o:.7,sed:true,a:'drain',why:'Hay sedimentos. Drena otra vez; si siguen apareciendo, consulta a mantenimiento.'},
+ {c:'#fef3c7',o:.45,a:'stop',why:'Transparente/amarillento: parece Jet A. Nunca en un motor de pistón. No vueles y avisa a mantenimiento.'},
+ {c:'#4ade80',o:.6,a:'stop',why:'Color verdoso: mezcla de combustibles distintos (por ejemplo azul + amarillo). Contaminado: no vueles.'}];
+let cur,ans=false,score=[0,0];
+function drawCup(s){let h=`<defs><clipPath id="cp"><path d="M25 30 L35 205 Q80 215 125 205 L135 30Z"/></clipPath></defs>`;
+  h+=`<g clip-path="url(#cp)"><rect x="0" y="70" width="160" height="150" fill="${s.c}" opacity="${s.o}"/>`;
+  if(s.water){h+=`<rect x="0" y="178" width="160" height="40" fill="#e0f2fe" opacity=".9"/>`;for(let i=0;i<9;i++)h+=`<circle cx="${50+Math.random()*60}" cy="${150+Math.random()*25}" r="${4+Math.random()*6}" fill="#f0f9ff" opacity=".9"/>`;}
+  if(s.sed)for(let i=0;i<22;i++)h+=`<circle cx="${45+Math.random()*70}" cy="${185+Math.random()*18}" r="${1.5+Math.random()*2.5}" fill="#78350f"/>`;
+  h+=`</g><path d="M25 30 L35 205 Q80 215 125 205 L135 30Z" fill="none" stroke="#e2e8f0" stroke-width="4"/><rect x="60" y="10" width="40" height="22" rx="4" fill="#64748b"/>`;$('cup').innerHTML=h;}
+function next(){cur=SAMPLES[Math.floor(Math.random()*SAMPLES.length)];ans=false;$('fb').textContent='';$('where').innerHTML='Muestra del <b>'+PTS[Math.floor(Math.random()*PTS.length)]+'</b>';drawCup(cur);}
+document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{if(ans)return;ans=true;score[1]++;const ok=b.dataset.a===cur.a;if(ok)score[0]++;
+  $('fb').innerHTML=(ok?'<b class="ok">¡Correcto!</b> ':'<b class="bad">No.</b> ')+cur.why;$('score').textContent=`Aciertos: ${score[0]} de ${score[1]}`;});
+$('next').onclick=next;next();
+// selector
+const SEL=['LEFT','BOTH','RIGHT','OFF'];let sel='BOTH',run=1,off=0;
+$('sel').innerHTML=SEL.map(s=>`<button data-s="${s}">${s}</button>`).join('');
+$('sel').onclick=e=>{const b=e.target.closest('button');if(!b)return;sel=b.dataset.s;off=0;};
+let t0=0,last=performance.now();
+function loop(t){const dt=Math.min(.1,(t-last)/1000);last=t;t0+=dt;if(sel==='OFF')off+=dt;else{off=0;run=1;}if(off>4)run=0;
+  const L=sel==='LEFT'||sel==='BOTH',R=sel==='RIGHT'||sel==='BOTH';
+  const dash=-(t0*40)%20;const fl=(on)=>on&&run?`stroke="#38bdf8" stroke-dasharray="10 10" stroke-dashoffset="${dash}"`:'stroke="#334155"';
+  $('sys').innerHTML=`<rect x="10" y="20" width="130" height="40" rx="8" fill="#38bdf8" opacity=".75"/><text x="75" y="46" text-anchor="middle" font-size="14" font-weight="700" fill="#06263a" font-family="Inter">Tanque izq.</text>
+  <rect x="260" y="20" width="130" height="40" rx="8" fill="#38bdf8" opacity=".75"/><text x="325" y="46" text-anchor="middle" font-size="14" font-weight="700" fill="#06263a" font-family="Inter">Tanque der.</text>
+  <path d="M140 40 L190 110" ${fl(L)} stroke-width="6" fill="none"/><path d="M260 40 L210 110" ${fl(R)} stroke-width="6" fill="none"/>
+  <circle cx="200" cy="120" r="22" fill="#1e293b" stroke="#ef4444" stroke-width="4"/><text x="200" y="125" text-anchor="middle" font-size="11" font-weight="800" fill="#fff" font-family="Inter">${sel}</text>
+  <path d="M200 142 L200 190 L200 220" ${fl(sel!=='OFF')} stroke-width="6" fill="none"/>
+  <rect x="150" y="200" width="100" height="44" rx="8" fill="${run?'#64748b':'#7f1d1d'}"/><text x="200" y="227" text-anchor="middle" font-size="14" font-weight="700" fill="#fff" font-family="Inter">${run?'Motor ✔':'Motor apagado'}</text>
+  <text x="200" y="12" text-anchor="middle" font-size="12" fill="#93a1bb" font-family="Inter">Alimentación por gravedad (ala alta)</text>`;
+  [...$('sel').children].forEach(b=>b.classList.toggle('on',b.dataset.s===sel));
+  $('selN').innerHTML=sel==='BOTH'?'<b>BOTH</b>: alimenta de los dos tanques. Es la posición normal para despegue, aterrizaje y maniobras.':sel==='OFF'?(run?'Cortaste el combustible: el motor seguirá unos segundos con lo que queda en las líneas…':'<b class="bad">El motor se apagó.</b> OFF solo se usa al apagar o en una emergencia (por ejemplo, fuego).'):`<b>${sel}</b>: alimenta solo de un tanque. Se usa para balancear el combustible en crucero.`;
+  requestAnimationFrame(loop);}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

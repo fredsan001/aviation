@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C1-M4-L2 · Simulación: La hélice</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b1220;--panel:#121b2e;--line:#22304d;--text:#e7ecf5;--muted:#93a1bb;--adm:#3b82f6;--comp:#60a5fa;--pot:#f97316;--esc:#ef4444;--ok:#22c55e;--fuel:#38bdf8;--oil:#f59e0b;--elec:#facc15;--warn:#f59e0b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+header{padding:14px 16px 6px;max-width:1100px;margin:auto}
+header .tag{font-size:12px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+header h1{margin:4px 0 0;font-size:20px;font-weight:800}
+header p{margin:6px 0 0;color:var(--muted);font-size:14px;line-height:1.45}
+main{max-width:1100px;margin:auto;padding:8px 12px 40px;display:grid;gap:12px}
+@media(min-width:900px){main.two{grid-template-columns:1.3fr 1fr;align-items:start}}
+.col{display:grid;gap:12px;align-content:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}
+.panel h2{margin:0 0 10px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button{font:inherit;font-weight:600;border:1px solid var(--line);background:#1a2540;color:var(--text);padding:10px 14px;border-radius:10px;cursor:pointer;touch-action:manipulation}
+button:active{transform:scale(.97)}
+button.primary{background:var(--adm);border-color:var(--adm)}
+button.on{background:var(--ok);border-color:var(--ok);color:#06210f}
+button.danger{background:#7f1d1d;border-color:#b91c1c}
+button:disabled{opacity:.45}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0;flex:1}
+.seg button.sel{background:var(--adm)}
+input[type=range]{width:100%;accent-color:var(--adm);height:28px}
+.lbl{font-size:13px;color:var(--muted);display:flex;justify-content:space-between;margin:10px 0 2px}
+.lbl b{color:var(--text)}
+.note{font-size:13px;color:var(--muted);margin:8px 0 0;line-height:1.5}
+.fb{margin-top:10px;font-size:14px;line-height:1.5;min-height:20px}
+.gauges{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.gauges svg{width:150px;height:150px}
+.pill{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid var(--line)}
+.ok{color:var(--ok)}.bad{color:#f87171}.warn{color:var(--warn)}
+.tasks{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.tasks li{font-size:14px;padding:8px 10px;border-radius:10px;background:#0e172a;border:1px solid var(--line)}
+.tasks li.done{border-color:var(--ok);color:#bbf7d0}
+.tasks li.done::before{content:"✔ ";color:var(--ok)}
+.score{font-size:13px;color:var(--muted)}
+.big{font-size:28px;font-weight:800}
+</style>
+</head>
+<body>
+<header><div class="tag">C1 · Módulo 4 · Lección 2 · Simulación</div><h1>La hélice: paso fijo vs velocidad constante</h1><p>Mueve el acelerador, la palanca de hélice y la velocidad. Mira cómo cambian las RPM, la presión del múltiple y el ángulo de las palas.</p></header>
+<main class="two">
+<div class="col">
+  <div class="panel">
+    <div class="seg" id="mode"><button data-m="fp" class="sel">Paso fijo (C172)</button><button data-m="cs">Velocidad constante</button></div>
+    <svg id="blade" viewBox="0 0 400 230" style="width:100%;margin-top:10px">
+      <defs><marker id="ah" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#93c5fd"/></marker>
+      <marker id="ag" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#22c55e"/></marker></defs>
+      <line x1="20" y1="200" x2="380" y2="200" stroke="#33415c" stroke-width="2" stroke-dasharray="6 6"/>
+      <text x="22" y="222" fill="#93a1bb" font-size="13" font-family="Inter">Plano de rotación</text>
+      <g id="foil" transform="translate(200 120)"><path d="M-80 0 C-70 -20 -20 -24 30 -12 C60 -6 80 -2 85 0 C60 4 0 10 -60 8 C-75 6 -80 3 -80 0Z" fill="#cbd5e1" stroke="#fff" stroke-width="2"/><line x1="-80" y1="0" x2="85" y2="0" stroke="#f97316" stroke-width="2" stroke-dasharray="5 4"/></g>
+      <line id="wind" x1="330" y1="40" x2="250" y2="100" stroke="#93c5fd" stroke-width="4" marker-end="url(#ah)"/>
+      <line x1="200" y1="120" x2="200" y2="30" stroke="#22c55e" stroke-width="5" marker-end="url(#ag)" id="thr"/>
+      <text x="208" y="40" fill="#22c55e" font-size="14" font-weight="700" font-family="Inter">Empuje</text>
+      <text id="angT" x="20" y="30" fill="#f97316" font-size="22" font-weight="800" font-family="Inter">18°</text>
+      <text id="angN" x="20" y="52" fill="#93a1bb" font-size="13" font-family="Inter">Ángulo de pala</text>
+    </svg>
+    <div class="gauges" id="gg"></div>
+  </div>
+  <div class="panel">
+    <div class="lbl"><span>Acelerador (negro)</span><b id="thrV">50%</b></div><input type="range" id="t" min="0" max="100" value="50">
+    <div id="propBox"><div class="lbl"><span>Palanca de hélice (azul)</span><b id="prV"></b></div><input type="range" id="p" min="0" max="100" value="100"></div>
+    <div class="lbl"><span>Velocidad (KIAS)</span><b id="iasV">0</b></div><input type="range" id="ias" min="0" max="130" value="0">
+    <div class="lbl"><span>Altitud</span><b id="altV">0 pies</b></div><input type="range" id="alt" min="0" max="10000" step="500" value="0">
+  </div>
+</div>
+<div class="col">
+  <div class="panel"><h2>¿Qué está pasando?</h2><p class="note" id="exp" style="font-size:15px;color:#e7ecf5"></p></div>
+  <div class="panel"><h2>Retos</h2><ul class="tasks" id="tasks"></ul><p class="note">Los retos se marcan solos cuando los cumples.</p></div>
+  <div class="panel"><h2>Para recordar</h2><p class="note">• En <b>paso fijo</b>, el acelerador controla la potencia y el <b>tacómetro</b> la muestra. Las RPM también suben con la velocidad.<br>• En <b>velocidad constante</b>, la palanca azul fija las RPM (gobernador) y la potencia se lee en la <b>presión del múltiple</b>.<br>• Paso fino = despegue y ascenso · Paso grueso = crucero.</p></div>
+</div>
+</main>
+<script>
+// ===== utilidades comunes =====
+const $=id=>document.getElementById(id);
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const lerp=(a,b,t)=>a+(b-a)*t;
+function gaugeSVG(id,title,min,max,unit,arcs){
+  const R=110,cx=140,cy=140,a0=-225,a1=45;const ang=v=>a0+(a1-a0)*(v-min)/(max-min);
+  const pt=(a,r)=>[cx+r*Math.cos(a*Math.PI/180),cy+r*Math.sin(a*Math.PI/180)];
+  const arc=(v0,v1,c)=>{const [x0,y0]=pt(ang(v0),R),[x1,y1]=pt(ang(v1),R);return `<path d="M${x0} ${y0} A${R} ${R} 0 ${(ang(v1)-ang(v0))>180?1:0} 1 ${x1} ${y1}" stroke="${c}" stroke-width="16" fill="none"/>`;};
+  let t='';for(let k=0;k<=10;k++){const v=min+(max-min)*k/10;const [x0,y0]=pt(ang(v),R-14),[x1,y1]=pt(ang(v),R-30);t+=`<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="#cbd5e1" stroke-width="3"/>`;}
+  return `<svg viewBox="0 0 280 280" id="${id}" data-min="${min}" data-max="${max}"><circle cx="140" cy="140" r="134" fill="#0d1526" stroke="#33415c" stroke-width="6"/>${arcs.map(a=>arc(...a)).join('')}${t}
+  <text x="140" y="196" fill="#e2e8f0" font-size="22" font-weight="700" text-anchor="middle" font-family="Inter">${title}</text>
+  <text x="140" y="222" fill="#94a3b8" font-size="17" text-anchor="middle" font-family="Inter">${unit}</text>
+  <g class="nd"><line x1="140" y1="140" x2="140" y2="48" stroke="#fff" stroke-width="7" stroke-linecap="round"/></g><circle cx="140" cy="140" r="12" fill="#fff"/>
+  <text class="vv" x="140" y="108" fill="#fff" font-size="30" font-weight="800" text-anchor="middle" font-family="Inter"></text></svg>`;}
+function setG(id,v,label){const s=$(id);const mn=+s.dataset.min,mx=+s.dataset.max;const an=-225+270*clamp((v-mn)/(mx-mn));
+  s.querySelector('.nd').setAttribute('transform',`rotate(${an+90} 140 140)`);s.querySelector('.vv').textContent=label!==undefined?label:Math.round(v);}
+</script>
+<script>
+$('gg').innerHTML=gaugeSVG('tach','RPM',0,3500,'',[[2100,2700,'#22c55e'],[2700,2800,'#ef4444']])+gaugeSVG('mp','MANIFOLD',10,35,'pulg. Hg',[[15,25,'#22c55e']]);
+let mode='fp';const S={rpm:800,mp:15,ang:18};
+document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll('#mode button').forEach(x=>x.classList.toggle('sel',x===b));});
+const TASKS=[
+ {t:'Paso fijo: ajusta el acelerador para 2.300 RPM con el avión detenido… ¿se puede? Prueba con 2.100–2.300.',f:()=>mode==='fp'&&+$('ias').value<5&&S.rpm>=2100&&S.rpm<=2300},
+ {t:'Paso fijo: con el acelerador fijo, acelera a 110 nudos y mira subir las RPM.',f:()=>mode==='fp'&&+$('ias').value>=110},
+ {t:'Velocidad constante: despegue — hélice adelante (máx RPM) y potencia completa.',f:()=>mode==='cs'&&+$('p').value>=95&&+$('t').value>=95},
+ {t:'Velocidad constante: crucero — 2.400 RPM y unas 23 pulgadas de presión.',f:()=>mode==='cs'&&Math.abs(S.rpm-2400)<40&&Math.abs(S.mp-23)<1},
+ {t:'Velocidad constante: a 8.000 pies, ¿cuánta presión del múltiple logras con potencia completa?',f:()=>mode==='cs'&&+$('alt').value>=8000&&+$('t').value>=95}];
+$('tasks').innerHTML=TASKS.map((x,i)=>`<li id="tk${i}">${x.t}</li>`).join('');
+const done=new Set();
+function model(){
+  const thr=$('t').value/100,pr=$('p').value/100,ias=+$('ias').value,alt=+$('alt').value;
+  const mpMax=29.9-alt/1000;const mp=lerp(12-alt/2000,mpMax,thr);
+  let rpm,ang;
+  if(mode==='fp'){rpm=650+1650*thr+5.5*ias-alt*0.01;ang=18;}
+  else{const set=2000+700*pr;const avail=650+2300*thr+4*ias;rpm=Math.min(set,avail);ang=clamp(12+20*(thr*.6+ias/130*.5)-12*(pr-.5)+(rpm<set?-6:0),10,40);}
+  return {rpm:clamp(rpm,0,2900),mp:clamp(mp,8,30),ang};
+}
+let last=performance.now();
+function loop(t){const dt=Math.min(.1,(t-last)/1000);last=t;
+  const m=model();S.rpm+=(m.rpm-S.rpm)*Math.min(1,dt*3);S.mp+=(m.mp-S.mp)*Math.min(1,dt*4);S.ang+=(m.ang-S.ang)*Math.min(1,dt*3);
+  setG('tach',S.rpm,Math.round(S.rpm/10)*10);setG('mp',S.mp,S.mp.toFixed(1));
+  $('foil').setAttribute('transform',`translate(200 120) rotate(${-S.ang})`);$('angT').textContent=Math.round(S.ang)+'°';
+  $('angN').textContent='Ángulo de pala · '+(S.ang<20?'paso fino':S.ang>28?'paso grueso':'intermedio');
+  $('thrV').textContent=$('t').value+'%';$('iasV').textContent=$('ias').value;$('altV').textContent=(+$('alt').value).toLocaleString('es')+' pies';
+  $('propBox').style.display=mode==='cs'?'block':'none';$('prV').textContent=Math.round(2000+700*$('p').value/100)+' RPM';
+  $('exp').innerHTML=mode==='fp'
+   ?`Paso fijo: el ángulo de pala <b>no cambia</b> (${Math.round(S.ang)}°). Las RPM dependen del acelerador <b>y</b> de la velocidad: al acelerar el avión, la hélice “se descarga” y gira más rápido. La presión del múltiple existe, pero en el C172 tu indicador de potencia es el <b>tacómetro</b>.`
+   :(m.rpm<2000+700*$('p').value/100-20?`Con tan poca potencia el gobernador no alcanza las RPM pedidas: las palas se van a <b>paso fino</b> (mínimo) y las RPM bajan.`
+   :`El gobernador mantiene <b>${Math.round(2000+700*$('p').value/100)} RPM</b>. Si das más potencia o más velocidad, aumenta el ángulo de pala (paso más grueso) en vez de subir las RPM. La potencia la lees en la <b>presión del múltiple</b>: ${S.mp.toFixed(1)} pulg.`);
+  TASKS.forEach((x,i)=>{if(!done.has(i)&&x.f()){done.add(i);$('tk'+i).classList.add('done');}});
+  requestAnimationFrame(loop);}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

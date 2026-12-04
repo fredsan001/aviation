@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C1-M4-L6 · Simulación: Temperaturas del motor</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b1220;--panel:#121b2e;--line:#22304d;--text:#e7ecf5;--muted:#93a1bb;--adm:#3b82f6;--comp:#60a5fa;--pot:#f97316;--esc:#ef4444;--ok:#22c55e;--fuel:#38bdf8;--oil:#f59e0b;--elec:#facc15;--warn:#f59e0b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+header{padding:14px 16px 6px;max-width:1100px;margin:auto}
+header .tag{font-size:12px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+header h1{margin:4px 0 0;font-size:20px;font-weight:800}
+header p{margin:6px 0 0;color:var(--muted);font-size:14px;line-height:1.45}
+main{max-width:1100px;margin:auto;padding:8px 12px 40px;display:grid;gap:12px}
+@media(min-width:900px){main.two{grid-template-columns:1.3fr 1fr;align-items:start}}
+.col{display:grid;gap:12px;align-content:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}
+.panel h2{margin:0 0 10px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button{font:inherit;font-weight:600;border:1px solid var(--line);background:#1a2540;color:var(--text);padding:10px 14px;border-radius:10px;cursor:pointer;touch-action:manipulation}
+button:active{transform:scale(.97)}
+button.primary{background:var(--adm);border-color:var(--adm)}
+button.on{background:var(--ok);border-color:var(--ok);color:#06210f}
+button.danger{background:#7f1d1d;border-color:#b91c1c}
+button:disabled{opacity:.45}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0;flex:1}
+.seg button.sel{background:var(--adm)}
+input[type=range]{width:100%;accent-color:var(--adm);height:28px}
+.lbl{font-size:13px;color:var(--muted);display:flex;justify-content:space-between;margin:10px 0 2px}
+.lbl b{color:var(--text)}
+.note{font-size:13px;color:var(--muted);margin:8px 0 0;line-height:1.5}
+.fb{margin-top:10px;font-size:14px;line-height:1.5;min-height:20px}
+.gauges{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.gauges svg{width:150px;height:150px}
+.pill{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid var(--line)}
+.ok{color:var(--ok)}.bad{color:#f87171}.warn{color:var(--warn)}
+.tasks{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.tasks li{font-size:14px;padding:8px 10px;border-radius:10px;background:#0e172a;border:1px solid var(--line)}
+.tasks li.done{border-color:var(--ok);color:#bbf7d0}
+.tasks li.done::before{content:"✔ ";color:var(--ok)}
+.score{font-size:13px;color:var(--muted)}
+.big{font-size:28px;font-weight:800}
+</style>
+</head>
+<body>
+<header><div class="tag">C1 · Módulo 4 · Lección 6 · Simulación</div><h1>Temperaturas del motor: aceite y cilindros</h1><p>Ajusta potencia, velocidad, mezcla y temperatura exterior. Mira cómo cambian la temperatura de aceite y de los cilindros (CHT). Reto: haz un ascenso largo en un día caluroso sin pasar a la zona roja.</p></header>
+<main class="two">
+<div class="col">
+  <div class="panel">
+    <div class="gauges" id="gg"></div>
+    <p class="big" id="st" style="text-align:center;margin:6px 0 0;font-size:22px"></p>
+  </div>
+  <div class="panel">
+    <div class="lbl"><span>Potencia</span><b id="pV"></b></div><input type="range" id="pw" min="40" max="100" value="65">
+    <div class="lbl"><span>Velocidad (KIAS)</span><b id="vV"></b></div><input type="range" id="ias" min="60" max="125" value="105">
+    <div class="lbl"><span>Mezcla · rica ← → pobre</span><b id="mV"></b></div><input type="range" id="mix" min="0" max="100" value="20" style="accent-color:#dc2626">
+    <div class="lbl"><span>Temperatura exterior</span><b id="oV"></b></div><input type="range" id="oat" min="-10" max="40" value="15">
+    <div class="lbl"><span>Aceite en el cárter</span><b id="qV"></b></div><input type="range" id="oil" min="4" max="8" value="7">
+    <div class="row" style="margin-top:10px"><button id="cf">Cowl flaps: CERRADOS</button><button class="primary" id="climb">Escenario: ascenso largo en día caluroso</button></div>
+    <p class="note">El C172 no tiene cowl flaps; muchos aviones de alto rendimiento sí.</p>
+  </div>
+</div>
+<div class="col">
+  <div class="panel"><h2>¿Qué está pasando?</h2><p class="note" id="exp" style="font-size:15px;color:#e7ecf5"></p></div>
+  <div class="panel"><h2>Retos</h2><ul class="tasks" id="tasks"></ul></div>
+  <div class="panel"><h2>Para enfriar el motor</h2><p class="note">1. Enriquecer la mezcla<br>2. Bajar la nariz: más velocidad = más aire<br>3. Reducir potencia<br>4. Abrir cowl flaps (si los tiene)</p></div>
+</div>
+</main>
+<script>
+// ===== utilidades comunes =====
+const $=id=>document.getElementById(id);
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const lerp=(a,b,t)=>a+(b-a)*t;
+function gaugeSVG(id,title,min,max,unit,arcs){
+  const R=110,cx=140,cy=140,a0=-225,a1=45;const ang=v=>a0+(a1-a0)*(v-min)/(max-min);
+  const pt=(a,r)=>[cx+r*Math.cos(a*Math.PI/180),cy+r*Math.sin(a*Math.PI/180)];
+  const arc=(v0,v1,c)=>{const [x0,y0]=pt(ang(v0),R),[x1,y1]=pt(ang(v1),R);return `<path d="M${x0} ${y0} A${R} ${R} 0 ${(ang(v1)-ang(v0))>180?1:0} 1 ${x1} ${y1}" stroke="${c}" stroke-width="16" fill="none"/>`;};
+  let t='';for(let k=0;k<=10;k++){const v=min+(max-min)*k/10;const [x0,y0]=pt(ang(v),R-14),[x1,y1]=pt(ang(v),R-30);t+=`<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="#cbd5e1" stroke-width="3"/>`;}
+  return `<svg viewBox="0 0 280 280" id="${id}" data-min="${min}" data-max="${max}"><circle cx="140" cy="140" r="134" fill="#0d1526" stroke="#33415c" stroke-width="6"/>${arcs.map(a=>arc(...a)).join('')}${t}
+  <text x="140" y="196" fill="#e2e8f0" font-size="22" font-weight="700" text-anchor="middle" font-family="Inter">${title}</text>
+  <text x="140" y="222" fill="#94a3b8" font-size="17" text-anchor="middle" font-family="Inter">${unit}</text>
+  <g class="nd"><line x1="140" y1="140" x2="140" y2="48" stroke="#fff" stroke-width="7" stroke-linecap="round"/></g><circle cx="140" cy="140" r="12" fill="#fff"/>
+  <text class="vv" x="140" y="108" fill="#fff" font-size="30" font-weight="800" text-anchor="middle" font-family="Inter"></text></svg>`;}
+function setG(id,v,label){const s=$(id);const mn=+s.dataset.min,mx=+s.dataset.max;const an=-225+270*clamp((v-mn)/(mx-mn));
+  s.querySelector('.nd').setAttribute('transform',`rotate(${an+90} 140 140)`);s.querySelector('.vv').textContent=label!==undefined?label:Math.round(v);}
+</script>
+<script>
+$('gg').innerHTML=gaugeSVG('oilT','OIL TEMP',75,260,'°F',[[100,245,'#22c55e'],[245,260,'#ef4444']])+gaugeSVG('cht','CHT',200,520,'°F',[[300,460,'#22c55e'],[460,500,'#f59e0b'],[500,520,'#ef4444']])+gaugeSVG('oilP','OIL PRESS',0,115,'psi',[[50,90,'#22c55e'],[100,115,'#ef4444']]);
+let cowl=false,T={oil:150,cht:330},scen=false,scenT=0;const done=new Set();
+$('cf').onclick=()=>{cowl=!cowl;$('cf').textContent='Cowl flaps: '+(cowl?'ABIERTOS':'CERRADOS');$('cf').classList.toggle('on',cowl);};
+$('climb').onclick=()=>{scen=true;scenT=0;$('pw').value=100;$('ias').value=65;$('mix').value=35;$('oat').value=35;};
+const TASKS=[{t:'Lleva la CHT a la zona amarilla o roja (para ver qué la causa).',f:()=>T.cht>460},
+ {t:'Baja la CHT de nuevo a verde usando solo mezcla y velocidad (sin reducir potencia).',f:()=>S.fixNoPower},
+ {t:'Escenario de ascenso caluroso: mantén todo en verde durante 30 segundos.',f:()=>S.climbOK},
+ {t:'Pon el aceite en 4 cuartos y mira qué pasa con la temperatura y la presión.',f:()=>+$('oil').value<=4&&T.oil>200}];
+const S={fixNoPower:false,climbOK:false,hot:false,hotPw:0};
+$('tasks').innerHTML=TASKS.map((x,i)=>`<li id="tk${i}">${x.t}</li>`).join('');
+let last=performance.now(),greenT=0;
+function loop(t){const dt=Math.min(.1,(t-last)/1000);last=t;
+  const pw=$('pw').value/100,ias=+$('ias').value,mix=$('mix').value/100,oat=+$('oat').value,q=+$('oil').value;
+  const lean=Math.max(0,mix-.25),rich=Math.max(0,.25-mix);
+  const air=(ias-60)/65;
+  const chtT=230+200*pw+380*lean*pw-150*rich+(1-air)*130*pw-(cowl?45:0)+(oat-15)*1.5;
+  const oilT=110+80*pw+(1-air)*40*pw+(oat-15)*1.0+(8-q)*12+60*lean*pw-(cowl?10:0);
+  T.cht+=(chtT-T.cht)*Math.min(1,dt*.35);T.oil+=(oilT-T.oil)*Math.min(1,dt*.25);
+  const oilP=clamp(80-(T.oil-180)*.25-(8-q)*7,15,95);
+  setG('cht',T.cht);setG('oilT',T.oil);setG('oilP',oilP);
+  $('pV').textContent=Math.round(pw*100)+'%';$('vV').textContent=ias;$('mV').textContent=mix<.2?'rica':mix<.32?'correcta':'pobre';$('oV').textContent=oat+' °C';$('qV').textContent=q+' cuartos';
+  const hot=T.cht>460||T.oil>235;
+  $('st').innerHTML=hot?'<span class="bad">Temperatura alta</span>':'<span class="ok">Temperaturas normales</span>';
+  const causes=[];if(pw>.85)causes.push('mucha potencia');if(ias<80&&pw>.7)causes.push('poca velocidad (poco aire de enfriamiento)');if(lean>.05)causes.push('mezcla pobre');if(oat>28)causes.push('día caluroso');if(q<=5)causes.push('poco aceite');
+  $('exp').innerHTML=hot?`La temperatura sube por: <b>${causes.join(', ')||'la combinación de condiciones'}</b>. Corrige: más mezcla, más velocidad o menos potencia.`:causes.length?`Atento: ${causes.join(', ')}. Las temperaturas cambian despacio, así que vigílalas.`:'Condiciones equilibradas: el aire que pasa por las aletas y el aceite mantienen el motor en verde.';
+  if(hot){S.hot=true;S.hotPw=pw;}
+  if(S.hot&&!hot&&T.cht<455&&pw>=S.hotPw-.02)S.fixNoPower=true;
+  if(scen){scenT+=dt;if(!hot&&pw>=.75)greenT+=dt;else greenT=0;if(greenT>30)S.climbOK=true;}
+  TASKS.forEach((x,i)=>{if(!done.has(i)&&x.f()){done.add(i);$('tk'+i).classList.add('done');}});
+  requestAnimationFrame(loop);}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

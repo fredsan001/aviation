@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C1-M4-L7 · Simulación: Panel eléctrico</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b1220;--panel:#121b2e;--line:#22304d;--text:#e7ecf5;--muted:#93a1bb;--adm:#3b82f6;--comp:#60a5fa;--pot:#f97316;--esc:#ef4444;--ok:#22c55e;--fuel:#38bdf8;--oil:#f59e0b;--elec:#facc15;--warn:#f59e0b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+header{padding:14px 16px 6px;max-width:1100px;margin:auto}
+header .tag{font-size:12px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+header h1{margin:4px 0 0;font-size:20px;font-weight:800}
+header p{margin:6px 0 0;color:var(--muted);font-size:14px;line-height:1.45}
+main{max-width:1100px;margin:auto;padding:8px 12px 40px;display:grid;gap:12px}
+@media(min-width:900px){main.two{grid-template-columns:1.3fr 1fr;align-items:start}}
+.col{display:grid;gap:12px;align-content:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}
+.panel h2{margin:0 0 10px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button{font:inherit;font-weight:600;border:1px solid var(--line);background:#1a2540;color:var(--text);padding:10px 14px;border-radius:10px;cursor:pointer;touch-action:manipulation}
+button:active{transform:scale(.97)}
+button.primary{background:var(--adm);border-color:var(--adm)}
+button.on{background:var(--ok);border-color:var(--ok);color:#06210f}
+button.danger{background:#7f1d1d;border-color:#b91c1c}
+button:disabled{opacity:.45}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0;flex:1}
+.seg button.sel{background:var(--adm)}
+input[type=range]{width:100%;accent-color:var(--adm);height:28px}
+.lbl{font-size:13px;color:var(--muted);display:flex;justify-content:space-between;margin:10px 0 2px}
+.lbl b{color:var(--text)}
+.note{font-size:13px;color:var(--muted);margin:8px 0 0;line-height:1.5}
+.fb{margin-top:10px;font-size:14px;line-height:1.5;min-height:20px}
+.gauges{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.gauges svg{width:150px;height:150px}
+.pill{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid var(--line)}
+.ok{color:var(--ok)}.bad{color:#f87171}.warn{color:var(--warn)}
+.tasks{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.tasks li{font-size:14px;padding:8px 10px;border-radius:10px;background:#0e172a;border:1px solid var(--line)}
+.tasks li.done{border-color:var(--ok);color:#bbf7d0}
+.tasks li.done::before{content:"✔ ";color:var(--ok)}
+.score{font-size:13px;color:var(--muted)}
+.big{font-size:28px;font-weight:800}
+</style>
+</head>
+<body>
+<header><div class="tag">C1 · Módulo 4 · Lección 7 · Simulación</div><h1>Panel eléctrico y falla de alternador</h1><p>Enciende el avión como en la lista de chequeo y vuela. En algún momento puede fallar el alternador o saltar un breaker: detéctalo con el amperímetro y la luz de bajo voltaje, y reacciona.</p></header>
+<main class="two">
+<div class="col">
+  <div class="panel">
+    <div class="row" style="justify-content:space-between"><span class="pill" id="lv" style="background:#1f2937">LOW VOLTS</span><span class="pill" id="eng" style="background:#14532d">MOTOR ✔ (magnetos)</span></div>
+    <div class="gauges" id="gg"></div>
+    <div style="margin-top:6px"><div class="lbl"><span>Carga de la batería</span><b id="bV"></b></div><div style="height:14px;background:#0e172a;border-radius:8px;overflow:hidden;border:1px solid var(--line)"><div id="bBar" style="height:100%;width:100%;background:#22c55e"></div></div></div>
+  </div>
+  <div class="panel"><h2>Interruptores</h2>
+    <div class="row" id="master"></div>
+    <div class="row" id="loads" style="margin-top:10px"></div>
+    <h2 style="margin-top:14px">Breakers</h2><div class="row" id="brk"></div>
+  </div>
+</div>
+<div class="col">
+  <div class="panel"><h2>Vuelo</h2>
+    <div class="row"><button class="primary" id="fly">▶ Arrancar y volar</button><button id="reset">Reiniciar</button></div>
+    <div class="fb" id="fb"></div>
+    <div class="row" style="margin-top:8px;display:none" id="diag"><button data-d="alt">Falla de alternador</button><button data-d="bat">Batería baja normal</button><button data-d="none">Todo normal</button></div>
+  </div>
+  <div class="panel"><h2>Retos</h2><ul class="tasks" id="tasks"></ul></div>
+  <div class="panel"><h2>Para recordar</h2><p class="note">• Amperímetro <b>+</b> después del arranque: la batería se recarga (normal).<br>• Amperímetro <b>−</b> en vuelo + luz LOW VOLTS: el alternador no carga.<br>• Reduce la carga y aterriza pronto. El motor sigue: depende de los <b>magnetos</b>.<br>• Breaker saltado: no lo repongas en vuelo salvo que el equipo sea necesario, y <b>máximo una vez</b>.</p></div>
+</div>
+</main>
+<script>
+// ===== utilidades comunes =====
+const $=id=>document.getElementById(id);
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const lerp=(a,b,t)=>a+(b-a)*t;
+function gaugeSVG(id,title,min,max,unit,arcs){
+  const R=110,cx=140,cy=140,a0=-225,a1=45;const ang=v=>a0+(a1-a0)*(v-min)/(max-min);
+  const pt=(a,r)=>[cx+r*Math.cos(a*Math.PI/180),cy+r*Math.sin(a*Math.PI/180)];
+  const arc=(v0,v1,c)=>{const [x0,y0]=pt(ang(v0),R),[x1,y1]=pt(ang(v1),R);return `<path d="M${x0} ${y0} A${R} ${R} 0 ${(ang(v1)-ang(v0))>180?1:0} 1 ${x1} ${y1}" stroke="${c}" stroke-width="16" fill="none"/>`;};
+  let t='';for(let k=0;k<=10;k++){const v=min+(max-min)*k/10;const [x0,y0]=pt(ang(v),R-14),[x1,y1]=pt(ang(v),R-30);t+=`<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="#cbd5e1" stroke-width="3"/>`;}
+  return `<svg viewBox="0 0 280 280" id="${id}" data-min="${min}" data-max="${max}"><circle cx="140" cy="140" r="134" fill="#0d1526" stroke="#33415c" stroke-width="6"/>${arcs.map(a=>arc(...a)).join('')}${t}
+  <text x="140" y="196" fill="#e2e8f0" font-size="22" font-weight="700" text-anchor="middle" font-family="Inter">${title}</text>
+  <text x="140" y="222" fill="#94a3b8" font-size="17" text-anchor="middle" font-family="Inter">${unit}</text>
+  <g class="nd"><line x1="140" y1="140" x2="140" y2="48" stroke="#fff" stroke-width="7" stroke-linecap="round"/></g><circle cx="140" cy="140" r="12" fill="#fff"/>
+  <text class="vv" x="140" y="108" fill="#fff" font-size="30" font-weight="800" text-anchor="middle" font-family="Inter"></text></svg>`;}
+function setG(id,v,label){const s=$(id);const mn=+s.dataset.min,mx=+s.dataset.max;const an=-225+270*clamp((v-mn)/(mx-mn));
+  s.querySelector('.nd').setAttribute('transform',`rotate(${an+90} 140 140)`);s.querySelector('.vv').textContent=label!==undefined?label:Math.round(v);}
+</script>
+<script>
+$('gg').innerHTML=gaugeSVG('amm','AMPERÍMETRO',-60,60,'amps',[[-60,0,'#ef4444'],[0,60,'#22c55e']])+gaugeSVG('volt','VOLTS',8,16,'V',[[13.5,14.8,'#22c55e'],[8,12.5,'#ef4444']]);
+const SW={BAT:false,ALT:false,AVIONICS:false};
+const LOADS=[{k:'radio',n:'Radio/COM',a:5,need:true},{k:'gps',n:'GPS/NAV',a:4,need:true},{k:'xpdr',n:'Transpondedor',a:2,need:true},{k:'land',n:'Luz de aterrizaje',a:9},{k:'beacon',n:'Beacon',a:3},{k:'pitot',n:'Pitot heat',a:10},{k:'nav',n:'Luces de navegación',a:4}];
+const on={};LOADS.forEach(l=>on[l.k]=false);const pop={};const resets={};
+$('master').innerHTML=Object.keys(SW).map(k=>`<button data-m="${k}" style="min-width:90px">${k==='AVIONICS'?'AVIÓNICA':k}</button>`).join('');
+$('loads').innerHTML=LOADS.map(l=>`<button data-l="${l.k}">${l.n}</button>`).join('');
+$('brk').innerHTML=LOADS.map(l=>`<button data-b="${l.k}" style="font-size:12px;padding:6px 8px">${l.n}</button>`).join('');
+$('master').onclick=e=>{const b=e.target.closest('button');if(!b)return;SW[b.dataset.m]=!SW[b.dataset.m];};
+$('loads').onclick=e=>{const b=e.target.closest('button');if(!b)return;on[b.dataset.l]=!on[b.dataset.l];};
+$('brk').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.b;if(!pop[k])return;resets[k]=(resets[k]||0)+1;pop[k]=false;
+  if(resets[k]>=2){$('fb').innerHTML='<b class="bad">Repusiste el mismo breaker más de una vez.</b> Si vuelve a saltar, hay una falla real (riesgo de humo o fuego). Déjalo afuera.';}
+  else if(!LOADS.find(l=>l.k===k).need){$('fb').innerHTML='<b class="warn">Ese equipo no era necesario para el vuelo.</b> La recomendación es no reponerlo en vuelo.';}
+  else{$('fb').innerHTML='Repusiste el breaker una vez (equipo necesario). Si salta otra vez, déjalo así.';}
+  if(k==='pitot'||resets[k]>=1)setTimeout(()=>{if(on[k]&&Math.random()<.6){pop[k]=true;$('fb').innerHTML+=' <b class="bad">¡Saltó otra vez!</b>';}},2500);};
+let flying=false,tF=0,altFail=false,failAt=0,bat=1,charge=0,ammS=0,voltS=12.4,diagDone=false,brkAt=0;const done=new Set();
+const TASKS=[{t:'Arranque: BAT y ALT encendidos, avionica después del arranque.',f:()=>S.goodStart},
+ {t:'Después del arranque, observa el amperímetro positivo (la batería se recarga).',f:()=>S.sawPos},
+ {t:'Diagnostica la falla de alternador correctamente.',f:()=>S.diag},
+ {t:'Reduce la carga eléctrica a menos de 12 amperios después de la falla.',f:()=>S.shed},
+ {t:'Maneja un breaker saltado sin reponerlo más de una vez.',f:()=>S.brkOK}];
+const S={goodStart:false,sawPos:false,diag:false,shed:false,brkOK:false};
+$('tasks').innerHTML=TASKS.map((x,i)=>`<li id="tk${i}">${x.t}</li>`).join('');
+$('fly').onclick=()=>{if(!SW.BAT){$('fb').innerHTML='<b class="warn">Sin BAT encendido no hay arranque eléctrico.</b>';return;}
+  if(SW.AVIONICS){$('fb').innerHTML='<b class="warn">Apaga la AVIÓNICA antes del arranque:</b> los picos de voltaje del arranque pueden dañarla.';return;}
+  S.goodStart=SW.ALT;flying=true;tF=0;bat=.82;charge=1;altFail=false;failAt=20+Math.random()*25;brkAt=failAt+25;diagDone=false;$('diag').style.display='none';
+  $('fb').innerHTML=SW.ALT?'Motor en marcha. Ahora enciende la aviónica y los equipos que necesites.':'<b class="warn">El ALT está apagado:</b> nada recarga la batería.';};
+$('reset').onclick=()=>location.reload();
+$('diag').onclick=e=>{const b=e.target.closest('button');if(!b||diagDone)return;diagDone=true;const ok=b.dataset.d==='alt';S.diag=ok;
+  $('fb').innerHTML=ok?'<b class="ok">¡Correcto!</b> Amperímetro negativo y luz LOW VOLTS = el alternador no carga. Ahora apaga lo que no necesites y planea aterrizar pronto.':'<b class="bad">No.</b> Fíjate: amperímetro negativo en vuelo y LOW VOLTS encendida → falla de alternador.';};
+let last=performance.now();
+function loop(t){const dt=Math.min(.1,(t-last)/1000);last=t;
+  let load=0;LOADS.forEach(l=>{const pwr=SW.BAT&&(l.need?SW.AVIONICS:true)&&on[l.k]&&!pop[l.k]&&(bat>.02||(SW.ALT&&!altFail&&flying));if(pwr)load+=l.a;});
+  if(SW.BAT)load+=2;
+  let amm=0,volt=SW.BAT?12.4*(.85+.15*bat):0;
+  if(flying){tF+=dt;if(!altFail&&tF>failAt){altFail=true;$('diag').style.display='flex';$('fb').innerHTML='<b class="warn">Algo cambió en el panel… ¿qué pasa?</b>';}
+    const altOK=SW.ALT&&!altFail;
+    if(altOK){charge=Math.max(0,charge-dt*.04);amm=4+charge*22+(Math.random()-.5);volt=14.2;bat=Math.min(1,bat+dt*.006*charge);if(amm>8)S.sawPos=true;}
+    else{amm=-load;bat=Math.max(0,bat-dt*load*.0006);volt=SW.BAT?11.2+1.2*bat-load*.02:0;}
+    if(altFail&&load<12&&diagDone)S.shed=true;
+    if(tF>brkAt&&!S.brkPopped){const cand=LOADS.filter(l=>on[l.k]);if(cand.length){const k=cand[Math.floor(Math.random()*cand.length)].k;pop[k]=true;S.brkPopped=true;$('fb').innerHTML+=` <b class="bad">¡Saltó el breaker de ${LOADS.find(l=>l.k===k).n}!</b> ¿Lo repones o no?`;}}
+    if(S.brkPopped&&tF>brkAt+15&&!Object.values(resets).some(r=>r>=2))S.brkOK=true;}
+  ammS+=(amm-ammS)*Math.min(1,dt*3);voltS+=(volt-voltS)*Math.min(1,dt*3);
+  setG('amm',ammS,(ammS>0?'+':'')+Math.round(ammS));setG('volt',Math.max(8,voltS),voltS.toFixed(1));
+  $('lv').style.background=SW.BAT&&voltS<12.6&&flying?'#b91c1c':'#1f2937';
+  $('bBar').style.width=(bat*100)+'%';$('bBar').style.background=bat>.5?'#22c55e':bat>.2?'#f59e0b':'#ef4444';$('bV').textContent=Math.round(bat*100)+'%';
+  $('eng').textContent=flying?'MOTOR ✔ (magnetos)':'MOTOR APAGADO';$('eng').style.background=flying?'#14532d':'#1f2937';
+  [...$('master').children].forEach(b=>b.classList.toggle('on',SW[b.dataset.m]));[...$('loads').children].forEach(b=>b.classList.toggle('on',on[b.dataset.l]));
+  [...$('brk').children].forEach(b=>{b.style.background=pop[b.dataset.b]?'#b91c1c':'';b.textContent=(pop[b.dataset.b]?'⬆ ':'')+LOADS.find(l=>l.k===b.dataset.b).n;});
+  TASKS.forEach((x,i)=>{if(!done.has(i)&&x.f()){done.add(i);$('tk'+i).classList.add('done');}});
+  requestAnimationFrame(loop);}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
