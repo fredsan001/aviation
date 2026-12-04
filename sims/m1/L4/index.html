@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C1-M1-L4 · Simulación 3D – Ángulo de ataque</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="sim.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head><body><div class="wrap">
+<header><span class="badge">M1 · L4</span><span class="kick">FUNDAMENTOS DEL VUELO · SIMULACIÓN 3D</span><h1>Ángulo de ataque y pérdida</h1><div class="en">Angle of attack · lift equation · critical AOA</div></header>
+<div class="grid">
+<div class="holo stage" id="stage"><i class="cn tl"></i><i class="cn tr"></i><i class="cn bl"></i><i class="cn br"></i>
+<div id="loading">CARGANDO HOLOGRAMA…</div><canvas id="cv"></canvas>
+<div class="bar"><div class="seg"><button class="c172 on" data-ac="c172">Cessna 172 · ala alta</button><button class="pa28" data-ac="pa28">Piper PA-28 · ala baja</button></div></div>
+<div class="views"><button data-v="q">3/4</button><button data-v="side">Lateral</button><button data-v="front">Frente</button><button data-v="top">Arriba</button><button data-v="tail">Cola</button></div>
+<div class="alert" id="alert"></div><div class="hud" id="hud"></div>
+</div>
+<div class="side">
+<div class="holo pane"><i class="cn tl"></i><i class="cn br"></i>
+<h2>El perfil del ala</h2>
+<svg id="af" viewBox="0 0 900 380"></svg>
+<label>Ángulo de ataque (α) <span id="lA"></span></label><input type="range" id="sA" min="-4" max="22" step="0.5" value="5">
+<div class="res" id="st"></div><p class="sub">El ángulo de ataque crítico de un ala típica de entrenamiento está entre 16° y 20°. Aquí usamos 16° como referencia ilustrativa.</p>
+</div>
+<div class="holo pane"><i class="cn tl"></i><i class="cn br"></i>
+<h2>La ecuación de sustentación</h2><p class="sub">L = ½ · ρ · V² · S · C<sub>L</sub> · <span id="acTxt"></span> Usa el α de arriba.</p>
+<label>Velocidad verdadera <span id="lV"></span></label><input type="range" id="sV" min="30" max="140" value="100">
+<label>Altitud de densidad <span id="lH"></span></label><input type="range" id="sH" min="0" max="10000" step="500" value="0">
+<div class="stats"><div class="stat"><small>Densidad del aire</small><b id="oR"></b></div><div class="stat"><small>Sustentación / peso</small><b id="oLW"></b></div><div class="stat"><small>α para vuelo nivelado</small><b id="oAr"></b></div><div class="stat"><small>Pérdida (TAS)</small><b id="oVs"></b></div></div>
+<div class="res" id="lst"></div><p class="sub">Valores ilustrativos. La velocidad de pérdida del POH es indicada (IAS) y casi no cambia con la altitud; la verdadera (TAS) sí sube.</p>
+</div>
+</div></div>
+<footer><span>Ground School · Freddy Sandoval</span><span>PHAK cap. 4–5 · Modelo simplificado</span></footer></div>
+<script type="module">
+import { createSim, THREE, $, clamp, lerp, D2R } from './sim3d.js';
+const S = createSim({ view: [1.5, 2.6, 15], target: [0, 2.4, 0] });
+const CRIT = 16, CLMAX = 1.69; const CL = a => a <= CRIT ? .25 + .09 * a : Math.max(.9, CLMAX - .12 * (a - CRIT));
+const AC = { c172: { S: 16.17, ft: 174, W: 2300 }, pa28: { S: 15.79, ft: 170, W: 2300 } };
+const wind = S.flow(90); wind.center.set(0, 2.4, 0);
+// flujo sobre el extradós: verde pegado / rojo separado
+const N = 46, pos = new Float32Array(N * 6), geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+const wmat = new THREE.LineBasicMaterial({ color: 0x22c55e, transparent: true, opacity: 0.95, depthTest: false }); const wl = new THREE.LineSegments(geo, wmat); wl.renderOrder = 8; wl.frustumCulled = false; S.scene.add(wl);
+const P = []; for (let i = 0; i < N; i++) P.push({ u: Math.random(), z: (Math.random() * 2 - 1) * 4.2, ph: Math.random() * 6 });
+const AL = S.arrow('#22c55e', 0.08); const lab = S.label('Sustentación', '#22c55e', () => AL.visible ? AL.tip() : null);
+const rw = S.arrow('#38bdf8', 0.06); S.label('Viento relativo', '#38bdf8', () => rw.position.clone(), 'l');
+let a = 5, aCur = 5, tt = 0;
+function foil(cx, cy, c, aoa) { const Pp = []; for (let i = 0; i <= 50; i++) { const b = i / 50 * Math.PI, x = (1 - Math.cos(b)) / 2; const yt = 5 * .13 * (.2969 * Math.sqrt(x) - .126 * x - .3516 * x * x + .2843 * x ** 3 - .1036 * x ** 4); const yc = x < .4 ? .04 / .16 * (.8 * x - x * x) : .04 / .36 * (.2 + .8 * x - x * x); Pp.push([x, yc + yt]); }
+  for (let i = 50; i >= 0; i--) { const b = i / 50 * Math.PI, x = (1 - Math.cos(b)) / 2; const yt = 5 * .13 * (.2969 * Math.sqrt(x) - .126 * x - .3516 * x * x + .2843 * x ** 3 - .1036 * x ** 4); const yc = x < .4 ? .04 / .16 * (.8 * x - x * x) : .04 / .36 * (.2 + .8 * x - x * x); Pp.push([x, yc - yt]); }
+  const r = aoa * Math.PI / 180; return 'M' + Pp.map(([x, y]) => { const X = (x - .3) * c, Y = -y * c; return (cx + X * Math.cos(r) - Y * Math.sin(r)).toFixed(1) + ',' + (cy + X * Math.sin(r) + Y * Math.cos(r)).toFixed(1); }).join(' L') + 'Z'; }
+const rot = (cx, cy, X, Y, a) => { const r = a * Math.PI / 180; return [cx + X * Math.cos(r) - Y * Math.sin(r), cy + X * Math.sin(r) + Y * Math.cos(r)]; };
+function draw() { a = +$('sA').value; $('lA').textContent = a.toFixed(1) + '°'; const st = a > CRIT; const cx = 360, cy = 200, c = 420; const le = rot(cx, cy, -.3 * c, 0, a), te = rot(cx, cy, .7 * c, 0, a);
+  let s = `<path d="${foil(cx, cy, c, a)}" fill="#e2e8f0"/>`;
+  for (let k = 0; k < 6; k++) { const y0 = 60 + k * 14; let d = ''; for (let i = 0; i <= 30; i++) { const x = 40 + i * 28; let y = y0; const xn = (x - cx) / c + .3; if (!st && xn > -0.05 && xn < 1.05) y = y0 + (a * 2) - Math.sin(Math.min(1, Math.max(0, xn)) * Math.PI) * 30; d += (i ? 'L' : 'M') + x + ',' + y.toFixed(1); }
+    s += `<path d="${d}" stroke="#38bdf8" stroke-width="2" fill="none" opacity="${st && k < 3 ? .25 : .6}" stroke-dasharray="10 8" stroke-dashoffset="${-tt * 2}"/>`; }
+  if (st) for (let i = 0; i < 8; i++) { const [x, y] = rot(cx, cy, (-.05 + i * .11) * c, -(0.07 * c + i * 5), a); s += `<circle cx="${x + Math.sin(tt / 8 + i) * 5}" cy="${y + Math.cos(tt / 6 + i) * 5}" r="${12 + i * 2}" stroke="#ef4444" stroke-width="3" fill="none" stroke-dasharray="8 5"/>`; }
+  s += `<line x1="${le[0]}" y1="${le[1]}" x2="${te[0]}" y2="${te[1]}" stroke="#f97316" stroke-width="3" stroke-dasharray="10 8"/><line x1="${le[0] - 170}" y1="${le[1]}" x2="${le[0] + c}" y2="${le[1]}" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 6"/>`;
+  const Rr = 120, p2 = [le[0] - Rr * Math.cos(a * Math.PI / 180), le[1] - Rr * Math.sin(a * Math.PI / 180)]; s += `<path d="M${le[0] - Rr},${le[1]} A${Rr} ${Rr} 0 0 ${a >= 0 ? 1 : 0} ${p2[0]},${p2[1]}" stroke="#facc15" stroke-width="5" fill="none"/><text x="${le[0] - Rr - 12}" y="${le[1] - 6}" fill="#facc15" font-size="24" font-weight="800" text-anchor="end">α ${a.toFixed(1)}°</text>`;
+  s += `<text x="40" y="345" fill="#38bdf8" font-size="18" font-weight="700">→ viento relativo</text><text x="${te[0]}" y="${te[1] + 32}" fill="#f97316" font-size="18" font-weight="700" text-anchor="end">cuerda</text>`;
+  const gx = 690, gy = 360, gw = 190, gh = 110; let p = ''; for (let x = -4; x <= 22; x += .5) p += (x > -4 ? 'L' : 'M') + (gx + (x + 4) / 26 * gw) + ',' + (gy - CL(x) / 1.8 * gh);
+  s += `<rect x="${gx - 10}" y="${gy - gh - 30}" width="${gw + 20}" height="${gh + 40}" rx="10" fill="#06142c" opacity=".9"/><text x="${gx}" y="${gy - gh - 12}" fill="#9fb6cf" font-size="14">CL vs α</text><path d="${p}" stroke="#f97316" stroke-width="3" fill="none"/><line x1="${gx + 20 / 26 * gw}" y1="${gy}" x2="${gx + 20 / 26 * gw}" y2="${gy - gh}" stroke="#ef4444" stroke-dasharray="4 4"/><circle cx="${gx + (a + 4) / 26 * gw}" cy="${gy - CL(a) / 1.8 * gh}" r="7" fill="${st ? '#ef4444' : '#facc15'}"/>`;
+  $('af').innerHTML = s; const e = $('st');
+  if (st) { e.className = 'res no'; e.innerHTML = '⚠ <b>PÉRDIDA:</b> excediste el ángulo de ataque crítico. El flujo se separa del extradós y la sustentación cae. <b>Recupera reduciendo el ángulo de ataque</b> (yugo adelante).'; }
+  else if (a > 13) { e.className = 'res warn'; e.innerHTML = 'Cerca del ángulo crítico: en el avión sonaría la <b>bocina de pérdida</b>.'; }
+  else { e.className = 'res ok'; e.innerHTML = 'Flujo pegado al ala. C<sub>L</sub> = ' + CL(a).toFixed(2) + ' · más α → más sustentación.'; }
+  $('alert').style.display = st ? 'block' : 'none'; $('alert').textContent = 'PÉRDIDA · α > CRÍTICO';
+  $('hud').innerHTML = `<div class="h"><small>Ángulo de ataque</small><b style="color:${st ? '#ef4444' : a > 13 ? '#f59e0b' : '#fff'}">${a.toFixed(1)}°</b></div><div class="h"><small>CL</small><b>${CL(a).toFixed(2)}</b></div>`; }
+function lift() { const a = +$('sA').value, V = +$('sV').value, H = +$('sH').value; $('lV').textContent = V + ' kt'; $('lH').textContent = H.toLocaleString('en-US') + ' ft';
+  const ac = AC[S.cur]; const rho = 1.225 * Math.pow(1 - 6.8756e-6 * H, 4.2559), Sw = ac.S, W = ac.W * 4.448, v = V * .5144, q = .5 * rho * v * v, L = q * Sw * CL(a), r = L / W; const vs = Math.sqrt(2 * W / (rho * Sw * CLMAX)) / .5144; const clr = W / (q * Sw);
+  $('oR').textContent = rho.toFixed(3) + ' kg/m³ (' + Math.round(rho / 1.225 * 100) + '%)'; $('oLW').textContent = r.toFixed(2) + '×'; $('oVs').textContent = Math.round(vs) + ' kt'; $('oAr').textContent = clr > CLMAX ? '— (no alcanza)' : ((clr - .25) / .09).toFixed(1) + '°';
+  const e = $('lst'); if (a > CRIT) { e.className = 'res no'; e.innerHTML = 'Ala en pérdida: la sustentación cayó aunque tengas velocidad.'; } else if (clr > CLMAX) { e.className = 'res no'; e.innerHTML = `A ${V} kt no hay ángulo de ataque que sostenga el peso: estás por debajo de la velocidad de pérdida (~${Math.round(vs)} kt verdaderos a esta densidad).`; } else if (Math.abs(r - 1) < .05) { e.className = 'res ok'; e.innerHTML = '✈ Sustentación ≈ peso → vuelo nivelado.'; } else if (r > 1) { e.className = 'res warn'; e.innerHTML = 'Sustentación > peso → el avión sube. Prueba bajar α o la velocidad.'; } else { e.className = 'res warn'; e.innerHTML = 'Sustentación < peso → el avión baja. Sube α o la velocidad (sin pasar el crítico).'; }
+  liftRatio = r; }
+let liftRatio = 1;
+$('sA').addEventListener('input', () => { draw(); lift(); }); ['sV', 'sH'].forEach(id => $(id).oninput = lift);
+S.onAC = t => { $('acTxt').textContent = t === 'c172' ? 'Cessna 172: 2,300 lb, superficie alar 174 ft².' : 'Piper PA-28-161: 2,300 lb, superficie alar 170 ft².'; lift(); };
+S.setAC('c172'); draw(); lift(); setInterval(() => { tt++; draw(); }, 80);
+S.onFrame = (t, dt) => {
+  aCur = lerp(aCur, a, 1 - Math.exp(-dt * 4)); const st = aCur > CRIT; const A = S.A, G = A.G;
+  const buf = st ? Math.sin(t * 31) * 0.5 : aCur > 13 ? Math.sin(t * 27) * 0.15 : 0;
+  S.alt = 2.4; S.pose(aCur + buf, buf * 0.6, 0); S.surf('flap', 0, 0);
+  wind.dir.set(-1, 0, 0); wind.speed = +$('sV').value / 110; wind.step(dt);
+  // flujo del extradós en coordenadas del modelo
+  wmat.color.set(st ? 0xef4444 : aCur > 13 ? 0xf59e0b : 0x22c55e);
+  for (let i = 0; i < N; i++) { const p = P[i]; p.u += dt * 0.55 * (+$('sV').value / 100); if (p.u > 1.25) { p.u = -0.15; p.z = (Math.random() * 2 - 1) * 4.2; }
+    const s = G.wing(p.z); const u = clamp(p.u, -0.15, 1.25); let x = s.le - u * s.c, y = s.yc + 0.09 + Math.sin(clamp(u) * Math.PI) * 0.08;
+    let dx = -0.36, dy = 0; if (st && u > 0.15) { const k = (u - 0.15); y += k * 0.55 + Math.sin(t * 9 + p.ph) * 0.12 * k; dx = -0.16; dy = Math.cos(t * 11 + p.ph) * 0.14; }
+    const a0 = A.body.localToWorld(new THREE.Vector3(x, y, p.z)), a1 = A.body.localToWorld(new THREE.Vector3(x + dx, y + dy, p.z));
+    pos.set([a0.x, a0.y, a0.z, a1.x, a1.y, a1.z], i * 6); }
+  geo.attributes.position.needsUpdate = true;
+  const cg = A.att.getWorldPosition(new THREE.Vector3()); const up = new THREE.Vector3(0, 1, 0);
+  AL.set(cg.clone().add(new THREE.Vector3(0, A.type === 'c172' ? 1.3 : 0.5, 0)), up.multiplyScalar(1.35 * clamp(liftRatio, 0.15, 2.2)));
+  rw.set(new THREE.Vector3(7.2, 2.4, 0), new THREE.Vector3(-1.8, 0, 0));
+};
+
+</script></body></html>

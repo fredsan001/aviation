@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C1-M1-L5 · Simulación 3D – Estabilidad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="sim.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head><body><div class="wrap">
+<header><span class="badge">M1 · L5</span><span class="kick">FUNDAMENTOS DEL VUELO · SIMULACIÓN 3D</span><h1>Estabilidad y centro de gravedad</h1><div class="en">Static and dynamic stability · CG position</div></header>
+<div class="grid">
+<div class="holo stage" id="stage"><i class="cn tl"></i><i class="cn tr"></i><i class="cn bl"></i><i class="cn br"></i>
+<div id="loading">CARGANDO HOLOGRAMA…</div><canvas id="cv"></canvas>
+<div class="bar"><div class="seg"><button class="c172 on" data-ac="c172">Cessna 172 · ala alta</button><button class="pa28" data-ac="pa28">Piper PA-28 · ala baja</button></div></div>
+<div class="views"><button data-v="q">3/4</button><button data-v="side">Lateral</button><button data-v="front">Frente</button><button data-v="top">Arriba</button><button data-v="tail">Cola</button></div>
+<div class="alert" id="alert"></div><div class="hud" id="hud"></div>
+</div>
+<div class="side">
+<div class="holo pane"><i class="cn tl"></i><i class="cn br"></i>
+<h2>1 · Perturba el avión</h2>
+<p class="sub">Elige el tipo de estabilidad y pulsa «Perturbar»: una ráfaga levanta la nariz. Mira qué hace el cabeceo con el tiempo, en el avión y en la gráfica.</p>
+<div><button class="btn on" data-s="pp">Estática + / dinámica +</button><button class="btn alt" data-s="pn">Estática + / dinámica neutra</button><button class="btn alt" data-s="pm">Estática + / dinámica −</button><button class="btn alt" data-s="n">Estática neutra</button><button class="btn alt" data-s="m">Estática negativa</button></div>
+<button class="btn g" id="go">▶ Perturbar</button>
+<svg id="g1" viewBox="0 0 900 300"></svg><div class="res" id="r1"></div>
+</div>
+<div class="holo pane"><i class="cn tl"></i><i class="cn br"></i>
+<h2>2 · Mueve el centro de gravedad</h2>
+<p class="sub" id="cgTxt"></p>
+<label>Posición del CG <span id="lC"></span></label><input type="range" id="sC" min="36" max="49.5" step="0.1" value="42">
+<svg id="g2" viewBox="0 0 900 210"></svg>
+<div class="stats"><div class="stat"><small>Estabilidad longitudinal</small><b id="oS"></b></div><div class="stat"><small>Fuerza de la cola hacia abajo</small><b id="oT"></b></div><div class="stat" style="grid-column:span 2"><small>Velocidad de pérdida (aprox.)</small><b id="oV"></b></div></div>
+<div class="res" id="r2"></div>
+</div>
+</div></div>
+<footer><span>Ground School · Freddy Sandoval</span><span>PHAK cap. 5 · Valores ilustrativos</span></footer></div>
+<script type="module">
+import { createSim, THREE, $, clamp, lerp } from './sim3d.js';
+const S = createSim({ view: [1.2, 3.4, 15.5], target: [0, 2.2, 0] });
+let mode = 'pp', t0 = null;
+const M = { pp: ['La oscilación se apaga: vuelve al equilibrio. Así se diseña un avión de entrenamiento.', 'ok', -.35, 1], pn: ['Vuelve hacia el equilibrio, pero oscila sin parar.', 'warn', 0, 1], pm: ['Vuelve hacia el equilibrio, pero cada oscilación es más grande: inestable dinámicamente.', 'no', .18, 1], n: ['Se queda con la nariz donde la dejó la ráfaga: estabilidad estática neutra.', 'warn', 0, 0], m: ['Se aleja cada vez más del equilibrio: estabilidad estática negativa.', 'no', 0, -1] };
+document.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { mode = b.dataset.s; document.querySelectorAll('[data-s]').forEach(x => x.className = 'btn alt'); b.className = 'btn on'; t0 = null; g1(); });
+$('go').onclick = () => { t0 = performance.now(); anim(); };
+function pitchAt(tt) { const m = M[mode]; if (m[3] === 1) return 10 * Math.cos(tt * 2.2) * Math.exp(m[2] * tt); if (m[3] === 0) return 10; return Math.min(40, 10 * Math.exp(.35 * tt)); }
+const T = () => t0 ? Math.min(10, (performance.now() - t0) / 1000 * 1.6) : 0;
+function g1() { const x0 = 60, y0 = 150, w = 800; let d = ''; const TT = T(); for (let i = 0; i <= 200; i++) { const tt = i / 200 * 10; if (tt > TT) break; const p = clamp(pitchAt(tt), -55, 55); d += (i ? 'L' : 'M') + (x0 + tt / 10 * w) + ',' + (y0 - p * 2.4); }
+  $('g1').innerHTML = `<line x1="${x0}" y1="${y0}" x2="${x0 + w}" y2="${y0}" stroke="#334155"/><text x="${x0}" y="24" fill="#9fb6cf" font-size="30">Cabeceo (nariz arriba +)</text><text x="${x0 + w}" y="${y0 + 135}" fill="#9fb6cf" font-size="30" text-anchor="end">tiempo →</text><path d="${d}" stroke="#22d3ee" stroke-width="5" fill="none"/>`;
+  const r = $('r1'); r.className = 'res ' + M[mode][1]; r.textContent = M[mode][0]; }
+function anim() { g1(); if (t0 && (performance.now() - t0) / 1000 * 1.6 < 10) requestAnimationFrame(anim); }
+// ---- CG ----
+const CGM = S.marker('#facc15', 0.2), CPM = S.marker('#22c55e', 0.16);
+S.label('CG', '#facc15', () => CGM.position, 'b'); S.label('Centro de sustentación', '#22c55e', () => CPM.position.clone().add(new THREE.Vector3(0, 0.1, 0)));
+const AW = S.arrow('#facc15'), AL = S.arrow('#22c55e'), AT = S.arrow('#f472b6');
+S.label('Cola ↓', '#f472b6', () => AT.visible ? AT.tip() : null, 'r');
+let cgRel = 0.4, cgRelCur = 0.4, tail = 1;
+const RANGE = { c172: [38.5, 47.3, 'in', 'C172S, 2,300 lb. El CG se mide en pulgadas desde el datum (rango del POH ≈ 38.5 – 47.3 in).'], pa28: [0, 100, '%', 'Piper PA-28: aquí el CG va en % de su rango (0 % = límite delantero, 100 % = trasero). El PA-28 usa otro datum y otras cifras: verifica el POH.'] };
+function cg() { const ac = S.cur; const [f, a] = RANGE[ac];
+  const v = +$('sC').value; // escala del C172S (in); para el PA-28 se muestra relativa
+  const c = v, fwd = 38.5, aft = 47.3; const inEnv = c >= fwd && c <= aft; cgRel = (c - fwd) / (aft - fwd);
+  $('lC').textContent = ac === 'c172' ? c.toFixed(1) + ' in' : Math.round(cgRel * 100) + ' %';
+  const stab = clamp((47.8 - c) / 12); tail = (60 + (47.3 - c) * 14) / 100; const vs = Math.round((ac === 'c172' ? 48 : 50) * Math.sqrt(1 + (tail * 100 - 60) / 2300 + (47.3 - c) * 0.0045));
+  const X = v => 80 + (v - 34) / 15 * 740;
+  $('g2').innerHTML = `<rect x="${X(fwd)}" y="40" width="${X(aft) - X(fwd)}" height="40" fill="#22c55e" opacity=".18"/><text x="${(X(fwd) + X(aft)) / 2}" y="28" fill="#22c55e" font-size="28" text-anchor="middle">rango del POH</text>
+  <path d="M80,60 Q90,46 120,44 L600,46 Q760,50 840,58 L840,66 Q760,72 600,76 L120,78 Q90,76 80,60Z" fill="#e2e8f0"/>
+  <circle cx="${X(c)}" cy="62" r="14" fill="${inEnv ? '#facc15' : '#ef4444'}"/><text x="${X(c)}" y="114" fill="${inEnv ? '#facc15' : '#ef4444'}" font-size="30" font-weight="800" text-anchor="middle">CG</text>
+  <circle cx="${X(42.5)}" cy="40" r="9" fill="#22c55e"/>
+  <text x="80" y="190" fill="#9fb6cf" font-size="26">← adelante: más estable</text><text x="840" y="190" fill="#9fb6cf" font-size="26" text-anchor="end">atrás: menos estable →</text>`;
+  $('oS').textContent = ['Muy baja', 'Baja', 'Media', 'Alta', 'Muy alta'][Math.min(4, Math.floor(stab * 5))]; $('oT').textContent = c < 41 ? 'Mayor' : c > 45 ? 'Menor' : 'Media'; $('oV').textContent = '≈ ' + vs + ' KIAS';
+  const r = $('r2');
+  if (c < fwd) { r.className = 'res no'; r.innerHTML = '⛔ <b>Fuera de límites (adelante):</b> nariz muy pesada; puede no haber control de cabeceo suficiente para el flare. No vueles así.'; }
+  else if (c > aft) { r.className = 'res no'; r.innerHTML = '⛔ <b>Fuera de límites (atrás):</b> inestable; la recuperación de una pérdida o barrena puede ser imposible. No vueles así.'; }
+  else if (c < 41) { r.className = 'res ok'; r.innerHTML = 'CG adelante dentro de límites: <b>más estable</b>, pero la cola necesita más fuerza hacia abajo y la <b>velocidad de pérdida sube</b>.'; }
+  else if (c > 45) { r.className = 'res warn'; r.innerHTML = 'CG atrás dentro de límites: <b>menos estable</b> y más sensible en cabeceo; vuela con suavidad.'; }
+  else { r.className = 'res ok'; r.innerHTML = 'CG en el medio del rango: buen balance entre estabilidad y control.'; }
+  $('alert').style.display = inEnv ? 'none' : 'block'; $('alert').textContent = 'CG FUERA DE LÍMITES'; }
+$('sC').oninput = cg;
+S.onAC = t => { $('cgTxt').textContent = RANGE[t][3] + ' Valores de estabilidad y velocidad de pérdida ilustrativos.'; cg(); };
+S.setAC('c172'); g1();
+S.onFrame = (t, dt) => {
+  const A = S.A, G = A.G; const p = t0 ? clamp(pitchAt(T()), -40, 40) : 0;
+  S.alt = 2.4; S.pose(p * 0.8, 0, 0); S.surf('flap', 0, 0);
+  cgRelCur = lerp(cgRelCur, cgRel, 1 - Math.exp(-dt * 5));
+  const wy = A.type === 'c172' ? G.wing(1).yc : G.cg[1];
+  const le = G.wing(1.2).le, ch = G.wing(1.2).c;
+  CGM.position.copy(A.pt(le - ch * (0.12 + 0.25 * cgRelCur), G.cg[1], 0));
+  CPM.position.copy(A.pt(le - ch * 0.42, wy + 0.18, 1.2));
+  const up = new THREE.Vector3(0, 1, 0).applyQuaternion(A.att.quaternion);
+  AW.set(CGM.position.clone().add(new THREE.Vector3(0, -0.25, 0)), new THREE.Vector3(0, -2.2, 0));
+  AL.set(A.pt(le - ch * 0.42, wy + 0.25, 0), up.clone().multiplyScalar(2.4));
+  AT.set(A.pt(G.tail[0], G.tail[1] + 0.05, 0), up.clone().multiplyScalar(-(0.4 + tail * 1.1)));
+};
+
+</script></body></html>

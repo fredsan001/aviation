@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C1-M2-L9 · Simulación 3D: Garmin G1000</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="sim.css"><style>
+:root{--acc:#4fd8ff;--line:rgba(79,216,255,.3);--panel:rgba(3,12,28,.55);--muted:#9fb6cf;--text:#eef6ff;--teal:#14b8a6;--vio:#a78bfa;--bad:#ef4444;--org:#f97316}
+.side .pane button:not(.btn){font:600 13.5px Inter,sans-serif;border:1px solid rgba(79,216,255,.45);background:rgba(3,12,28,.6);color:#dff3ff;padding:9px 12px;border-radius:10px;cursor:pointer;margin:3px 0}
+.side .pane button.primary{background:rgb(79,216,255);color:#04132a;border-color:rgb(79,216,255);font-weight:800}
+.side .pane button.on{outline:3px solid #facc15}.side .pane button.good{background:rgba(34,197,94,.25);border-color:#22c55e}.side .pane button.badb{background:rgba(239,68,68,.25);border-color:#ef4444}
+.side .pane button:disabled{opacity:.55;cursor:default}
+.gstage{background:rgba(3,12,28,.45);border:1px solid rgba(79,216,255,.25);border-radius:12px;padding:10px;position:relative}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lb2{font-size:13.5px;color:var(--muted);display:flex;justify-content:space-between;margin:12px 0 4px;font-weight:600}.lb2 b{color:#fff;font-family:ui-monospace,Menlo,monospace}
+.note{font-size:13px;color:var(--muted);margin:8px 0 0;line-height:1.45}.desc{font-size:15px;line-height:1.5;margin:0;color:#e6f2ff}
+.fb{margin-top:10px;font-size:14px;line-height:1.45;min-height:20px}.fb.ok{color:#22c55e}.fb.bad{color:#fca5a5}.score{font-size:13px;color:var(--muted)}
+.side canvas{display:block;width:100%;height:auto}.chip{display:inline-block;padding:3px 9px;border-radius:999px;border:1px solid rgba(79,216,255,.4);font-size:12px;color:var(--muted)}
+.big{font-size:21px;font-weight:800}.en2{color:var(--muted);font-size:12px}
+.side svg text{font-family:Inter,sans-serif}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head><body><div class="wrap">
+<header><span class="badge">M2 · L9</span><span class="kick">INSTRUMENTOS DE VUELO · SIMULACIÓN 3D</span><h1>Cabina de cristal: Garmin G1000</h1><div class="en">Glass cockpit · Garmin G1000</div></header>
+<div class="grid">
+<div class="holo stage" id="stage"><i class="cn tl"></i><i class="cn tr"></i><i class="cn bl"></i><i class="cn br"></i>
+<div id="loading">CARGANDO HOLOGRAMA…</div><canvas id="cv"></canvas>
+<div class="bar"><div class="seg"><button class="c172 on" data-ac="c172">Cessna 172 · ala alta</button><button class="pa28" data-ac="pa28">Piper PA-28 · ala baja</button></div></div>
+<div class="views"><button data-v="q">3/4</button><button data-v="side">Lateral</button><button data-v="front">Frente</button><button data-v="top">Arriba</button><button data-v="tail">Cola</button></div>
+<div class="alert" id="alert"></div><div class="hud" id="hud"></div>
+</div>
+<div class="side">
+<div class="holo pane"><i class="cn tl"></i><i class="cn br"></i><h2>Cómo usarla</h2><p class="sub">Encuentra cada instrumento en la PFD y provoca fallas para ver qué muestra la pantalla y qué te queda.</p><div class="cmp" id="howto"></div></div>
+<div class="gstage"><div class="grid2"><canvas id="pfd"></canvas><canvas id="mfd"></canvas></div>
+    <div class="row" style="justify-content:center;margin-top:8px"><canvas id="sa" style="width:70px"></canvas><canvas id="sb" style="width:70px"></canvas><canvas id="sc2" style="width:70px"></canvas></div>
+    <p class="note" style="text-align:center">Instrumentos de respaldo (standby)</p></div>
+  <div class="holo pane"><i class="cn tl"></i><i class="cn br"></i><h2>Provoca una falla</h2><div class="row"><button data-f="none" class="on">Normal</button><button data-f="adc">Falla del ADC</button><button data-f="ahrs">Falla del AHRS</button><button data-f="pfd">Se apaga la PFD</button></div>
+    <p class="desc" id="ftxt" style="margin-top:10px"></p></div>
+</div>
+
+  <div class="holo pane"><i class="cn tl"></i><i class="cn br"></i><h2>Modo reto · encuentra en la PFD</h2><div class="big" id="ask">—</div><p class="note">Toca la parte correcta de la pantalla PFD.</p>
+    <div class="row"><button class="primary" id="go">Nuevo</button><span class="score" id="scr"></span></div><div class="fb" id="fb"></div></div>
+  <div class="holo pane"><i class="cn tl"></i><i class="cn br"></i><h2>¿De dónde sale cada dato?</h2><p class="note" style="margin-top:0;line-height:1.6">
+    <b style="color:#3b82f6">AHRS</b>: actitud y rumbo (con el magnetómetro).<br><b style="color:#a78bfa">ADC</b>: velocidad, altitud y velocidad vertical, con presiones del pitot y la estática.<br>
+    <b style="color:#ef4444">Equis roja</b>: ese dato no es válido.<br><b style="color:#f97316">Reversionario</b>: la MFD muestra los instrumentos de vuelo y del motor.</p></div>
+</div></div>
+<footer><span>Ground School · Freddy Sandoval</span><span>PHAK cap. 8 · POH C172S / PA-28-161 · Verifica el POH de tu avión</span></footer></div>
+<script src="gauges.js"></script><script>
+function gcv(cv,fn,st){const dpr=Math.min(2,window.devicePixelRatio||1);const S=cv.clientWidth||cv.width;const px=Math.round(S*dpr);if(!px)return;if(cv.width!==px){cv.width=px;cv.height=px;}G[fn](cv.getContext('2d'),px,st);}
+function wcv(cv,fn,st,ratio){const dpr=Math.min(2,window.devicePixelRatio||1);const W=Math.round((cv.clientWidth||cv.width)*dpr),H=Math.round(W*ratio);if(!W)return;if(cv.width!==W){cv.width=W;cv.height=H;}G[fn](cv.getContext('2d'),W,H,st);}
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+</script>
+<script>
+let fail='none',T0=performance.now(),ask=null,ok=0,tot=0;
+const FT={none:'Todo normal. La PFD muestra actitud, velocidad, altitud, velocidad vertical y rumbo.',
+ adc:'<b style="color:#ef4444">Falla del ADC:</b> equis roja en velocidad, altitud y velocidad vertical. La actitud sigue (viene del AHRS). Usa el velocímetro y el altímetro de respaldo.',
+ ahrs:'<b style="color:#ef4444">Falla del AHRS:</b> se pierde la actitud y el rumbo de la PFD. Usa el indicador de actitud de respaldo y la brújula magnética.',
+ pfd:'<b style="color:#f97316">Se apaga la PFD:</b> la MFD pasa a modo reversionario y muestra los instrumentos de vuelo junto con los del motor.'};
+$$('[data-f]').forEach(b=>b.onclick=()=>{fail=b.dataset.f;$$('[data-f]').forEach(x=>x.classList.toggle('on',x===b));$('#ftxt').innerHTML=FT[fail];});$('#ftxt').innerHTML=FT.none;
+const REG={'la cinta de velocidad':[.06,.18,.14,.7],'la cinta de altitud':[.76,.9,.14,.7],'la velocidad vertical':[.91,.96,.2,.64],'el HSI (rumbo)':[.3,.7,.66,1],'el indicador de actitud':[.3,.7,.15,.6]};
+function nq(){ask=pick(Object.keys(REG));$('#ask').textContent='Toca '+ask;$('#fb').textContent='';}
+$('#go').onclick=nq;
+$('#pfd').onclick=e=>{if(!ask)return;const r=e.target.getBoundingClientRect();const x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;const [x0,x1,y0,y1]=REG[ask];const c=x>=x0&&x<=x1&&y>=y0&&y<=y1;tot++;if(c)ok++;$('#scr').textContent=`${ok}/${tot}`;
+  $('#fb').className='fb '+(c?'ok':'bad');$('#fb').textContent=c?'¡Correcto!':'No es ahí. Recuerda: velocidad a la izquierda, altitud a la derecha, HSI abajo.';ask=null;};
+function loop(now){const t=(now-T0)/1000;const st={roll:8*Math.sin(t*.4),pitch:3+Math.sin(t*.3),ias:105+Math.sin(t*.5)*2,alt:4500+Math.sin(t*.3)*40,vs:Math.sin(t*.3)*200,hdg:(90+t*2)%360};
+  if(fail==='adc')Object.assign(st,{xs:true,xa:true,vs:0});if(fail==='ahrs')Object.assign(st,{xai:true,roll:0,pitch:0});
+  const pc=$('#pfd');if(fail==='pfd'){const c=pc.getContext('2d');wcv(pc,'pfd',st,.75);c.fillStyle='#000';c.fillRect(0,0,pc.width,pc.height);}else wcv(pc,'pfd',st,.75);
+  wcv($('#mfd'),'mfd',fail==='pfd'?Object.assign({},st,{rev:true}):{},.75);
+  gcv($('#sa'),'asi',{v:st.ias});gcv($('#sb'),'ai',{roll:8*Math.sin(t*.4),pitch:3});gcv($('#sc2'),'alt',{h:4500+Math.sin(t*.3)*40});requestAnimationFrame(loop);}
+nq();requestAnimationFrame(loop);
+</script>
+<script type="module">
+import { createSim, THREE } from './sim3d.js';
+const X = createSim({ view: [10, 5.5, 10.5], target: [0, 1.2, 0] });
+const mt = (c, e = 0) => new THREE.MeshStandardMaterial({ color: c, metalness: 0.7, roughness: 0.3, emissive: e, emissiveIntensity: 0.0 });
+function tube(a, b, r, m) { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b); const d = B.clone().sub(A); const o = new THREE.Mesh(new THREE.CylinderGeometry(r, r, d.length(), 14), m); o.position.copy(A).add(B).multiplyScalar(0.5); o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); return o; }
+// tomas (objetos aparte, sobre el marco del modelo oficial)
+const PT = { c172: { pit: [1.72, 2.16, -2.45], stat: [2.05, 1.18, -0.565], mag: [0.6, 2.42, -4.4], pump: [2.25, 1.6, 0.35] }, pa28: { pit: [1.52, 0.70, -2.65], stat: [1.25, 0.70, -2.62], mag: [0.7, 1.15, -4.3], pump: [2.05, 1.15, 0.33] } };
+const TK = {};
+for (const ty of ['c172', 'pa28']) { const A = X.AC[ty], p = PT[ty]; const m = mt(0xd4d8de, 0x14b8a6); const g = new THREE.Group();
+  if (ty === 'c172') { g.add(tube([1.15, 2.33, -2.45], [1.18, 2.16, -2.45], 0.025, m)); g.add(tube([1.05, 2.16, -2.45], [1.72, 2.16, -2.45], 0.03, m)); }
+  else { g.add(tube([1.0, 0.86, -2.65], [1.04, 0.70, -2.65], 0.028, m)); g.add(tube([0.9, 0.70, -2.65], [1.52, 0.70, -2.65], 0.032, m)); }
+  A.body.add(g); const sm = mt(0x8a9099, 0xa78bfa); let st = null;
+  if (ty === 'c172') { st = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.02, 20), sm); st.rotation.x = Math.PI / 2; st.position.set(...p.stat); A.body.add(st); }
+  const ice = new THREE.Mesh(new THREE.SphereGeometry(0.09, 16, 12), new THREE.MeshStandardMaterial({ color: 0xe8f6ff, roughness: 0.15, transparent: true, opacity: 0.95 })); ice.position.set(...p.pit); ice.visible = false; A.body.add(ice);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.025, 8, 24), new THREE.MeshBasicMaterial({ color: 0xef4444 })); ring.position.set(...p.stat); if (ty === 'c172') ring.rotation.y = 0; else ring.rotation.y = Math.PI / 2; ring.visible = false; A.body.add(ring);
+  TK[ty] = { g, m, sm, st, ice, ring, p };
+}
+const P = () => PT[X.cur], T = () => TK[X.cur];
+const at = (k) => () => X.A ? X.A.pt(...PT[X.cur][k]) : null;
+const G = n => { try { return (0, eval)(n); } catch (e) { return undefined; } };
+const cmp = h => { const el = document.getElementById('howto'); if (el) el.innerHTML = h; };
+
+const lP = X.label('Pitot → ADC', '#14b8a6', at('pit'), 'r'), lM = X.label('Magnetómetro → AHRS', '#22c55e', at('mag'), 'l');
+const mag = {}; for (const ty of ['c172', 'pa28']) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.08, 0.18), new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x22c55e, emissiveIntensity: 0.6 })); m.position.set(...PT[ty].mag); X.AC[ty].body.add(m); mag[ty] = m; }
+X.onAC = t => { cmp('El Garmin G1000 se instala en muchos <b>Cessna 172</b> y <b>Piper PA-28</b> modernos. El ADC usa el pitot y la estática; el AHRS usa sensores y el magnetómetro del ala.'); X.view([4, 7, -12], [0.5, 1.2, -2]); };
+X.setAC('c172');
+X.onFrame = (t, dt) => { const f = G('fail') || 'none'; X.alt = 1.6; X.pose(0, Math.sin(t * 0.4) * 6, 0); const k = T();
+  k.m.emissiveIntensity = f === 'adc' ? 0 : 0.8; k.sm.emissiveIntensity = f === 'adc' ? 0 : 0.8; k.ring.visible = f === 'adc'; mag[X.cur].material.emissive.setHex(f === 'ahrs' ? 0xef4444 : 0x22c55e);
+  lP.set(f === 'adc' ? 'ADC: falla' : 'Pitot → ADC'); lM.set(f === 'ahrs' ? 'AHRS: falla' : 'Magnetómetro → AHRS'); };
+
+</script></body></html>

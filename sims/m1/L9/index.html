@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C1-M1-L9 · Simulación final 3D – Del despegue al viraje</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="sim.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head><body><div class="wrap">
+<header><span class="badge">M1 · L9 · FINAL</span><span class="kick">FUNDAMENTOS DEL VUELO · SIMULACIÓN 3D</span><h1>Del despegue al viraje</h1><div class="en">Un vuelo de 8 decisiones · Cessna 172 o Piper PA-28</div></header>
+<div class="grid">
+<div class="holo stage" id="stage"><i class="cn tl"></i><i class="cn tr"></i><i class="cn bl"></i><i class="cn br"></i>
+<div id="loading">CARGANDO HOLOGRAMA…</div><canvas id="cv"></canvas>
+<div class="bar"><div class="seg"><button class="c172 on" data-ac="c172">Cessna 172 · ala alta</button><button class="pa28" data-ac="pa28">Piper PA-28 · ala baja</button></div></div>
+<div class="views"><button data-v="q">3/4</button><button data-v="side">Lateral</button><button data-v="front">Frente</button><button data-v="top">Arriba</button><button data-v="tail">Cola</button></div>
+<div class="alert" id="alert"></div><div class="hud" id="hud"></div>
+</div>
+<div class="side">
+<div class="holo pane"><i class="cn tl"></i><i class="cn br"></i>
+<h2 id="hdr">Vuelo de práctica</h2>
+<div style="height:8px;background:rgba(3,12,28,.7);border-radius:4px;overflow:hidden;margin:6px 0 10px"><div id="pg" style="height:8px;width:0;background:rgb(79,216,255);box-shadow:0 0 10px rgb(79,216,255)"></div></div>
+<div id="box"></div>
+</div>
+</div></div>
+<footer><span>Ground School · Freddy Sandoval</span><span>Escenario ficticio · Palmar (KPLM) · Verifica el POH de tu avión</span></footer></div>
+<script type="module">
+import { createSim, THREE, $, clamp, lerp, NAME } from './sim3d.js';
+const S = createSim({ view: [10, 4.5, 11], target: [0, 1.6, 0] });
+const ST = ac => { const c = ac === 'c172';
+  return [
+  ['Prevuelo en Palmar', c ? 'En el walk-around ves una superficie móvil en el borde de salida del estabilizador horizontal. ¿Qué es y qué controla?' : 'En el walk-around mueves el yugo y todo el estabilizador horizontal gira. ¿Qué es y qué controla?',
+    c ? ['El timón de dirección: guiñada', 'El elevador: cabeceo alrededor del eje lateral', 'El alerón: alabeo'] : ['El timón de dirección: guiñada', 'El estabilizador móvil (stabilator): cabeceo alrededor del eje lateral', 'El alerón: alabeo'], 1,
+    c ? 'El elevador va detrás del estabilizador horizontal y controla el cabeceo (eje lateral).' : 'En el PA-28 todo el estabilizador horizontal se mueve (stabilator) y controla el cabeceo (eje lateral). El Cessna 172 usa un elevador detrás de un estabilizador fijo.', 'pre'],
+  ['Carrera de despegue', 'Das potencia máxima y la nariz se va a la izquierda. ¿Qué haces?', ['Alerón derecho', 'Pedal derecho', 'Reducir potencia'], 1, 'Torque, estela en espiral y factor P llevan la nariz a la izquierda: se corrige con pedal derecho.', 'roll'],
+  [`Ascenso a VY (${c ? 74 : 79} KIAS)`, 'Con nariz alta y potencia máxima, la bola se va a la derecha. ¿Qué significa?', ['Falta pedal derecho: el ascenso no está coordinado', 'Está bien así', 'Hay que bajar flaps'], 0, '«Pisa la bola»: bola a la derecha → pedal derecho.', 'climb'],
+  ['Nivelado a 4,500 ft', 'Reduces la potencia sin tocar la actitud. ¿Qué pasa?', ['El avión acelera', 'La resistencia supera al empuje: el avión desciende o pierde velocidad', 'Nada cambia'], 1, 'Si el empuje es menor que la resistencia, el avión pierde velocidad o altura hasta un nuevo equilibrio.', 'level'],
+  ['Viraje a la derecha', 'Mueves el yugo a la derecha sin pedales y la nariz se va un poco a la izquierda. ¿Por qué?', ['Guiñada adversa: el ala que sube (alerón abajo) tiene más resistencia', 'Torque', 'Precesión giroscópica'], 0, 'El alerón abajo produce más sustentación y más resistencia inducida: la nariz se va al lado contrario. Corrige con timón hacia el viraje.', 'adverse'],
+  ['Viraje escarpado de 45°', 'Para mantener la altitud, ¿qué haces y qué factor de carga sientes?', ['Yugo adelante · 1.0 G', 'Presión atrás (más ángulo de ataque) · ≈ 1.4 G', 'Nada · 2 G'], 1, 'Con 45° de inclinación el factor de carga es 1.41 G; para mantener la altitud hay que aumentar el ángulo de ataque.', 'steep'],
+  ['Turbulencia moderada', 'Pesas 2,200 lb. ¿A qué velocidad vuelas como máximo?', ['A VNE', c ? 'A VA para ese peso (≈ 98 KIAS en el C172S) o menos' : 'A VA para ese peso (≈ 105 KIAS en el PA-28-161, según el POH) o menos', c ? 'A 129 KIAS' : 'A 126 KIAS'], 1,
+    c ? 'En turbulencia, a VA o por debajo. VA baja con menos peso (C172S: 98 KIAS a 2,200 lb).' : 'En turbulencia, a VA o por debajo. VA baja con menos peso (PA-28-161: 111 KIAS a 2,440 lb y 88 a 1,531 lb; a 2,200 lb ≈ 105). Verifica el POH de tu modelo.', 'turb'],
+  ['Práctica de pérdida con tu CFI', 'Suena la bocina, el avión vibra y los controles se sienten blandos. ¿Qué haces primero?', ['Potencia máxima', 'Reducir el ángulo de ataque (yugo adelante)', 'Alerones para nivelar'], 1, 'Lo primero siempre es reducir el ángulo de ataque; después potencia, alas niveladas coordinadas y vuelta al vuelo normal.', 'stall']]; };
+let i = 0, ok = 0, steps = ST('c172'), scene = 'pre', answered = false, sel = -1, sT = 0;
+const box = $('box');
+function show() { $('pg').style.width = (i / steps.length * 100) + '%'; $('hdr').textContent = 'Vuelo de práctica · ' + NAME[S.cur];
+  if (i >= steps.length) { const p = Math.round(ok / steps.length * 100); scene = 'end';
+    box.innerHTML = `<div class="q" style="font-size:24px;font-weight:800">Resultado: ${ok}/${steps.length} (${p} %)</div><div class="res ${p >= 70 ? 'ok' : 'no'}">${p >= 70 ? '¡Buen vuelo! Ya puedes hacer el examen del módulo.' : 'Repasa las lecciones de los puntos que fallaste y vuelve a intentarlo.'}</div><button class="btn" id="again">Volver a volar</button><button class="btn alt" id="other">Volar el ${S.cur === 'c172' ? 'Piper PA-28' : 'Cessna 172'}</button>`;
+    $('again').onclick = () => { i = 0; ok = 0; show(); }; $('other').onclick = () => S.setAC(S.cur === 'c172' ? 'pa28' : 'c172'); return; }
+  const s = steps[i]; scene = s[5]; answered = false; sel = -1; sT = performance.now() / 1000;
+  box.innerHTML = `<div class="sub">Paso ${i + 1} de ${steps.length}</div><div style="font-size:22px;font-weight:800;margin:4px 0">${s[0]}</div><p>${s[1]}</p><div class="opts">${s[2].map((o, j) => `<button data-j="${j}">${'ABC'[j]}. ${o}</button>`).join('')}</div><div id="fb"></div>`;
+  box.querySelectorAll('.opts button').forEach(b => b.onclick = () => { if (answered) return; answered = true; const j = +b.dataset.j; sel = j; if (j === s[3]) ok++; else b.classList.add('no'); box.querySelectorAll('.opts button')[s[3]].classList.add('ok');
+    $('fb').innerHTML = `<div class="res ${j === s[3] ? 'ok' : 'no'}">${j === s[3] ? '✅ Correcto. ' : '❌ '}${s[4]}</div><button class="btn" id="nx">Siguiente →</button>`; $('nx').onclick = () => { i++; show(); }; sT = performance.now() / 1000; });
+  const V = { pre: [[-11, 3.5, 6], [-2.5, 1.4, 0]], roll: [[-10, 3.5, 7], [0, 1.4, 0]], climb: [[2, 3.8, 15], [0, 2.6, 0]], level: [[2, 3.8, 15], [0, 2.6, 0]], adverse: [[0.5, 15, 3], [0, 2.6, 0]], steep: [[14, 4.5, 6], [0, 2.6, 0]], turb: [[10, 5, 11], [0, 2.6, 0]], stall: [[2, 3.6, 15], [0, 2.6, 0]] }[scene];
+  if (V) S.view(V[0], V[1], 1200); }
+const flow = S.flow(70); flow.center.set(0, 2.6, 0);
+const AY = S.arrow('#facc15', 0.06); const yl = S.label('', '#facc15', () => AY.visible ? AY.tip() : null, 'r');
+S.onAC = t => { steps = ST(t); i = 0; ok = 0; show(); };
+S.setAC('c172');
+let yaw = 0, bank = 0, pitch = 0, alt = 1.5, gx = 0;
+S.onFrame = (t, dt) => {
+  const A = S.A, G = A.G, k = 1 - Math.exp(-dt * 2.5), lt = t - sT; let ty = 0, tb = 0, tp = 0, ta = 2.6, fl = true, fsp = 1, el = 0, ai = 0, ru = 0, shake = 0; AY.visible = false; yl.on = false; let showS = 0;
+  const right = answered && sel === steps[i]?.[3];
+  if (scene === 'pre') { ta = G.cg[1] + 0.02; fl = false; S.prop = 0; el = Math.sin(t * 2.4); showS = 0.9; }
+  if (scene === 'roll') { ta = G.cg[1] + 0.02; fsp = 0.6; S.prop = 70; ty = right ? 0 : -Math.min(12, lt * 3); ru = right ? 0.6 : 0; }
+  if (scene === 'climb') { tp = 10; S.prop = 70; ty = right ? 0 : -4; ru = right ? 0.5 : 0; }
+  if (scene === 'level') { tp = answered ? -2 : 0; S.prop = answered ? 25 : 45; fsp = answered ? 0.8 : 1; }
+  if (scene === 'adverse') { tb = 25; ai = 0.7; ty = right ? 3 : -6; ru = right ? 0.5 : 0; }
+  if (scene === 'steep') { tb = 45; tp = 4; el = 0.5; }
+  if (scene === 'turb') { shake = answered && right ? 0.5 : 1.6; fsp = answered && right ? 0.85 : 1.15; }
+  if (scene === 'stall') { const st = !answered || !right; tp = st ? 15 : 2; el = st ? 0.8 : -0.1; shake = st ? 0.6 : 0; fsp = st ? 0.5 : 1; S.prop = right ? 70 : 30; }
+  if (scene === 'end') { tb = 20; tp = 3; }
+  yaw = lerp(yaw, ty, k); bank = lerp(bank, tb, k); pitch = lerp(pitch, tp, k); alt = lerp(alt, ta, k * 1.4);
+  S.alt = alt; const sh = shake ? Math.sin(t * 23) * shake + Math.sin(t * 37) * shake * 0.5 : 0;
+  S.pose(pitch + sh, bank + sh * 1.2, yaw); S.yoke(ai, el, ru, scene === 'pre' ? 0.9 : 0.75); S.surf('flap', 0, 0); S.surf('tab', 0, 0);
+  if (scene !== 'pre' && scene !== 'roll') { if (S.prop === undefined) S.prop = 45; }
+  flow.visible = fl; flow.dir.set(-1, 0, 0); flow.speed = fsp; flow.step(dt);
+  if (scene === 'roll' || scene === 'adverse' || scene === 'climb') { const nose = A.pt(A.type === 'c172' ? 3.8 : 3.4, G.cg[1] + 0.3, 0); const dir = new THREE.Vector3(0, 0, Math.sign(yaw || -1) * Math.min(2, 0.4 + Math.abs(yaw) * 0.2)).applyAxisAngle(new THREE.Vector3(0, 1, 0), -yaw * Math.PI / 180);
+    if (Math.abs(yaw) > 1) { AY.set(nose, dir); yl.on = true; yl.set(yaw < 0 ? '↶ nariz a la izquierda' : '↷ nariz a la derecha'); } }
+  $('hud').innerHTML = scene === 'end' ? '' : `<div class="h"><small>Paso</small><b>${Math.min(i + 1, 8)}/8</b></div>`;
+};
+
+</script></body></html>

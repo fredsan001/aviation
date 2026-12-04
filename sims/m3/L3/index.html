@@ -1,0 +1,133 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>M3 · L3 · Actitudes peligrosas</title><link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b1630;--card:#112142;--card2:#16294f;--line:rgba(147,197,253,.28);--tx:#f8fafc;--sub:#93c5fd;--dim:#94a3b8;--or:#f97316;--ok:#22c55e;--bad:#ef4444;--yel:#facc15;--cy:#22d3ee;--vi:#a78bfa;--am:#f59e0b;--bl:#3b82f6;--mg:#d946ef}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--tx);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-text-size-adjust:100%}
+body{background-image:linear-gradient(rgba(21,39,77,.6) 1px,transparent 1px),linear-gradient(90deg,rgba(21,39,77,.6) 1px,transparent 1px);background-size:40px 40px}
+.wrap{max-width:1060px;margin:0 auto;padding:18px 14px 60px}
+header .k{color:var(--sub);font-size:13px;font-weight:600;letter-spacing:.3px}
+h1{font-size:clamp(24px,5vw,36px);margin:4px 0 2px;font-weight:800}
+h1 .en,.en{color:var(--sub);font-style:italic;font-weight:400;font-size:.55em}
+h2{font-size:clamp(19px,3.6vw,24px);margin:26px 0 10px;font-weight:800}
+p{line-height:1.5;color:#dbe4f3}
+.card{background:rgba(17,33,66,.92);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.row>*{flex:1 1 220px}
+label{font-size:14px;color:var(--sub);font-weight:600;display:block;margin-bottom:4px}
+input[type=range]{width:100%;accent-color:var(--or)}
+input[type=number],input[type=text],input[type=time],select{width:100%;background:#0a1430;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:17px;font-family:inherit}
+button{background:var(--or);color:#0b1630;border:0;border-radius:12px;padding:11px 16px;font-weight:800;font-size:16px;cursor:pointer;font-family:inherit}
+button.sec{background:transparent;color:var(--sub);border:1px solid var(--line)}
+button:active{transform:scale(.98)}
+.big{font-size:clamp(26px,6vw,40px);font-weight:800}
+.mono{font-family:'DejaVu Sans Mono',ui-monospace,Menlo,monospace}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:13px;font-weight:700;border:1px solid var(--line);color:var(--sub)}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.yel{color:var(--yel)}
+canvas,svg{max-width:100%;display:block}
+.cv{width:100%;height:auto;border-radius:12px;border:1px solid var(--line);touch-action:none}
+.q{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.q .t{font-weight:700;margin-bottom:10px;line-height:1.4}
+.opt{display:block;width:100%;text-align:left;background:#0a1430;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:11px 12px;margin:6px 0;font-weight:600;font-size:15.5px}
+.opt.right{border-color:var(--ok);background:rgba(34,197,94,.15)}.opt.wrong{border-color:var(--bad);background:rgba(239,68,68,.15)}.opt.pick{border-color:var(--or);background:rgba(249,115,22,.15)}
+.ex{font-size:14.5px;color:#cbd5e1;margin-top:8px;line-height:1.45}
+.score{font-size:20px;font-weight:800}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.tabs button{flex:1 1 auto}
+.tabs button.on{background:var(--or);color:#0b1630}.tabs button:not(.on){background:transparent;color:var(--sub);border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:14.5px}th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:center}th{color:var(--sub);font-size:12.5px}
+.chip{display:inline-block;margin:4px;padding:9px 13px;border-radius:12px;border:1px solid var(--line);background:#0a1430;color:var(--tx);font-weight:700;font-size:15px;cursor:pointer}
+.chip.on{border-color:var(--or);background:rgba(249,115,22,.18)}
+.res{border-radius:14px;padding:14px;margin-top:10px;font-weight:700;line-height:1.45}
+.res.go{background:rgba(34,197,94,.15);border:1px solid var(--ok)}.res.nogo{background:rgba(239,68,68,.15);border:1px solid var(--bad)}.res.mid{background:rgba(250,204,21,.13);border:1px solid var(--yel)}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+footer{color:var(--dim);font-size:12.5px;margin-top:30px;text-align:center}
+.hide{display:none}
+</style><link rel="stylesheet" href="stage.css"></head><body data-l="L3"><div class="wrap">
+
+<header><div class="k">C1 · Piloto Privado · Módulo 3 · Lección 3 · Simulación</div><h1>¿Qué actitud es? <span class="en">Hazardous attitudes · antidotes</span></h1></header>
+<div class="card s3"><div class="s3top"><span class="pill">Escenario 3D · arrastra para girar</span><div class="acsel"><button data-ac="c172">Cessna 172 · ala alta</button><button data-ac="pa28">Piper PA-28 · ala baja</button></div></div>
+<div id="stage3d" class="stage3d"><canvas id="cv3d"></canvas><div id="hud3d" class="hud3d"></div><div id="loading">Cargando escenario 3D…</div></div>
+<div class="views"><button data-v="q">3/4</button><button data-v="front">Frente</button><button data-v="side">Lado</button><button data-v="tail">Atrás</button><button data-v="top">Arriba</button></div>
+<div class="cmp" id="cmp3d"></div></div>
+<p>Lee lo que piensa o hace cada piloto. Primero identifica la actitud peligrosa; después elige el antídoto que la corrige. 12 casos al azar.</p>
+<div class="card"><div class="row"><div><span class="pill" id="cnt"></span> <span class="pill" id="pts"></span></div><button class="sec" id="rst" style="flex:0 0 auto">Reiniciar</button></div>
+<div id="case" style="margin-top:12px"></div></div>
+<h2>Las cinco y sus antídotos</h2>
+<div class="card"><table><tr><th>Actitud</th><th>Piensa…</th><th>Antídoto</th></tr><tbody id="tb"></tbody></table></div>
+<h2>Trampas operacionales: ¿cuál es?</h2><div class="card" id="pit"></div>
+<h2>Preguntas</h2><div id="qz"></div>
+<footer>Ground School · Freddy Sandoval · M3 – Factores humanos y ADM · Basado en PHAK (FAA-H-8083-25C) caps. 2 y 17, AIM cap. 8 y 14 CFR 91.17 / 91.211. Escenarios ficticios, solo para entrenamiento.</footer>
+</div><script>
+function shuf(n){const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function quiz(el, qs){ el.innerHTML=''; let score=0, done=0; const n=qs.length; const sc=document.createElement('div'); sc.className='score';
+  qs.forEach((Q,i)=>{ const d=document.createElement('div'); d.className='q'; d.innerHTML=`<div class="t">${i+1}. ${Q.q}</div>`;
+    const ex=document.createElement('div'); ex.className='ex hide';
+    const bs=[]; shuf(Q.o.length).forEach(j=>{ const o=Q.o[j]; const b=document.createElement('button'); b.className='opt'; b.innerHTML=o; bs[j]=b;
+      b.onclick=()=>{ if(d.dataset.done) return; d.dataset.done=1; done++;
+        if(j===Q.a){b.classList.add('right'); score++; ex.innerHTML='<b class="ok">¡Correcto!</b> '+Q.e;}
+        else {b.classList.add('wrong'); bs[Q.a].classList.add('right'); ex.innerHTML='<b class="bad">No es correcto.</b> '+Q.e;}
+        ex.classList.remove('hide'); sc.textContent=`Puntaje: ${score} / ${n}`+(done===n?(score/n>=.7?' · ¡Aprobado!':' · Repasa y vuelve a intentar'):''); };
+      d.appendChild(b); }); d.appendChild(ex); el.appendChild(d); });
+  sc.textContent=`Puntaje: 0 / ${n}`; el.appendChild(sc); }
+const $=s=>document.querySelector(s);
+function shuf(n){const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+// motor de escenarios ramificados: N = {id:{t, img?, c:[{t, to, s(puntos ADM 0-2), r(riesgo +), fb}]}}
+function runScenario(el, N, start, opts={}){
+  let cur=start, pts=0, max=0, risk=0, log=[];
+  const meter=document.createElement('div'); const box=document.createElement('div'); el.appendChild(meter); el.appendChild(box);
+  function drawMeter(){ const r=Math.min(100,risk); const col=r<30?'#22c55e':r<55?'#facc15':r<75?'#f97316':'#ef4444';
+    meter.innerHTML=`<div class="row" style="margin-bottom:8px"><div><label>Riesgo acumulado</label><div style="background:#0a1430;border:1px solid var(--line);border-radius:10px;height:22px;overflow:hidden"><div style="width:${r}%;height:100%;background:${col};transition:width .4s"></div></div></div><div style="flex:0 0 auto"><span class="pill">Puntos ADM: ${pts} / ${max}</span></div></div>`; }
+  function show(){ const n=N[cur]; window.curNode=cur; window.curRisk=risk; drawMeter();
+    if(!n.c){ const pct=max?pts/max:1; box.innerHTML=`<div class="q"><div class="t">${n.t}</div></div><div class="res ${n.end==='good'&&pct>=.7?'go':n.end==='bad'?'nogo':'mid'}">${n.end==='good'?'Final seguro.':n.end==='bad'?'Final inseguro.':'Final.'} Puntos de decisión: ${pts}/${max} (${Math.round(pct*100)} %).</div><h2>Tu registro</h2><ol class="ex" style="line-height:1.6">${log.map(l=>`<li>${l}</li>`).join('')}</ol><button class="sec" id="again">Volver a empezar</button>`;
+      box.querySelector('#again').onclick=()=>{cur=start;pts=0;max=0;risk=0;log=[];show();}; return; }
+    box.innerHTML=`<div class="q"><div class="t" style="font-size:17px">${n.t}</div>${n.tag?`<span class="pill">${n.tag}</span>`:''}</div>`;
+    const bs=[]; shuf(n.c.length).forEach(j=>{ const ch=n.c[j]; const b=document.createElement('button'); b.className='opt'; b.innerHTML=ch.t; bs[j]=b;
+      b.onclick=()=>{ if(box.dataset.lock==cur) return; box.dataset.lock=cur; max+=2; pts+=ch.s; risk=Math.max(0,risk+(ch.r||0));
+        b.classList.add(ch.s===2?'right':ch.s===1?'pick':'wrong'); const best=n.c.findIndex(c=>c.s===2); if(ch.s<2&&best>=0) bs[best].classList.add('right');
+        log.push(`${n.tag?n.tag+': ':''}${ch.t.replace(/<[^>]+>/g,'')} — <b class="${ch.s===2?'ok':ch.s===1?'yel':'bad'}">${ch.s===2?'buena decisión':ch.s===1?'aceptable':'mala decisión'}</b>`);
+        window.curRisk=risk; drawMeter(); const f=document.createElement('div'); f.className='ex'; f.innerHTML=ch.fb; box.appendChild(f);
+        const nx=document.createElement('button'); nx.textContent='Continuar →'; nx.style.marginTop='10px'; nx.onclick=()=>{ delete box.dataset.lock; cur=ch.to; show(); window.scrollTo({top:el.offsetTop-10,behavior:'smooth'}); }; box.appendChild(nx); };
+      box.appendChild(b); }); }
+  show();
+}
+
+
+const AT=[['Antiautoridad','Anti-authority','No me digas lo que tengo que hacer','Sigue las reglas. Normalmente tienen razón.'],['Impulsividad','Impulsivity','Hazlo rápido','No tan rápido. Piensa primero.'],['Invulnerabilidad','Invulnerability','A mí no me va a pasar','Me puede pasar a mí.'],['Machismo','Macho','Yo puedo hacerlo','Tomar riesgos es una tontería.'],['Resignación','Resignation','¿Para qué?','No estoy indefenso. Puedo hacer la diferencia.']];
+$('#tb').innerHTML=AT.map(a=>`<tr><td style="color:#ef4444;font-weight:800">${a[0]}<br><span class="en">${a[1]}</span></td><td>«${a[2]}»</td><td style="color:#22c55e;font-weight:700">«${a[3]}»</td></tr>`).join('');
+const CS=[
+ ['El instructor le pide no volar con viento de 25 kt, pero el alumno piensa que el instructor es demasiado conservador y sale igual.',0],
+ ['Un piloto no hace la lista de chequeo antes del despegue porque «ya la sabe de memoria» y la torre le da salida inmediata.',1],
+ ['«Los accidentes por hielo les pasan a otros pilotos; yo siempre tengo suerte.»',2],
+ ['Un piloto hace un vuelo rasante sobre la casa de su novia para impresionarla.',3],
+ ['Con un aviso de tormenta en la ruta, el piloto piensa: «Si me va a tocar, me va a tocar.»',4],
+ ['El piloto despega sin el permiso de rodaje completo porque «la torre siempre es lenta».',0],
+ ['Al ver humo en la cabina, el piloto toma la primera acción que se le ocurre, sin seguir la lista de emergencia.',1],
+ ['«He volado con un TAF peor que este y nunca pasó nada.»',2],
+ ['Un piloto con poca experiencia acepta aterrizar con un viento cruzado mayor al demostrado «para practicar».',3],
+ ['Perdido sobre terreno desconocido, el piloto deja de buscar referencias y espera que «alguien» lo encuentre.',4],
+ ['El piloto ignora un NOTAM de pista cerrada porque «los NOTAM nunca son importantes».',0],
+ ['Faltando poco combustible, el piloto decide de golpe aterrizar en un campo sin evaluar el viento ni los obstáculos, aunque hay un aeropuerto a 5 NM.',1],
+ ['«Puedo volar por debajo de esas nubes, yo conozco esta zona como mi casa.»',3],
+ ['Tras una falla de radio, el piloto piensa que ya no puede hacer nada y deja de volar el avión con precisión.',4],
+ ['«Volar con un poco de gripe no me afecta; a mí nunca me da sueño el antigripal.»',2]];
+let order,ix,pts;
+function start(){const c=$('#case');delete c.dataset.l1;delete c.dataset.l2;order=shuf(CS.length).slice(0,12);ix=0;pts=0;show();}
+function show(){$('#cnt').textContent=`Caso ${Math.min(ix+1,12)} / 12`;$('#pts').textContent=`Puntos: ${pts}`;const el=$('#case');
+ if(ix>=12){el.innerHTML=`<div class="res ${pts>=20?'go':pts>=15?'mid':'nogo'}">Terminaste: ${pts} de 24 puntos (1 por actitud y 1 por antídoto). ${pts>=20?'¡Excelente!':'Repasa la tabla de abajo y vuelve a intentar.'}</div>`;return;}
+ const [txt,a]=CS[order[ix]];el.innerHTML=`<div class="q"><div class="t">${txt}</div><div id="s1"></div><div id="s2"></div><div class="ex" id="fb"></div></div>`;
+ shuf(5).forEach(j=>{const b=document.createElement('button');b.className='opt';b.innerHTML=`${AT[j][0]} <span class="en">${AT[j][1]}</span>`;b.onclick=()=>{if(el.dataset.l1==ix)return;el.dataset.l1=ix;
+  if(j===a){b.classList.add('right');pts++;}else{b.classList.add('wrong');$('#fb').innerHTML=`Era <b>${AT[a][0]}</b>: «${AT[a][2]}».`;}
+  $('#s2').innerHTML='<div class="t" style="margin-top:12px">Ahora, ¿cuál es el antídoto?</div>';
+  shuf(5).forEach(k=>{const c=document.createElement('button');c.className='opt';c.textContent='«'+AT[k][3]+'»';c.onclick=()=>{if(el.dataset.l2==ix)return;el.dataset.l2=ix;if(k===a){c.classList.add('right');pts++;}else c.classList.add('wrong');
+   const n=document.createElement('button');n.textContent='Siguiente caso →';n.style.marginTop='10px';n.onclick=()=>{ix++;show();};$('#s2').appendChild(n);$('#pts').textContent=`Puntos: ${pts}`;};$('#s2').appendChild(c);});
+  $('#pts').textContent=`Puntos: ${pts}`;};$('#s1').appendChild(b);});}
+$('#rst').onclick=start;start();
+const PT=[['Sigue bajando para mantenerse debajo de las nubes y ver el suelo.','Volar bajo las nubes (scud running)'],['Tiene que llegar a una boda y sigue aunque el tiempo empeora.','Presión por llegar (get-there-itis)'],['Sigue VFR y entra a una nube «solo un momento».','VFR hacia IMC'],['La torre le da instrucciones y él todavía está pensando en la anterior.','Quedarse atrás del avión'],['Sus amigos pilotos salen con ese tiempo, así que él también.','Presión de grupo'],['Despega con combustible justo para llegar, sin reserva.','Sin reserva de combustible']];
+const opts=PT.map(p=>p[1]);
+PT.forEach(([t,a],i)=>{const d=document.createElement('div');d.className='q';d.innerHTML=`<div class="t">${t}</div>`;const s=document.createElement('select');s.innerHTML='<option value="">— elige —</option>'+shuf(opts.length).map(k=>`<option>${opts[k]}</option>`).join('');const r=document.createElement('div');r.className='ex';s.onchange=()=>{r.innerHTML=s.value===a?'<b class="ok">Correcto.</b>':`<b class="bad">No.</b> Es: ${a}.`;};d.appendChild(s);d.appendChild(r);$('#pit').appendChild(d);});
+quiz($('#qz'),[
+ {q:'«No me digas lo que tengo que hacer» corresponde a la actitud…',o:['Machismo','Antiautoridad','Impulsividad'],a:1,e:'Antídoto: sigue las reglas, normalmente tienen razón.'},
+ {q:'El antídoto de la invulnerabilidad es…',o:['«Me puede pasar a mí»','«Piensa primero»','«Puedo hacer la diferencia»'],a:0,e:'Invulnerabilidad: «a mí no me va a pasar».'},
+ {q:'Un piloto que siente que no puede hacer nada para cambiar la situación muestra…',o:['Resignación','Impulsividad','Antiautoridad'],a:0,e:'Antídoto: no estoy indefenso, puedo hacer la diferencia.'},
+ {q:'«Tomar riesgos es una tontería» es el antídoto de…',o:['Invulnerabilidad','Machismo','Resignación'],a:1,e:'Machismo: «yo puedo hacerlo».'},
+ {q:'Seguir hacia el destino a pesar de que el tiempo empeora, por la presión de llegar, se conoce como…',o:['Get-there-itis','Scud running','Complacencia'],a:0,e:'Es una de las trampas operacionales más comunes.'}]);
+
+</script><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script><script type="module" src="m3sim.js"></script></body></html>

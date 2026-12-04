@@ -1,0 +1,147 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>M3 · L1 · ADM: 3P y DECIDE</title><link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b1630;--card:#112142;--card2:#16294f;--line:rgba(147,197,253,.28);--tx:#f8fafc;--sub:#93c5fd;--dim:#94a3b8;--or:#f97316;--ok:#22c55e;--bad:#ef4444;--yel:#facc15;--cy:#22d3ee;--vi:#a78bfa;--am:#f59e0b;--bl:#3b82f6;--mg:#d946ef}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--tx);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-text-size-adjust:100%}
+body{background-image:linear-gradient(rgba(21,39,77,.6) 1px,transparent 1px),linear-gradient(90deg,rgba(21,39,77,.6) 1px,transparent 1px);background-size:40px 40px}
+.wrap{max-width:1060px;margin:0 auto;padding:18px 14px 60px}
+header .k{color:var(--sub);font-size:13px;font-weight:600;letter-spacing:.3px}
+h1{font-size:clamp(24px,5vw,36px);margin:4px 0 2px;font-weight:800}
+h1 .en,.en{color:var(--sub);font-style:italic;font-weight:400;font-size:.55em}
+h2{font-size:clamp(19px,3.6vw,24px);margin:26px 0 10px;font-weight:800}
+p{line-height:1.5;color:#dbe4f3}
+.card{background:rgba(17,33,66,.92);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.row>*{flex:1 1 220px}
+label{font-size:14px;color:var(--sub);font-weight:600;display:block;margin-bottom:4px}
+input[type=range]{width:100%;accent-color:var(--or)}
+input[type=number],input[type=text],input[type=time],select{width:100%;background:#0a1430;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:17px;font-family:inherit}
+button{background:var(--or);color:#0b1630;border:0;border-radius:12px;padding:11px 16px;font-weight:800;font-size:16px;cursor:pointer;font-family:inherit}
+button.sec{background:transparent;color:var(--sub);border:1px solid var(--line)}
+button:active{transform:scale(.98)}
+.big{font-size:clamp(26px,6vw,40px);font-weight:800}
+.mono{font-family:'DejaVu Sans Mono',ui-monospace,Menlo,monospace}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:13px;font-weight:700;border:1px solid var(--line);color:var(--sub)}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.yel{color:var(--yel)}
+canvas,svg{max-width:100%;display:block}
+.cv{width:100%;height:auto;border-radius:12px;border:1px solid var(--line);touch-action:none}
+.q{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.q .t{font-weight:700;margin-bottom:10px;line-height:1.4}
+.opt{display:block;width:100%;text-align:left;background:#0a1430;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:11px 12px;margin:6px 0;font-weight:600;font-size:15.5px}
+.opt.right{border-color:var(--ok);background:rgba(34,197,94,.15)}.opt.wrong{border-color:var(--bad);background:rgba(239,68,68,.15)}.opt.pick{border-color:var(--or);background:rgba(249,115,22,.15)}
+.ex{font-size:14.5px;color:#cbd5e1;margin-top:8px;line-height:1.45}
+.score{font-size:20px;font-weight:800}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.tabs button{flex:1 1 auto}
+.tabs button.on{background:var(--or);color:#0b1630}.tabs button:not(.on){background:transparent;color:var(--sub);border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:14.5px}th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:center}th{color:var(--sub);font-size:12.5px}
+.chip{display:inline-block;margin:4px;padding:9px 13px;border-radius:12px;border:1px solid var(--line);background:#0a1430;color:var(--tx);font-weight:700;font-size:15px;cursor:pointer}
+.chip.on{border-color:var(--or);background:rgba(249,115,22,.18)}
+.res{border-radius:14px;padding:14px;margin-top:10px;font-weight:700;line-height:1.45}
+.res.go{background:rgba(34,197,94,.15);border:1px solid var(--ok)}.res.nogo{background:rgba(239,68,68,.15);border:1px solid var(--bad)}.res.mid{background:rgba(250,204,21,.13);border:1px solid var(--yel)}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+footer{color:var(--dim);font-size:12.5px;margin-top:30px;text-align:center}
+.hide{display:none}
+</style><link rel="stylesheet" href="stage.css"></head><body data-l="L1"><div class="wrap">
+
+<header><div class="k">C1 · Piloto Privado · Módulo 3 · Lección 1 · Simulación</div><h1>Toma de decisiones: 3P y DECIDE <span class="en">Aeronautical Decision-Making</span></h1></header>
+<div class="card s3"><div class="s3top"><span class="pill">Escenario 3D · arrastra para girar</span><div class="acsel"><button data-ac="c172">Cessna 172 · ala alta</button><button data-ac="pa28">Piper PA-28 · ala baja</button></div></div>
+<div id="stage3d" class="stage3d"><canvas id="cv3d"></canvas><div id="hud3d" class="hud3d"></div><div id="loading">Cargando escenario 3D…</div></div>
+<div class="views"><button data-v="q">3/4</button><button data-v="front">Frente</button><button data-v="side">Lado</button><button data-v="tail">Atrás</button><button data-v="top">Arriba</button></div>
+<div class="cmp" id="cmp3d"></div></div>
+<p>Primero ordena los pasos del modelo DECIDE. Después vuela tres situaciones: en cada paso eliges la mejor opción y ves qué habría pasado con las otras.</p>
+<h2>1 · Ordena DECIDE</h2>
+<div class="card"><p style="margin-top:0">Toca los pasos en el orden correcto.</p><div id="pool"></div><div id="seq" class="mono" style="margin-top:10px;min-height:30px"></div><div id="ordRes"></div><button class="sec" id="ordReset" style="margin-top:8px">Reiniciar</button></div>
+<h2>2 · Situaciones en vuelo</h2>
+<div class="tabs" id="tabs"></div>
+<div class="card" id="scn"></div>
+<h2>3 · ¿Analítica o automática?</h2>
+<div class="card" id="kind"></div>
+<h2>Preguntas</h2><div id="qz"></div>
+<footer>Ground School · Freddy Sandoval · M3 – Factores humanos y ADM · Basado en PHAK (FAA-H-8083-25C) caps. 2 y 17, AIM cap. 8 y 14 CFR 91.17 / 91.211. Escenarios ficticios, solo para entrenamiento.</footer>
+</div><script>
+function shuf(n){const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function quiz(el, qs){ el.innerHTML=''; let score=0, done=0; const n=qs.length; const sc=document.createElement('div'); sc.className='score';
+  qs.forEach((Q,i)=>{ const d=document.createElement('div'); d.className='q'; d.innerHTML=`<div class="t">${i+1}. ${Q.q}</div>`;
+    const ex=document.createElement('div'); ex.className='ex hide';
+    const bs=[]; shuf(Q.o.length).forEach(j=>{ const o=Q.o[j]; const b=document.createElement('button'); b.className='opt'; b.innerHTML=o; bs[j]=b;
+      b.onclick=()=>{ if(d.dataset.done) return; d.dataset.done=1; done++;
+        if(j===Q.a){b.classList.add('right'); score++; ex.innerHTML='<b class="ok">¡Correcto!</b> '+Q.e;}
+        else {b.classList.add('wrong'); bs[Q.a].classList.add('right'); ex.innerHTML='<b class="bad">No es correcto.</b> '+Q.e;}
+        ex.classList.remove('hide'); sc.textContent=`Puntaje: ${score} / ${n}`+(done===n?(score/n>=.7?' · ¡Aprobado!':' · Repasa y vuelve a intentar'):''); };
+      d.appendChild(b); }); d.appendChild(ex); el.appendChild(d); });
+  sc.textContent=`Puntaje: 0 / ${n}`; el.appendChild(sc); }
+const $=s=>document.querySelector(s);
+function shuf(n){const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+// motor de escenarios ramificados: N = {id:{t, img?, c:[{t, to, s(puntos ADM 0-2), r(riesgo +), fb}]}}
+function runScenario(el, N, start, opts={}){
+  let cur=start, pts=0, max=0, risk=0, log=[];
+  const meter=document.createElement('div'); const box=document.createElement('div'); el.appendChild(meter); el.appendChild(box);
+  function drawMeter(){ const r=Math.min(100,risk); const col=r<30?'#22c55e':r<55?'#facc15':r<75?'#f97316':'#ef4444';
+    meter.innerHTML=`<div class="row" style="margin-bottom:8px"><div><label>Riesgo acumulado</label><div style="background:#0a1430;border:1px solid var(--line);border-radius:10px;height:22px;overflow:hidden"><div style="width:${r}%;height:100%;background:${col};transition:width .4s"></div></div></div><div style="flex:0 0 auto"><span class="pill">Puntos ADM: ${pts} / ${max}</span></div></div>`; }
+  function show(){ const n=N[cur]; window.curNode=cur; window.curRisk=risk; drawMeter();
+    if(!n.c){ const pct=max?pts/max:1; box.innerHTML=`<div class="q"><div class="t">${n.t}</div></div><div class="res ${n.end==='good'&&pct>=.7?'go':n.end==='bad'?'nogo':'mid'}">${n.end==='good'?'Final seguro.':n.end==='bad'?'Final inseguro.':'Final.'} Puntos de decisión: ${pts}/${max} (${Math.round(pct*100)} %).</div><h2>Tu registro</h2><ol class="ex" style="line-height:1.6">${log.map(l=>`<li>${l}</li>`).join('')}</ol><button class="sec" id="again">Volver a empezar</button>`;
+      box.querySelector('#again').onclick=()=>{cur=start;pts=0;max=0;risk=0;log=[];show();}; return; }
+    box.innerHTML=`<div class="q"><div class="t" style="font-size:17px">${n.t}</div>${n.tag?`<span class="pill">${n.tag}</span>`:''}</div>`;
+    const bs=[]; shuf(n.c.length).forEach(j=>{ const ch=n.c[j]; const b=document.createElement('button'); b.className='opt'; b.innerHTML=ch.t; bs[j]=b;
+      b.onclick=()=>{ if(box.dataset.lock==cur) return; box.dataset.lock=cur; max+=2; pts+=ch.s; risk=Math.max(0,risk+(ch.r||0));
+        b.classList.add(ch.s===2?'right':ch.s===1?'pick':'wrong'); const best=n.c.findIndex(c=>c.s===2); if(ch.s<2&&best>=0) bs[best].classList.add('right');
+        log.push(`${n.tag?n.tag+': ':''}${ch.t.replace(/<[^>]+>/g,'')} — <b class="${ch.s===2?'ok':ch.s===1?'yel':'bad'}">${ch.s===2?'buena decisión':ch.s===1?'aceptable':'mala decisión'}</b>`);
+        window.curRisk=risk; drawMeter(); const f=document.createElement('div'); f.className='ex'; f.innerHTML=ch.fb; box.appendChild(f);
+        const nx=document.createElement('button'); nx.textContent='Continuar →'; nx.style.marginTop='10px'; nx.onclick=()=>{ delete box.dataset.lock; cur=ch.to; show(); window.scrollTo({top:el.offsetTop-10,behavior:'smooth'}); }; box.appendChild(nx); };
+      box.appendChild(b); }); }
+  show();
+}
+
+
+const STEPS=[['D','Detecta','Detect'],['E','Estima','Estimate'],['C','Escoge','Choose'],['I','Identifica','Identify'],['D','Hazlo','Do'],['E','Evalúa','Evaluate']];
+let pick=[];
+function drawPool(){const p=$('#pool');p.innerHTML='';const sh=STEPS.map((s,i)=>i).sort((a,b)=>((a*7+3)%6)-((b*7+3)%6));
+ sh.forEach(i=>{const b=document.createElement('span');b.className='chip'+(pick.includes(i)?' on':'');b.textContent=STEPS[i][1]+' · '+STEPS[i][2];b.onclick=()=>{if(pick.includes(i))return;pick.push(i);drawPool();};p.appendChild(b);});
+ $('#seq').textContent=pick.map(i=>STEPS[i][0]).join(' → ');
+ if(pick.length===6){const ok=pick.every((v,k)=>STEPS[v][1]===STEPS[k][1]);$('#ordRes').innerHTML=ok?'<div class="res go">¡Perfecto! D-E-C-I-D-E: Detecta, Estima, Escoge, Identifica, Hazlo, Evalúa.</div>':'<div class="res nogo">No es el orden. Correcto: Detecta → Estima → Escoge → Identifica → Hazlo → Evalúa.</div>';} else $('#ordRes').innerHTML='';}
+$('#ordReset').onclick=()=>{pick=[];drawPool();};drawPool();
+const SC=[
+ {t:'Nubes que bajan',intro:'Vas de Palmar a Lakeview a 4,500 ft. 20 NM adelante las nubes bajan hasta el terreno. Cedar Field (sin torre) está 12 NM a tu izquierda con tiempo VFR.',
+  steps:[
+   {s:'Detecta',q:'¿Qué detectas?',o:['El techo adelante está bajando: el plan ya no sirve tal como está','Nada importante: el pronóstico decía VFR','Que la radio está muy tranquila'],a:0,e:'Detectar es notar que algo cambió. El pronóstico no vuela por ti.'},
+   {s:'Estima',q:'¿Hay que reaccionar?',o:['No, todavía faltan 20 NM','Sí: si sigues, puedes quedar entre las nubes y el terreno','Solo si el control te lo pide'],a:1,e:'Estima la necesidad de reaccionar mientras todavía tienes opciones.'},
+   {s:'Escoge',q:'¿Qué resultado quieres?',o:['Llegar a Lakeview a tiempo','Aterrizar seguro, donde sea','Mantener 4,500 ft'],a:1,e:'El resultado deseado es un aterrizaje seguro, no cumplir el horario.'},
+   {s:'Identifica',q:'¿Qué acciones te llevan ahí?',o:['Bajar a 1,000 ft para pasar debajo','Desviarte a Cedar Field y avisar a Flight Service','Subir por encima de las nubes'],a:1,e:'Bajar bajo las nubes (scud running) y subir encima de ellas sin habilitación son trampas conocidas.'},
+   {s:'Hazlo',q:'¿Cómo actúas?',o:['Giro hacia Cedar Field primero; después calculas y comunicas','Primero calculas todo y después giras','Esperas a ver si mejora'],a:0,e:'En un desvío: primero el giro aproximado, luego los cálculos y la comunicación.'},
+   {s:'Evalúa',q:'¿Qué revisas después?',o:['Nada, ya decidiste','Tiempo en Cedar Field, combustible y si el plan sigue funcionando','Solo la hora de llegada'],a:1,e:'Evaluar cierra el ciclo: si algo no funciona, vuelves a empezar.'}]},
+ {t:'Voltaje bajo',intro:'Crucero de noche. El amperímetro marca descarga y aparece la luz de voltaje bajo. Estás a 25 min de Palmar y a 10 min de Riverton (con luces de pista).',
+  steps:[
+   {s:'Detecta',q:'¿Qué detectas?',o:['El alternador dejó de cargar: la batería alimenta todo','Un instrumento defectuoso, nada más','Que hace frío'],a:0,e:'Descarga + luz de voltaje bajo = falla del sistema de carga (ver Sistemas del avión).'},
+   {s:'Estima',q:'¿Hay que reaccionar?',o:['Sí: la batería dura poco y es de noche','No, el motor no necesita electricidad','Solo al aterrizar'],a:0,e:'El motor sigue (magnetos), pero de noche perderás luces, radio y flaps eléctricos.'},
+   {s:'Escoge',q:'¿Qué resultado quieres?',o:['Llegar a Palmar como estaba planeado','Aterrizar seguro con luces y radio todavía disponibles','Reparar el problema en vuelo'],a:1,e:'Quieres aterrizar mientras todavía tienes energía.'},
+   {s:'Identifica',q:'¿Qué acciones?',o:['Apagar equipos no esenciales y desviarte a Riverton','Encender todo para ver mejor','Seguir a Palmar y ahorrar en la llegada'],a:0,e:'Reduce la carga eléctrica y elige el aeropuerto más cercano adecuado.'},
+   {s:'Hazlo',q:'¿Cómo actúas?',o:['Lista de chequeo de emergencia, giro a Riverton, aviso por radio','Primero llamas al mecánico','Esperas a que vuelva el alternador'],a:0,e:'Vuela, navega, comunica. La lista de chequeo del POH guía la acción.'},
+   {s:'Evalúa',q:'¿Qué revisas después?',o:['Voltaje, tiempo restante y si la radio sigue funcionando','Nada','Solo el combustible'],a:0,e:'Si el voltaje sigue bajando, adapta el plan (luces manuales de pista, 7600 si pierdes la radio, ver Comunicaciones).'}]},
+ {t:'Pasajero mareado',intro:'Tu pasajero está pálido, sudando y dice que se va a desmayar. Faltan 40 min a Lakeview; Palmar está a 10 min detrás.',
+  steps:[
+   {s:'Detecta',q:'¿Qué detectas?',o:['Un pasajero con mareo o malestar serio','Nada que deba cambiar el vuelo','Turbulencia'],a:0,e:'Los pasajeros también son parte de las 5P.'},
+   {s:'Estima',q:'¿Hay que reaccionar?',o:['Sí, cuanto antes','No, se le pasará','Solo si vomita'],a:0,e:'Un pasajero en mal estado distrae al piloto y puede empeorar.'},
+   {s:'Escoge',q:'¿Qué resultado quieres?',o:['Seguir el plan','Atender al pasajero y aterrizar pronto si no mejora','Llegar más rápido a Lakeview'],a:1,e:'La seguridad y el bienestar del pasajero mandan.'},
+   {s:'Identifica',q:'¿Qué acciones?',o:['Abrir ventilaciones, que mire el horizonte, y volver a Palmar','Subir más alto','Hacer giros para distraerlo'],a:0,e:'Aire fresco, mirar afuera, no mover la cabeza; y aterrizar en el aeropuerto más cercano.'},
+   {s:'Hazlo',q:'¿Cómo actúas?',o:['Giro suave hacia Palmar, aviso a la torre','Giro brusco para llegar antes','Le das tus medicamentos'],a:0,e:'Maniobras suaves. Nunca compartas medicamentos en vuelo.'},
+   {s:'Evalúa',q:'¿Qué revisas después?',o:['Cómo sigue el pasajero y si necesita ayuda médica al llegar','Nada','Solo el combustible'],a:0,e:'Si empeora, pide ayuda médica por radio a la torre.'}]}];
+let cur=0;
+function tabs(){const t=$('#tabs');t.innerHTML='';SC.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s.t;b.className=i===cur?'on':'';b.onclick=()=>{cur=i;tabs();scene();};t.appendChild(b);});}
+function scene(){const S=SC[cur];const el=$('#scn');el.innerHTML=`<p style="margin-top:0"><b>Situación:</b> ${S.intro}</p>`;let k=0,ok=0;
+ const next=()=>{if(k>=S.steps.length){el.insertAdjacentHTML('beforeend',`<div class="res ${ok>=5?'go':ok>=4?'mid':'nogo'}">Resultado: ${ok}/6 pasos con la mejor decisión. ${ok>=5?'Excelente toma de decisiones.':'Repasa los pasos marcados en rojo.'}</div>`);return;}
+  const st=S.steps[k];const d=document.createElement('div');d.className='q';d.innerHTML=`<div class="t"><span class="pill">${st.s}</span> ${st.q}</div>`;const ex=document.createElement('div');ex.className='ex hide';
+  const bs=[];shuf(st.o.length).forEach(j=>{const o=st.o[j];const b=document.createElement('button');b.className='opt';b.textContent=o;bs[j]=b;b.onclick=()=>{if(d.dataset.done)return;d.dataset.done=1;if(j===st.a){b.classList.add('right');ok++;}else{b.classList.add('wrong');bs[st.a].classList.add('right');}ex.innerHTML=st.e;ex.classList.remove('hide');k++;next();};d.appendChild(b);});
+  d.appendChild(ex);el.appendChild(d);};next();}
+tabs();scene();
+const KD=[['El motor se para justo después del despegue','A'],['Decidir la noche anterior si el viaje del sábado es seguro','N'],['Una alarma de pérdida en el viraje base-final','A'],['Elegir un alterno al planificar la travesía','N'],['Un avión aparece de frente muy cerca','A'],['Revisar el TAF y decidir la hora de salida','N']];
+const kel=$('#kind');kel.innerHTML='<p style="margin-top:0">Para cada caso: ¿decisión <b>analítica</b> (hay tiempo) o <b>automática</b> (segundos, entrenada)?</p>';
+KD.forEach(([t,a])=>{const r=document.createElement('div');r.className='q';r.innerHTML=`<div class="t">${t}</div>`;const res=document.createElement('div');res.className='ex';
+ [['N','Analítica'],['A','Automática']].forEach(([v,l])=>{const b=document.createElement('button');b.className='opt';b.style.display='inline-block';b.style.width='48%';b.style.marginRight='2%';b.textContent=l;b.onclick=()=>{if(r.dataset.d)return;r.dataset.d=1;b.classList.add(v===a?'right':'wrong');res.innerHTML=v===a?'<b class="ok">Bien.</b>':'<b class="bad">No.</b> '+(a==='A'?'No hay tiempo para analizar: sale del entrenamiento.':'Hay tiempo: compara opciones con calma.');};r.appendChild(b);});
+ r.appendChild(res);kel.appendChild(r);});
+quiz($('#qz'),[
+ {q:'Según el PHAK, ¿qué porcentaje aproximado de los accidentes está relacionado con factores humanos?',o:['50 %','80 %','95 %'],a:1,e:'PHAK cap. 2: aproximadamente 80 %.'},
+ {q:'En el modelo 3P, el paso de evaluar la probabilidad y la gravedad de un peligro es…',o:['Perceive','Process','Perform'],a:1,e:'Process: evaluar el riesgo de los peligros percibidos.'},
+ {q:'La «I» de DECIDE significa…',o:['Identificar las acciones que llevan al resultado deseado','Informar al ATC','Iniciar el descenso'],a:0,e:'Identify solutions/actions.'},
+ {q:'¿Qué decisiones salen bien de forma automática?',o:['Las que nunca has practicado','Las que has entrenado muchas veces','Las que tomas con prisa'],a:1,e:'La decisión automática se apoya en experiencia y entrenamiento.'},
+ {q:'Después de actuar (Do), DECIDE termina con…',o:['Evaluar el efecto de la acción','Escribir el reporte','Esperar'],a:0,e:'Evaluate: revisar si la acción funcionó y reiniciar el ciclo si hace falta.'}]);
+
+</script><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script><script type="module" src="m3sim.js"></script></body></html>

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C1-M2-L1 · Simulación 3D: El sistema pitot-estático</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="sim.css"><style>
+:root{--acc:#4fd8ff;--line:rgba(79,216,255,.3);--panel:rgba(3,12,28,.55);--muted:#9fb6cf;--text:#eef6ff;--teal:#14b8a6;--vio:#a78bfa;--bad:#ef4444;--org:#f97316}
+.side .pane button:not(.btn){font:600 13.5px Inter,sans-serif;border:1px solid rgba(79,216,255,.45);background:rgba(3,12,28,.6);color:#dff3ff;padding:9px 12px;border-radius:10px;cursor:pointer;margin:3px 0}
+.side .pane button.primary{background:rgb(79,216,255);color:#04132a;border-color:rgb(79,216,255);font-weight:800}
+.side .pane button.on{outline:3px solid #facc15}.side .pane button.good{background:rgba(34,197,94,.25);border-color:#22c55e}.side .pane button.badb{background:rgba(239,68,68,.25);border-color:#ef4444}
+.side .pane button:disabled{opacity:.55;cursor:default}
+.gstage{background:rgba(3,12,28,.45);border:1px solid rgba(79,216,255,.25);border-radius:12px;padding:10px;position:relative}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lb2{font-size:13.5px;color:var(--muted);display:flex;justify-content:space-between;margin:12px 0 4px;font-weight:600}.lb2 b{color:#fff;font-family:ui-monospace,Menlo,monospace}
+.note{font-size:13px;color:var(--muted);margin:8px 0 0;line-height:1.45}.desc{font-size:15px;line-height:1.5;margin:0;color:#e6f2ff}
+.fb{margin-top:10px;font-size:14px;line-height:1.45;min-height:20px}.fb.ok{color:#22c55e}.fb.bad{color:#fca5a5}.score{font-size:13px;color:var(--muted)}
+.side canvas{display:block;width:100%;height:auto}.chip{display:inline-block;padding:3px 9px;border-radius:999px;border:1px solid rgba(79,216,255,.4);font-size:12px;color:var(--muted)}
+.big{font-size:21px;font-weight:800}.en2{color:var(--muted);font-size:12px}
+.side svg text{font-family:Inter,sans-serif}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head><body><div class="wrap">
+<header><span class="badge">M2 · L1</span><span class="kick">INSTRUMENTOS DE VUELO · SIMULACIÓN 3D</span><h1>El sistema pitot-estático</h1><div class="en">Pitot tube · static port · pitot-static mast</div></header>
+<div class="grid">
+<div class="holo stage" id="stage"><i class="cn tl"></i><i class="cn tr"></i><i class="cn bl"></i><i class="cn br"></i>
+<div id="loading">CARGANDO HOLOGRAMA…</div><canvas id="cv"></canvas>
+<div class="bar"><div class="seg"><button class="c172 on" data-ac="c172">Cessna 172 · ala alta</button><button class="pa28" data-ac="pa28">Piper PA-28 · ala baja</button></div></div>
+<div class="views"><button data-v="q">3/4</button><button data-v="side">Lateral</button><button data-v="front">Frente</button><button data-v="top">Arriba</button><button data-v="tail">Cola</button></div>
+<div class="alert" id="alert"></div><div class="hud" id="hud"></div>
+</div>
+<div class="side">
+<div class="holo pane"><i class="cn tl"></i><i class="cn br"></i><h2>Cómo usarla</h2><p class="sub">Mueve la velocidad y la altitud, toca un instrumento para ver qué presión usa, y prueba qué pasa si algo se bloquea.</p><div class="cmp" id="howto"></div></div>
+<div class="gstage">
+    <svg viewBox="0 0 600 330" style="width:100%;display:block" id="svg">
+      <defs><style>.ln{fill:none;stroke-width:7;stroke-linecap:round;opacity:.35}.fl{fill:none;stroke-width:4;stroke-dasharray:6 14;stroke-linecap:round}</style></defs>
+      <g id="pitot"><rect x="20" y="52" width="90" height="16" rx="8" fill="#c9ced6"/><rect x="88" y="22" width="14" height="40" fill="#c9ced6"/><circle cx="20" cy="60" r="7" fill="#0b1220" stroke="#14b8a6" stroke-width="3"/>
+        <rect id="cover" x="4" y="48" width="70" height="24" rx="10" fill="#d11a1a" opacity="0"/><text x="58" y="96" fill="#14b8a6" font-size="15" font-weight="700" text-anchor="middle">Tubo pitot</text></g>
+      <g><rect x="20" y="230" width="70" height="70" rx="8" fill="#e6e8ec"/><circle cx="55" cy="265" r="12" fill="#555" stroke="#a78bfa" stroke-width="4"/><circle id="sblock" cx="55" cy="265" r="17" fill="none" stroke="#ef4444" stroke-width="5" opacity="0"/>
+        <text x="55" y="320" fill="#a78bfa" font-size="15" font-weight="700" text-anchor="middle">Puerto estático</text></g>
+      <g id="altsrc" opacity=".25"><rect x="290" y="282" width="56" height="28" rx="6" fill="#1f2937" stroke="#f97316" stroke-width="2"/><text x="318" y="300" fill="#f97316" font-size="11" font-weight="700" text-anchor="middle">ALT STATIC</text></g>
+      <path class="ln" d="M110 60 C200 60 220 60 250 95" stroke="#14b8a6" id="p1"/>
+      <path class="ln" d="M90 265 C200 265 260 240 300 215" stroke="#a78bfa" id="s0"/>
+      <path class="ln" d="M300 215 C280 180 265 160 255 112" stroke="#a78bfa" id="s1"/>
+      <path class="ln" d="M300 215 C360 200 395 170 405 112" stroke="#a78bfa" id="s2"/>
+      <path class="ln" d="M300 215 C420 235 540 220 549 108" stroke="#a78bfa" id="s3"/>
+      <path class="ln" d="M318 282 C318 260 310 235 300 215" stroke="#f97316" id="a0" opacity="0"/>
+      <path class="fl" d="M110 60 C200 60 220 60 250 95" stroke="#14b8a6" id="fp1"/>
+      <path class="fl" d="M90 265 C200 265 260 240 300 215" stroke="#a78bfa" id="fs0"/>
+      <path class="fl" d="M300 215 C280 180 265 160 255 112" stroke="#a78bfa" id="fs1"/>
+      <path class="fl" d="M300 215 C360 200 395 170 405 112" stroke="#a78bfa" id="fs2"/>
+      <path class="fl" d="M300 215 C420 235 540 220 549 108" stroke="#a78bfa" id="fs3"/>
+      <path class="fl" d="M318 282 C318 260 310 235 300 215" stroke="#f97316" id="fa0" opacity="0"/>
+    </svg>
+    <div style="position:absolute;left:0;right:0;top:12px;padding:0 12px;pointer-events:none">
+      <div style="position:relative;width:100%;aspect-ratio:600/330">
+        <canvas id="asi" style="position:absolute;left:34%;top:4%;width:17%;pointer-events:auto;cursor:pointer"></canvas>
+        <canvas id="alt" style="position:absolute;left:59%;top:4%;width:17%;pointer-events:auto;cursor:pointer"></canvas>
+        <canvas id="vsi" style="position:absolute;left:84%;top:4%;width:15%;pointer-events:auto;cursor:pointer"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="holo pane"><i class="cn tl"></i><i class="cn br"></i>
+    <div class="lb2"><span>Velocidad · airspeed</span><b id="vT">100 kt</b></div><input type="range" id="v" min="0" max="170" value="100">
+    <div class="lb2"><span>Altitud · altitude</span><b id="hT">3,000 ft</b></div><input type="range" id="h" min="0" max="10000" step="50" value="3000">
+    <p class="note">Mueve la altitud y mira el VSI: marca mientras cambias de altitud y vuelve a cero cuando te detienes.</p>
+  </div>
+</div>
+
+  <div class="holo pane"><i class="cn tl"></i><i class="cn br"></i><h2>¿Qué presión usa?</h2><p class="desc" id="info">Toca un instrumento del diagrama.</p></div>
+  <div class="holo pane"><i class="cn tl"></i><i class="cn br"></i><h2>Bloqueos</h2>
+    <div class="row"><button id="bCover">Funda del pitot puesta</button><button id="bStatic">Estática tapada</button><button id="bAlt">Abrir fuente alterna</button></div>
+    <p class="note" id="bInfo">Prueba cada bloqueo y mueve los controles.</p></div>
+  <div class="holo pane"><i class="cn tl"></i><i class="cn br"></i><h2>Modo reto · conecta las mangueras</h2>
+    <p class="note" style="margin-top:0">Marca qué presión recibe cada instrumento y revisa.</p>
+    <div id="quiz" style="display:grid;gap:8px;margin-top:10px"></div>
+    <div class="row" style="margin-top:10px"><button class="primary" id="check">Revisar</button><button id="reset">Otra vez</button></div>
+    <div class="fb" id="fb"></div></div>
+</div></div>
+<footer><span>Ground School · Freddy Sandoval</span><span>PHAK cap. 8 · POH C172S / PA-28-161 · Verifica el POH de tu avión</span></footer></div>
+<script src="gauges.js"></script><script>
+function gcv(cv,fn,st){const dpr=Math.min(2,window.devicePixelRatio||1);const S=cv.clientWidth||cv.width;const px=Math.round(S*dpr);if(!px)return;if(cv.width!==px){cv.width=px;cv.height=px;}G[fn](cv.getContext('2d'),px,st);}
+function wcv(cv,fn,st,ratio){const dpr=Math.min(2,window.devicePixelRatio||1);const W=Math.round((cv.clientWidth||cv.width)*dpr),H=Math.round(W*ratio);if(!W)return;if(cv.width!==W){cv.width=W;cv.height=H;}G[fn](cv.getContext('2d'),W,H,st);}
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+</script>
+<script>
+const S={v:100,h:3000,hShow:3000,vs:0,cover:false,stat:false,alt:false,frozen:3000,sel:null};
+const INFO={asi:['Velocímetro','Usa <b style="color:#14b8a6">presión de impacto (pitot)</b> y <b style="color:#a78bfa">presión estática</b>. La diferencia entre las dos es tu velocidad.'],
+ alt:['Altímetro','Usa solo <b style="color:#a78bfa">presión estática</b>. Al subir, la presión baja y las cápsulas aneroides se expanden.'],
+ vsi:['Indicador de velocidad vertical','Usa solo <b style="color:#a78bfa">presión estática</b>, con un orificio calibrado que crea una pequeña demora.']};
+['asi','alt','vsi'].forEach(k=>$('#'+k).onclick=()=>{S.sel=k;$('#info').innerHTML=`<b>${INFO[k][0]}</b><br>${INFO[k][1]}`;});
+$('#v').oninput=e=>{S.v=+e.target.value;$('#vT').textContent=S.v+' kt';};
+let lastH=3000,lastT=performance.now();
+$('#h').oninput=e=>{S.h=+e.target.value;$('#hT').textContent=S.h.toLocaleString('en-US')+' ft';};
+function tog(id,key,on,off){$(id).onclick=()=>{S[key]=!S[key];$(id).classList.toggle('on',S[key]);if(key==='stat'&&S.stat)S.frozen=S.hShow;upd();};}
+tog('#bCover','cover');tog('#bStatic','stat');tog('#bAlt','alt');
+function upd(){let t=[];if(S.cover)t.push('<b>Funda puesta:</b> no entra presión de impacto → el velocímetro marca cero. ¡Por eso se quita en el prevuelo!');
+  if(S.stat&&!S.alt)t.push('<b>Estática tapada:</b> el altímetro se congela y el VSI se queda en cero. El velocímetro deja de ser confiable.');
+  if(S.stat&&S.alt)t.push('<b>Fuente alterna abierta:</b> los instrumentos vuelven a funcionar. En el C172 marcan un poco más alto (ver la tabla del POH).');
+  if(!t.length)t.push('Todo normal. Prueba cada bloqueo y mueve los controles.');$('#bInfo').innerHTML=t.join('<br>');}
+// quiz
+const Q=[['asi','Velocímetro',[1,1]],['alt','Altímetro',[0,1]],['vsi','VSI',[0,1]]];let ans={};
+function buildQ(){ans={};$('#quiz').innerHTML=Q.map(([k,n])=>`<div class="row" style="justify-content:space-between"><b>${n}</b><span class="row"><button data-k="${k}" data-p="0">Pitot</button><button data-k="${k}" data-p="1">Estática</button></span></div>`).join('');
+  $$('#quiz button').forEach(b=>b.onclick=()=>{const k=b.dataset.k,p=+b.dataset.p;ans[k]=ans[k]||[0,0];ans[k][p]^=1;b.classList.toggle('on',!!ans[k][p]);});$('#fb').textContent='';$('#fb').className='fb';}
+$('#check').onclick=()=>{let ok=0,msg=[];Q.forEach(([k,n,c])=>{const a=ans[k]||[0,0];if(a[0]===c[0]&&a[1]===c[1])ok++;else msg.push(n);});
+  $('#fb').className='fb '+(ok===3?'ok':'bad');$('#fb').innerHTML=ok===3?'¡Perfecto! El pitot solo va al velocímetro; la estática va a los tres.':`Revisa: ${msg.join(', ')}. Pista: solo un instrumento necesita el pitot.`;};
+$('#reset').onclick=buildQ;buildQ();
+let off=0;
+function loop(now){const dt=Math.min(.1,(now-lastT)/1000);lastT=now;
+  const target=S.stat&&!S.alt?S.frozen:S.h;const prev=S.hShow;S.hShow+= (target-S.hShow)*Math.min(1,dt*3);const rate=(S.hShow-prev)/dt*60;S.vs+=(rate-S.vs)*Math.min(1,dt*1.2);
+  const altBias=S.stat&&S.alt?1:0;let v=S.cover?0:S.v;if(S.stat&&!S.alt&&!S.cover)v=Math.max(0,S.v+(S.h-S.frozen)*-.01);
+  gcv($('#asi'),'asi',{v:v+altBias*3});gcv($('#alt'),'alt',{h:S.hShow+altBias*50});gcv($('#vsi'),'vsi',{v:S.stat&&!S.alt?0:S.vs});
+  off-=dt*60;const pOn=!S.cover,sOn=!(S.stat&&!S.alt);
+  $('#fp1').style.strokeDashoffset=off;$('#fp1').style.opacity=pOn?1:0;['fs0'].forEach(i=>{$('#'+i).style.strokeDashoffset=off;$('#'+i).style.opacity=S.stat?0:1;});
+  ['fs1','fs2','fs3'].forEach(i=>{$('#'+i).style.strokeDashoffset=off;$('#'+i).style.opacity=sOn?1:0;});
+  $('#fa0').style.opacity=S.stat&&S.alt?1:0;$('#a0').style.opacity=S.stat&&S.alt?.35:0;$('#fa0').style.strokeDashoffset=off;$('#altsrc').style.opacity=S.alt?1:.25;
+  $('#cover').style.opacity=S.cover?1:0;$('#sblock').style.opacity=S.stat?1:0;
+  const hl={asi:['p1','s1'],alt:['s2'],vsi:['s3']}[S.sel]||[];['p1','s0','s1','s2','s3'].forEach(i=>$('#'+i).style.opacity=hl.includes(i)||(S.sel&&i==='s0'&&S.sel)?.9:.35);
+  requestAnimationFrame(loop);}
+requestAnimationFrame(loop);upd();
+</script>
+<script type="module">
+import { createSim, THREE } from './sim3d.js';
+const X = createSim({ view: [10, 5.5, 10.5], target: [0, 1.2, 0] });
+const mt = (c, e = 0) => new THREE.MeshStandardMaterial({ color: c, metalness: 0.7, roughness: 0.3, emissive: e, emissiveIntensity: 0.0 });
+function tube(a, b, r, m) { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b); const d = B.clone().sub(A); const o = new THREE.Mesh(new THREE.CylinderGeometry(r, r, d.length(), 14), m); o.position.copy(A).add(B).multiplyScalar(0.5); o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); return o; }
+// tomas (objetos aparte, sobre el marco del modelo oficial)
+const PT = { c172: { pit: [1.72, 2.16, -2.45], stat: [2.05, 1.18, -0.565], mag: [0.6, 2.42, -4.4], pump: [2.25, 1.6, 0.35] }, pa28: { pit: [1.52, 0.70, -2.65], stat: [1.25, 0.70, -2.62], mag: [0.7, 1.15, -4.3], pump: [2.05, 1.15, 0.33] } };
+const TK = {};
+for (const ty of ['c172', 'pa28']) { const A = X.AC[ty], p = PT[ty]; const m = mt(0xd4d8de, 0x14b8a6); const g = new THREE.Group();
+  if (ty === 'c172') { g.add(tube([1.15, 2.33, -2.45], [1.18, 2.16, -2.45], 0.025, m)); g.add(tube([1.05, 2.16, -2.45], [1.72, 2.16, -2.45], 0.03, m)); }
+  else { g.add(tube([1.0, 0.86, -2.65], [1.04, 0.70, -2.65], 0.028, m)); g.add(tube([0.9, 0.70, -2.65], [1.52, 0.70, -2.65], 0.032, m)); }
+  A.body.add(g); const sm = mt(0x8a9099, 0xa78bfa); let st = null;
+  if (ty === 'c172') { st = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.02, 20), sm); st.rotation.x = Math.PI / 2; st.position.set(...p.stat); A.body.add(st); }
+  const ice = new THREE.Mesh(new THREE.SphereGeometry(0.09, 16, 12), new THREE.MeshStandardMaterial({ color: 0xe8f6ff, roughness: 0.15, transparent: true, opacity: 0.95 })); ice.position.set(...p.pit); ice.visible = false; A.body.add(ice);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.025, 8, 24), new THREE.MeshBasicMaterial({ color: 0xef4444 })); ring.position.set(...p.stat); if (ty === 'c172') ring.rotation.y = 0; else ring.rotation.y = Math.PI / 2; ring.visible = false; A.body.add(ring);
+  TK[ty] = { g, m, sm, st, ice, ring, p };
+}
+const P = () => PT[X.cur], T = () => TK[X.cur];
+const at = (k) => () => X.A ? X.A.pt(...PT[X.cur][k]) : null;
+const G = n => { try { return (0, eval)(n); } catch (e) { return undefined; } };
+const cmp = h => { const el = document.getElementById('howto'); if (el) el.innerHTML = h; };
+
+const lP = X.label('Tubo pitot', '#14b8a6', at('pit'), 'r'), lS = X.label('Puerto estático', '#a78bfa', at('stat'), 'l');
+const flow = X.flow(70); flow.center.set(0, 1.6, 0);
+X.onAC = t => { lP.set(t === 'c172' ? 'Tubo pitot' : 'Mástil pitot-estático'); lS.set(t === 'c172' ? 'Puerto estático' : 'Tomas estáticas (en el mástil)');
+  cmp(t === 'c172' ? '<b>Cessna 172:</b> tubo pitot bajo el ala izquierda y puerto estático en el costado izquierdo del fuselaje. Cambia al <b>Piper PA-28</b> arriba para comparar.' : '<b>Piper PA-28:</b> un solo mástil bajo el ala izquierda con las dos tomas: la abertura de adelante (impacto) y los agujeros del costado (estática). En el <b>Cessna 172</b> están separadas.');
+  X.view([6, 1.2, -9], [0.8, X.cur === 'c172' ? 1.8 : 0.9, -1.5]); };
+X.setAC('c172');
+X.onFrame = (t, dt) => { X.alt = 1.6; X.pose(0, Math.sin(t * 0.5) * 1.5, 0); const s = G('S') || {}; const k = T();
+  k.m.emissiveIntensity = s.cover ? 0 : 0.6 + 0.4 * Math.sin(t * 4); k.sm.emissiveIntensity = s.stat && !s.alt ? 0 : 0.9 + 0.5 * Math.sin(t * 4);
+  k.ice.visible = !!s.cover; k.ice.material.color.setHex(0xd11a1a); k.ring.visible = !!s.stat;
+  flow.speed = (s.v || 0) / 110 + 0.05; flow.step(dt); X.prop = 10 + (s.v || 0) * 0.4;
+  document.getElementById('hud').innerHTML = `<div class="h"><small>Velocidad</small><b>${s.cover ? 0 : (s.v || 0)} kt</b></div><div class="h"><small>Altitud</small><b>${Math.round(s.hShow || 0)}</b></div>`; };
+
+</script></body></html>

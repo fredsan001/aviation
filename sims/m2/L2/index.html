@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C1-M2-L2 · Simulación 3D: El velocímetro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="sim.css"><style>
+:root{--acc:#4fd8ff;--line:rgba(79,216,255,.3);--panel:rgba(3,12,28,.55);--muted:#9fb6cf;--text:#eef6ff;--teal:#14b8a6;--vio:#a78bfa;--bad:#ef4444;--org:#f97316}
+.side .pane button:not(.btn){font:600 13.5px Inter,sans-serif;border:1px solid rgba(79,216,255,.45);background:rgba(3,12,28,.6);color:#dff3ff;padding:9px 12px;border-radius:10px;cursor:pointer;margin:3px 0}
+.side .pane button.primary{background:rgb(79,216,255);color:#04132a;border-color:rgb(79,216,255);font-weight:800}
+.side .pane button.on{outline:3px solid #facc15}.side .pane button.good{background:rgba(34,197,94,.25);border-color:#22c55e}.side .pane button.badb{background:rgba(239,68,68,.25);border-color:#ef4444}
+.side .pane button:disabled{opacity:.55;cursor:default}
+.gstage{background:rgba(3,12,28,.45);border:1px solid rgba(79,216,255,.25);border-radius:12px;padding:10px;position:relative}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lb2{font-size:13.5px;color:var(--muted);display:flex;justify-content:space-between;margin:12px 0 4px;font-weight:600}.lb2 b{color:#fff;font-family:ui-monospace,Menlo,monospace}
+.note{font-size:13px;color:var(--muted);margin:8px 0 0;line-height:1.45}.desc{font-size:15px;line-height:1.5;margin:0;color:#e6f2ff}
+.fb{margin-top:10px;font-size:14px;line-height:1.45;min-height:20px}.fb.ok{color:#22c55e}.fb.bad{color:#fca5a5}.score{font-size:13px;color:var(--muted)}
+.side canvas{display:block;width:100%;height:auto}.chip{display:inline-block;padding:3px 9px;border-radius:999px;border:1px solid rgba(79,216,255,.4);font-size:12px;color:var(--muted)}
+.big{font-size:21px;font-weight:800}.en2{color:var(--muted);font-size:12px}
+.side svg text{font-family:Inter,sans-serif}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head><body><div class="wrap">
+<header><span class="badge">M2 · L2</span><span class="kick">INSTRUMENTOS DE VUELO · SIMULACIÓN 3D</span><h1>El velocímetro y sus colores</h1><div class="en">Airspeed indicator · markings · IAS/CAS/TAS/GS</div></header>
+<div class="grid">
+<div class="holo stage" id="stage"><i class="cn tl"></i><i class="cn tr"></i><i class="cn bl"></i><i class="cn br"></i>
+<div id="loading">CARGANDO HOLOGRAMA…</div><canvas id="cv"></canvas>
+<div class="bar"><div class="seg"><button class="c172 on" data-ac="c172">Cessna 172 · ala alta</button><button class="pa28" data-ac="pa28">Piper PA-28 · ala baja</button></div></div>
+<div class="views"><button data-v="q">3/4</button><button data-v="side">Lateral</button><button data-v="front">Frente</button><button data-v="top">Arriba</button><button data-v="tail">Cola</button></div>
+<div class="alert" id="alert"></div><div class="hud" id="hud"></div>
+</div>
+<div class="side">
+<div class="holo pane"><i class="cn tl"></i><i class="cn br"></i><h2>Cómo usarla</h2><p class="sub">Mueve la velocidad y mira en qué arco estás y qué puedes hacer. Luego calcula la velocidad verdadera y la velocidad sobre tierra.</p><div class="cmp" id="howto"></div></div>
+<div class="gstage"><canvas id="g" style="max-width:420px;margin:auto"></canvas></div>
+  <div class="holo pane"><i class="cn tl"></i><i class="cn br"></i>
+    <div class="lb2"><span>Velocidad indicada (IAS)</span><b id="vT">100 kt</b></div><input type="range" id="v" min="0" max="180" value="100">
+  </div>
+  <div class="holo pane"><i class="cn tl"></i><i class="cn br"></i><h2>¿Dónde estás?</h2><div class="big" id="zone">—</div><p class="desc" id="zoneTxt" style="margin-top:6px"></p>
+    <div class="grid2" style="margin-top:10px;font-size:13px">
+      <div><span class="chip">Flaps</span> <b id="cF"></b></div><div><span class="chip">Aire turbulento</span> <b id="cT"></b></div></div></div>
+</div>
+
+  <div class="holo pane"><i class="cn tl"></i><i class="cn br"></i><h2>IAS → TAS → GS</h2>
+    <div class="lb2"><span>Altitud</span><b id="aT">6,000 ft</b></div><input type="range" id="a" min="0" max="12000" step="500" value="6000">
+    <div class="lb2"><span>Viento de frente (−) / de cola (+)</span><b id="wT">−15 kt</b></div><input type="range" id="w" min="-30" max="30" value="-15">
+    <div class="grid3" style="margin-top:12px;text-align:center">
+      <div class="holo pane" style="padding:10px"><div class="en2">IAS</div><div class="big" id="r1"></div></div>
+      <div class="holo pane" style="padding:10px"><div class="en2">TAS ≈</div><div class="big" id="r2" style="color:#60a5fa"></div></div>
+      <div class="holo pane" style="padding:10px"><div class="en2">GS ≈</div><div class="big" id="r3" style="color:#38bdf8"></div></div></div>
+    <p class="note">Regla práctica: la TAS es unos 2% mayor que la IAS por cada 1,000 ft. En el examen y en vuelo usa la computadora E6B o el POH.</p></div>
+  <div class="holo pane"><i class="cn tl"></i><i class="cn br"></i><h2>Modo reto</h2><p class="desc" id="q">Pulsa "Empezar".</p>
+    <div class="row" style="margin-top:10px" id="opts"></div><div class="row" style="margin-top:10px"><button class="primary" id="go">Empezar</button><span class="score" id="sc"></span></div><div class="fb" id="fb"></div></div>
+</div></div>
+<footer><span>Ground School · Freddy Sandoval</span><span>PHAK cap. 8 · POH C172S / PA-28-161 · Verifica el POH de tu avión</span></footer></div>
+<script src="gauges.js"></script><script>
+function gcv(cv,fn,st){const dpr=Math.min(2,window.devicePixelRatio||1);const S=cv.clientWidth||cv.width;const px=Math.round(S*dpr);if(!px)return;if(cv.width!==px){cv.width=px;cv.height=px;}G[fn](cv.getContext('2d'),px,st);}
+function wcv(cv,fn,st,ratio){const dpr=Math.min(2,window.devicePixelRatio||1);const W=Math.round((cv.clientWidth||cv.width)*dpr),H=Math.round(W*ratio);if(!W)return;if(cv.width!==W){cv.width=W;cv.height=H;}G[fn](cv.getContext('2d'),W,H,st);}
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+</script>
+<script>
+let v=100,shown=100,hl=null;
+window.ARC=window.ARC||{w0:40,w1:85,g0:48,g1:129,y1:163,name:'Cessna 172S'};
+function zone(v){const A=window.ARC;if(v>=A.y1)return['Línea roja · VNE','Nunca excedas esta velocidad. Riesgo de daño estructural (flutter).','#ef4444',false,false];
+ if(v>A.g1)return['Arco amarillo','Rango de precaución: solo en aire tranquilo.','#facc15',false,false];
+ if(v>=A.g0&&v<=A.w1)return['Arco verde y blanco',`Operación normal, y puedes extender los flaps (hasta VFE ${A.w1} kt).`,'#22c55e',true,true];
+ if(v>A.w1)return['Arco verde',`Operación normal. Por encima de VFE (${A.w1} kt): no extiendas los flaps.`,'#22c55e',false,true];
+ if(v>=A.w0)return['Arco blanco (bajo el verde)',`Solo con flaps: entre VSO (${A.w0}) y VS1 (${A.g0}) el avión limpio estaría en pérdida.`,'#e5e7eb',true,true];
+ return['Por debajo de VSO','Por debajo de la velocidad de pérdida con flaps (en vuelo).','#ef4444',false,false];}
+function upd(){const z=zone(v);$('#zone').textContent=z[0];$('#zone').style.color=z[2];$('#zoneTxt').textContent=z[1];$('#cF').textContent=z[3]?'Sí':'No';$('#cF').style.color=z[3]?'#22c55e':'#ef4444';$('#cT').textContent=z[4]?'Sí':'No';$('#cT').style.color=z[4]?'#22c55e':'#ef4444';
+  const a=+$('#a').value,w=+$('#w').value;$('#aT').textContent=a.toLocaleString('en-US')+' ft';$('#wT').textContent=(w>0?'+':w<0?'−':'')+Math.abs(w)+' kt';
+  const tas=Math.round(v*(1+.02*a/1000));$('#r1').textContent=v;$('#r2').textContent=tas;$('#r3').textContent=Math.max(0,tas+w);}
+$('#v').oninput=e=>{v=+e.target.value;$('#vT').textContent=v+' kt';upd();};$('#a').oninput=upd;$('#w').oninput=upd;
+const QS=[['¿Puedes extender los flaps completos en el Cessna 172S a 95 kt?',['Sí','No'],1,'En el C172S, VFE (flaps completos) es 85 kt: 95 kt está fuera del arco blanco.'],
+['Vuelas en el arco amarillo y entras en turbulencia moderada. ¿Qué haces?',['Mantener','Reducir al arco verde'],1,'El arco amarillo es solo para aire tranquilo.'],
+['¿Qué marca el límite inferior del arco verde?',['VS1','VSO','VNO'],0,'VS1 = velocidad de pérdida limpia (48 kt en el C172S, 50 en el PA-28-161).'],
+['¿Qué marca el límite inferior del arco blanco?',['VS1','VSO','VFE'],1,'VSO = pérdida en configuración de aterrizaje (40 kt en el C172S, 44 en el PA-28-161).'],
+['¿Qué velocidad NO está marcada en el velocímetro?',['VNE','VA','VFE'],1,'La velocidad de maniobra (VA) cambia con el peso y no se marca.'],
+['Con menos peso, la VA…',['Aumenta','Disminuye','No cambia'],1,'Menos peso → menor VA.'],
+['IAS 100 kt a 8,000 ft. La TAS aproximada es…',['84 kt','100 kt','116 kt'],2,'+2% por cada 1,000 ft → +16%.'],
+['¿Qué es la línea roja?',['VNO','VNE','VS1'],1,'VNE: nunca exceder (163 kt en el C172S, 160 en el PA-28-161).']];
+let qi=-1,ok=0,tot=0,order=[];
+function ask(){if(!order.length)order=shuffle(QS.map((_,i)=>i));qi=order.pop();const q=QS[qi];$('#q').textContent=q[0];$('#fb').textContent='';
+  $('#opts').innerHTML=q[1].map((o,i)=>`<button data-i="${i}">${o}</button>`).join('');$$('#opts button').forEach(b=>b.onclick=()=>{const c=+b.dataset.i===q[2];tot++;if(c)ok++;
+   $('#fb').className='fb '+(c?'ok':'bad');$('#fb').textContent=(c?'¡Correcto! ':'No. ')+q[3];$('#sc').textContent=`${ok}/${tot}`;$$('#opts button').forEach(x=>x.disabled=true);$('#go').textContent='Siguiente';});}
+$('#go').onclick=ask;
+function loop(){shown+=(v-shown)*.15;gcv($('#g'),'asi',{v:shown,arcs:window.ARC});requestAnimationFrame(loop);}upd();loop();
+</script>
+<script type="module">
+import { createSim, THREE } from './sim3d.js';
+const X = createSim({ view: [10, 5.5, 10.5], target: [0, 1.2, 0] });
+const mt = (c, e = 0) => new THREE.MeshStandardMaterial({ color: c, metalness: 0.7, roughness: 0.3, emissive: e, emissiveIntensity: 0.0 });
+function tube(a, b, r, m) { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b); const d = B.clone().sub(A); const o = new THREE.Mesh(new THREE.CylinderGeometry(r, r, d.length(), 14), m); o.position.copy(A).add(B).multiplyScalar(0.5); o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); return o; }
+// tomas (objetos aparte, sobre el marco del modelo oficial)
+const PT = { c172: { pit: [1.72, 2.16, -2.45], stat: [2.05, 1.18, -0.565], mag: [0.6, 2.42, -4.4], pump: [2.25, 1.6, 0.35] }, pa28: { pit: [1.52, 0.70, -2.65], stat: [1.25, 0.70, -2.62], mag: [0.7, 1.15, -4.3], pump: [2.05, 1.15, 0.33] } };
+const TK = {};
+for (const ty of ['c172', 'pa28']) { const A = X.AC[ty], p = PT[ty]; const m = mt(0xd4d8de, 0x14b8a6); const g = new THREE.Group();
+  if (ty === 'c172') { g.add(tube([1.15, 2.33, -2.45], [1.18, 2.16, -2.45], 0.025, m)); g.add(tube([1.05, 2.16, -2.45], [1.72, 2.16, -2.45], 0.03, m)); }
+  else { g.add(tube([1.0, 0.86, -2.65], [1.04, 0.70, -2.65], 0.028, m)); g.add(tube([0.9, 0.70, -2.65], [1.52, 0.70, -2.65], 0.032, m)); }
+  A.body.add(g); const sm = mt(0x8a9099, 0xa78bfa); let st = null;
+  if (ty === 'c172') { st = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.02, 20), sm); st.rotation.x = Math.PI / 2; st.position.set(...p.stat); A.body.add(st); }
+  const ice = new THREE.Mesh(new THREE.SphereGeometry(0.09, 16, 12), new THREE.MeshStandardMaterial({ color: 0xe8f6ff, roughness: 0.15, transparent: true, opacity: 0.95 })); ice.position.set(...p.pit); ice.visible = false; A.body.add(ice);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.025, 8, 24), new THREE.MeshBasicMaterial({ color: 0xef4444 })); ring.position.set(...p.stat); if (ty === 'c172') ring.rotation.y = 0; else ring.rotation.y = Math.PI / 2; ring.visible = false; A.body.add(ring);
+  TK[ty] = { g, m, sm, st, ice, ring, p };
+}
+const P = () => PT[X.cur], T = () => TK[X.cur];
+const at = (k) => () => X.A ? X.A.pt(...PT[X.cur][k]) : null;
+const G = n => { try { return (0, eval)(n); } catch (e) { return undefined; } };
+const cmp = h => { const el = document.getElementById('howto'); if (el) el.innerHTML = h; };
+
+const flow = X.flow(80); flow.center.set(0, 1.6, 0);
+const ARC = { c172: { w0: 40, w1: 85, g0: 48, g1: 129, y1: 163, name: 'Cessna 172S' }, pa28: { w0: 44, w1: 103, g0: 50, g1: 126, y1: 160, name: 'Piper PA-28-161' } };
+X.onAC = t => { window.ARC = ARC[t]; const v = document.getElementById('v'); if (v) v.dispatchEvent(new Event('input'));
+  cmp(t === 'c172' ? '<b>Cessna 172S (KIAS):</b> blanco 40–85 · verde 48–129 · amarillo 129–163 · línea roja 163.' : '<b>Piper PA-28-161 (KIAS):</b> blanco 44–103 · verde 50–126 · amarillo 126–160 · línea roja 160.'); };
+X.setAC('c172');
+X.onFrame = (t, dt) => { const v = G('v') || 0; X.alt = 1.8; X.pose(Math.max(-2, 6 - v / 15), Math.sin(t * 0.5), 0); flow.speed = v / 110 + 0.03; flow.step(dt); X.prop = 8 + v * 0.35;
+  const A = window.ARC, al = document.getElementById('alert'); al.style.display = v >= A.y1 ? 'block' : 'none'; al.textContent = 'VNE · NUNCA EXCEDER';
+  document.getElementById('hud').innerHTML = `<div class="h"><small>IAS</small><b>${v} kt</b></div>`; };
+
+</script></body></html>

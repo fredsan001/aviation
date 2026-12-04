@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C1-M1-L6 · Simulación 3D – Flaps, compensador y tendencias</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="sim.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head><body><div class="wrap">
+<header><span class="badge">M1 · L6</span><span class="kick">FUNDAMENTOS DEL VUELO · SIMULACIÓN 3D</span><h1>Flaps, compensador y pedal derecho</h1><div class="en">Flaps · trim · left-turning tendencies</div></header>
+<div class="grid">
+<div class="holo stage" id="stage"><i class="cn tl"></i><i class="cn tr"></i><i class="cn bl"></i><i class="cn br"></i>
+<div id="loading">CARGANDO HOLOGRAMA…</div><canvas id="cv"></canvas>
+<div class="bar"><div class="seg"><button class="c172 on" data-ac="c172">Cessna 172 · ala alta</button><button class="pa28" data-ac="pa28">Piper PA-28 · ala baja</button></div></div>
+<div class="views"><button data-v="q">3/4</button><button data-v="side">Lateral</button><button data-v="front">Frente</button><button data-v="top">Arriba</button><button data-v="tail">Cola</button></div>
+<div class="alert" id="alert"></div><div class="hud" id="hud"></div>
+</div>
+<div class="side">
+<div class="tabs"><button class="on" data-tab="f">1 · Flaps</button><button data-tab="t">2 · Compensador</button><button data-tab="l">3 · Pedal derecho</button></div>
+<div class="holo pane" id="pf"><i class="cn tl"></i><i class="cn br"></i>
+<h2>1 · Flaps</h2><div id="fbtn"></div>
+<div class="stats"><div class="stat"><small>Sustentación máxima</small><b id="o1"></b></div><div class="stat"><small>Resistencia</small><b id="o2"></b></div><div class="stat"><small>Velocidad de pérdida</small><b id="o3"></b></div><div class="stat"><small>Ángulo de descenso</small><b id="o4"></b></div></div>
+<p class="sub" id="fnote"></p><div class="cmp" id="fcmp"></div>
+</div>
+<div class="holo pane hide" id="pt"><i class="cn tl"></i><i class="cn br"></i>
+<h2>2 · Compensador</h2><p class="sub" id="tTxt"></p>
+<label>Rueda del compensador <span id="lT"></span></label><input type="range" id="sT" min="-1" max="1" step="0.05" value="0">
+<svg id="fz" viewBox="0 0 300 130"></svg>
+<div class="res" id="rT"></div>
+</div>
+<div class="holo pane hide" id="pl"><i class="cn tl"></i><i class="cn br"></i>
+<h2>3 · Tendencias a la izquierda en el ascenso</h2>
+<label>Potencia <span id="lP"></span></label><input type="range" id="sP" min="0" max="100" value="100">
+<label>Velocidad <span id="lV"></span></label><input type="range" id="sV" min="55" max="120" value="74">
+<label>Pedal derecho <span id="lR"></span></label><input type="range" id="sR" min="0" max="100" value="0">
+<div id="bars"></div><div class="res" id="rL"></div>
+<p class="sub">Con la hélice girando a la derecha (vista desde la cabina), las cuatro tendencias llevan la nariz a la izquierda en el Cessna 172 y en el Piper PA-28.</p>
+</div>
+</div></div>
+<footer><span>Ground School · Freddy Sandoval</span><span>PHAK cap. 5–6 · POH C172S / PA-28-161 · Verifica el POH de tu avión</span></footer></div>
+<script type="module">
+import { createSim, THREE, $, clamp, lerp } from './sim3d.js';
+const S = createSim({ view: [-9, 6, 11], target: [0, 2.2, 0] });
+let tab = 'f';
+document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; document.querySelectorAll('[data-tab]').forEach(x => x.classList.toggle('on', x === b));
+  for (const k of ['f', 't', 'l']) $('p' + k).classList.toggle('hide', k !== tab);
+  if (tab === 'f') S.view([-9, 6, 11], [0, 2.2, 0]); if (tab === 't') S.view([-11, 3.2, 6], [-2.5, 2.4, 0]); if (tab === 'l') S.view([7, 7.5, 11], [0, 2.4, 0]); });
+// ---- flaps ----
+const FD = { c172: { set: [0, 10, 20, 30], vs: [48, 45, 42, 40], cl: [1.0, 1.12, 1.25, 1.42], note: 'C172S: flaps eléctricos hasta 30°. Arco blanco hasta 85 KIAS (VFE; 110 KIAS con 10°). Pérdida limpia ≈ 48 KIAS y con flaps completos ≈ 40 KIAS (VSO). Valores intermedios ilustrativos: verifica el POH.',
+  cmp: 'El <b>Piper PA-28</b> tiene flaps <b>manuales con palanca</b> entre los asientos: 10°, 25° y 40°.' },
+  pa28: { set: [0, 10, 25, 40], vs: [50, 48, 46, 44], cl: [1.0, 1.09, 1.18, 1.29], note: 'PA-28-161: flaps manuales con palanca (10°, 25°, 40°). VFE 103 KIAS. Pérdida limpia ≈ 50 KIAS y con flaps completos ≈ 44 KIAS (VSO). Valores intermedios ilustrativos: verifica el POH.',
+  cmp: 'El <b>Cessna 172S</b> tiene flaps <b>eléctricos</b> con interruptor: 10°, 20° y 30°.' } };
+let F = 0, fCur = 0;
+function flaps() { const d = FD[S.cur]; const i = d.set.indexOf(F) < 0 ? 0 : d.set.indexOf(F); F = d.set[i];
+  $('fbtn').innerHTML = d.set.map(f => `<button class="btn ${f === F ? '' : 'alt'}" data-f="${f}">${f}°</button>`).join('');
+  $('fbtn').querySelectorAll('[data-f]').forEach(b => b.onclick = () => { F = +b.dataset.f; flaps(); });
+  $('o1').textContent = '× ' + d.cl[i].toFixed(2); $('o2').textContent = ['Baja', 'Media', 'Alta', 'Muy alta'][i]; $('o3').textContent = '≈ ' + d.vs[i] + ' KIAS'; $('o4').textContent = ['≈ 3°', '≈ 4°', '≈ 5°', '≈ 6°'][i];
+  $('fnote').textContent = d.note; $('fcmp').innerHTML = d.cmp; }
+// ---- compensador ----
+function trim() { const t = +$('sT').value; $('lT').textContent = t > 0 ? 'nariz arriba ' + Math.round(t * 100) + '%' : t < 0 ? 'nariz abajo ' + Math.round(-t * 100) + '%' : 'neutra';
+  const force = .55 - t; trimSt = { t, force };
+  $('fz').innerHTML = `<text x="150" y="22" fill="#9fb6cf" font-size="15" text-anchor="middle">Fuerza en el yugo</text><rect x="20" y="40" width="260" height="34" rx="17" fill="#06142c" stroke="#334155"/><line x1="150" y1="34" x2="150" y2="80" stroke="#9fb6cf"/>
+  <rect x="${force > 0 ? 150 - Math.min(1, force) * 125 : 150}" y="45" width="${Math.min(1, Math.abs(force)) * 125}" height="24" rx="12" fill="${Math.abs(force) < .08 ? '#22c55e' : '#f97316'}"/>
+  <text x="40" y="100" fill="#9fb6cf" font-size="14">← tirar</text><text x="260" y="100" fill="#9fb6cf" font-size="14" text-anchor="end">empujar →</text><text x="150" y="122" fill="#fff" font-size="17" font-weight="800" text-anchor="middle">${Math.abs(force) < .08 ? '≈ 0 ✓' : force > 0 ? 'tirar' : 'empujar'}</text>`;
+  const r = $('rT'); if (Math.abs(force) < .08) { r.className = 'res ok'; r.innerHTML = S.cur === 'c172' ? '✅ <b>Compensado:</b> el compensador está abajo y mantiene el elevador arriba sin fuerza en el yugo. Se mueve al revés que el elevador.' : '✅ <b>Compensado:</b> la aleta anti-servo del estabilizador móvil mantiene la nariz arriba sin fuerza en el yugo.'; }
+  else { r.className = 'res warn'; r.innerHTML = force > 0 ? 'Todavía tienes que <b>tirar</b> del yugo: gira el compensador hacia «nariz arriba».' : 'Te pasaste: ahora tienes que <b>empujar</b> el yugo. Gira hacia «nariz abajo».'; } }
+let trimSt = { t: 0, force: .55 };
+$('sT').oninput = trim;
+// ---- tendencias ----
+let L = { net: 0, R: 0, P: 1 };
+function ltt() { const P = +$('sP').value / 100, V = +$('sV').value, R = +$('sR').value / 100; $('lP').textContent = Math.round(P * 100) + ' %'; $('lV').textContent = V + ' KIAS'; $('lR').textContent = Math.round(R * 100) + ' %';
+  const slow = Math.max(0, (120 - V) / 65), aoa = slow; const tq = P * (.6 + .4 * slow) * .8, sl = P * (.5 + .5 * slow) * .9, pf = P * aoa, gy = 0.05 * P; const tot = (tq * .6 + sl + pf + gy) / 2.6; const net = tot - R;
+  const items = [['Torque', '#ef4444', tq], ['Estela en espiral', '#38bdf8', sl], ['Factor P', '#22c55e', pf], ['Precesión (rueda de nariz: mínima)', '#a78bfa', gy]];
+  $('bars').innerHTML = items.map(i => `<div style="margin:8px 0"><div class="sub">${i[0]}</div><div style="height:14px;background:rgba(3,12,28,.7);border-radius:7px"><div style="height:14px;width:${Math.min(100, i[2] * 100)}%;background:${i[1]};border-radius:7px;box-shadow:0 0 10px ${i[1]}"></div></div></div>`).join('') + `<div class="stat" style="margin-top:10px"><small>Pedal derecho necesario</small><b>${Math.round(tot * 100)} %</b></div>`;
+  const r = $('rL'); if (Math.abs(net) < .08) { r.className = 'res ok'; r.innerHTML = '✅ Nariz recta y bola centrada: el pedal derecho compensa las tendencias.'; } else if (net > 0) { r.className = 'res warn'; r.innerHTML = `↶ La nariz se va a la <b>izquierda</b>: falta pedal derecho (≈ ${Math.round(tot * 100)} %).`; } else { r.className = 'res warn'; r.innerHTML = '↷ Demasiado pedal derecho: la nariz se va a la derecha.'; }
+  L = { net, R, P, V, slow }; }
+['sP', 'sV', 'sR'].forEach(id => $(id).oninput = ltt);
+// estela en espiral (partículas helicoidales)
+const NS = 160, sp = new Float32Array(NS * 3), sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(sp, 3));
+const spiral = new THREE.Points(sg, new THREE.PointsMaterial({ color: 0x38bdf8, size: 0.13, transparent: true, opacity: 0.9, depthWrite: false })); spiral.frustumCulled = false; S.scene.add(spiral);
+const sph = Array.from({ length: NS }, (_, i) => i / NS);
+const yawLbl = S.label('', '#facc15', () => tab === 'l' ? S.A.pt(4.6, S.A.G.cg[1] + 0.9, 0) : null);
+S.onAC = t => { const d = FD[t]; if (!d.set.includes(F)) F = 0; flaps(); trim(); ltt();
+  $('tTxt').textContent = t === 'c172' ? 'Cessna 172: el compensador es una aleta en el elevador. Gira la rueda hasta que la fuerza en el yugo sea cero (el avión necesita elevador arriba a esta velocidad).' : 'Piper PA-28: el compensador mueve la aleta anti-servo del estabilizador móvil. Gira la rueda hasta que la fuerza en el yugo sea cero.'; };
+S.setAC('c172');
+let yawCur = 0;
+S.onFrame = (t, dt) => {
+  const A = S.A, G = A.G; S.alt = 2.4; spiral.visible = tab === 'l';
+  if (tab === 'f') { fCur = lerp(fCur, F, 1 - Math.exp(-dt * 2.5)); S.pose(0, 0, 0); S.surf('flap', fCur, 0.9); S.yoke(0, 0, 0, 0); S.surf('tab', 0, 0); S.prop = 40; yawLbl.on = false; }
+  if (tab === 't') { const tt = trimSt.t; S.pose(4, 0, 0); S.surf('flap', 0, 0); S.surf('ail', 0, 0); S.surf('rud', 0, 0);
+    if (A.type === 'c172') { S.surf('elev', -12, 0.9); S.surf('tab', 22 * tt, 0.95); }
+    else { S.surf('stab', -6, 0.9); S.surf('tab', -6 * 0.5 + 18 * tt, 0.95); } yawLbl.on = false; }
+  if (tab === 'l') { const ang = clamp(L.net, -1, 1) * 14; yawCur = lerp(yawCur, -ang, 1 - Math.exp(-dt * 2));
+    S.pose(10, 0, yawCur); S.surf('flap', 0, 0); S.surf('tab', 0, 0); S.yoke(0, 0.3, L.R, 0); S.surf('rud', 20 * L.R, 0.95); S.prop = 10 + 60 * L.P;
+    yawLbl.on = true; yawLbl.set(Math.abs(yawCur) < 1.5 ? 'Nariz recta ✓' : yawCur < 0 ? '↶ Nariz a la izquierda' : '↷ Nariz a la derecha');
+    const nose = G.type; const cx = A.type === 'c172' ? 3.7 : 3.3, cy = A.type === 'c172' ? 1.38 : 1.06;
+    for (let i = 0; i < NS; i++) { sph[i] = (sph[i] + dt * 0.35 * (0.3 + L.P)) % 1; const u = sph[i]; const x = cx - u * 8.2; const r = 0.85 + u * 0.15; const th = -u * 9.5 * (0.4 + L.P) - i * 0.9;
+      const p = A.pt(x, cy + Math.cos(th) * r, Math.sin(th) * r); sp.set([p.x, p.y, p.z], i * 3); }
+    sg.attributes.position.needsUpdate = true; }
+};
+
+</script></body></html>

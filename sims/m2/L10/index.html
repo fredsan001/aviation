@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C1-M2-L10 · Simulación 3D final: vuelo con fallas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="sim.css"><style>
+:root{--acc:#4fd8ff;--line:rgba(79,216,255,.3);--panel:rgba(3,12,28,.55);--muted:#9fb6cf;--text:#eef6ff;--teal:#14b8a6;--vio:#a78bfa;--bad:#ef4444;--org:#f97316}
+.side .pane button:not(.btn){font:600 13.5px Inter,sans-serif;border:1px solid rgba(79,216,255,.45);background:rgba(3,12,28,.6);color:#dff3ff;padding:9px 12px;border-radius:10px;cursor:pointer;margin:3px 0}
+.side .pane button.primary{background:rgb(79,216,255);color:#04132a;border-color:rgb(79,216,255);font-weight:800}
+.side .pane button.on{outline:3px solid #facc15}.side .pane button.good{background:rgba(34,197,94,.25);border-color:#22c55e}.side .pane button.badb{background:rgba(239,68,68,.25);border-color:#ef4444}
+.side .pane button:disabled{opacity:.55;cursor:default}
+.gstage{background:rgba(3,12,28,.45);border:1px solid rgba(79,216,255,.25);border-radius:12px;padding:10px;position:relative}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lb2{font-size:13.5px;color:var(--muted);display:flex;justify-content:space-between;margin:12px 0 4px;font-weight:600}.lb2 b{color:#fff;font-family:ui-monospace,Menlo,monospace}
+.note{font-size:13px;color:var(--muted);margin:8px 0 0;line-height:1.45}.desc{font-size:15px;line-height:1.5;margin:0;color:#e6f2ff}
+.fb{margin-top:10px;font-size:14px;line-height:1.45;min-height:20px}.fb.ok{color:#22c55e}.fb.bad{color:#fca5a5}.score{font-size:13px;color:var(--muted)}
+.side canvas{display:block;width:100%;height:auto}.chip{display:inline-block;padding:3px 9px;border-radius:999px;border:1px solid rgba(79,216,255,.4);font-size:12px;color:var(--muted)}
+.big{font-size:21px;font-weight:800}.en2{color:var(--muted);font-size:12px}
+.side svg text{font-family:Inter,sans-serif}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head><body><div class="wrap">
+<header><span class="badge">M2 · L10</span><span class="kick">INSTRUMENTOS DE VUELO · SIMULACIÓN 3D</span><h1>Simulación final: pre-vuelo y vuelo con fallas</h1><div class="en">Final simulation · instrument failures</div></header>
+<div class="grid">
+<div class="holo stage" id="stage"><i class="cn tl"></i><i class="cn tr"></i><i class="cn bl"></i><i class="cn br"></i>
+<div id="loading">CARGANDO HOLOGRAMA…</div><canvas id="cv"></canvas>
+<div class="bar"><div class="seg"><button class="c172 on" data-ac="c172">Cessna 172 · ala alta</button><button class="pa28" data-ac="pa28">Piper PA-28 · ala baja</button></div></div>
+<div class="views"><button data-v="q">3/4</button><button data-v="side">Lateral</button><button data-v="front">Frente</button><button data-v="top">Arriba</button><button data-v="tail">Cola</button></div>
+<div class="alert" id="alert"></div><div class="hud" id="hud"></div>
+</div>
+<div class="side">
+<div class="holo pane"><i class="cn tl"></i><i class="cn br"></i><h2>Cómo usarla</h2><p class="sub">Diez situaciones reales en el panel del C172. Mira los instrumentos, diagnostica y decide. Necesitas 70% para pasar.</p><div class="cmp" id="howto"></div></div>
+<div class="gstage"><div class="grid3" id="six"><canvas id="asi"></canvas><canvas id="ai"></canvas><canvas id="alt"></canvas><canvas id="tc"></canvas><canvas id="hi"></canvas><canvas id="vsi"></canvas></div>
+    <div class="row" style="justify-content:center;margin-top:8px;gap:12px" id="extra"><div id="exS" hidden style="width:110px"><canvas id="suc"></canvas><div class="en2" style="text-align:center">Succión</div></div><div id="exC" hidden style="width:220px"><canvas id="cmp"></canvas><div class="en2" style="text-align:center">Brújula</div></div><div id="exP" hidden style="width:300px"><canvas id="pfd"></canvas></div></div></div>
+</div>
+
+  <div class="holo pane"><i class="cn tl"></i><i class="cn br"></i><h2>Situación <span id="n">1</span> de 10</h2><p class="desc" id="sit"></p><div style="display:grid;gap:8px;margin-top:10px" id="opts"></div><div class="fb" id="fb"></div>
+    <div class="row" style="margin-top:10px"><button class="primary" id="next" disabled>Siguiente</button><span class="score" id="sc"></span></div></div>
+  <div class="holo pane" id="end" hidden><h2>Resultado</h2><div class="big" id="res"></div><p class="desc" id="resT"></p><button class="primary" id="again" style="margin-top:10px">Repetir</button></div>
+</div></div>
+<footer><span>Ground School · Freddy Sandoval</span><span>PHAK cap. 8 · POH C172S / PA-28-161 · Verifica el POH de tu avión</span></footer></div>
+<script src="gauges.js"></script><script>
+function gcv(cv,fn,st){const dpr=Math.min(2,window.devicePixelRatio||1);const S=cv.clientWidth||cv.width;const px=Math.round(S*dpr);if(!px)return;if(cv.width!==px){cv.width=px;cv.height=px;}G[fn](cv.getContext('2d'),px,st);}
+function wcv(cv,fn,st,ratio){const dpr=Math.min(2,window.devicePixelRatio||1);const W=Math.round((cv.clientWidth||cv.width)*dpr),H=Math.round(W*ratio);if(!W)return;if(cv.width!==W){cv.width=W;cv.height=H;}G[fn](cv.getContext('2d'),W,H,st);}
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+</script>
+<script>
+const N=t=>({asi:{v:100},ai:{roll:0,pitch:0},alt:{h:3500},tc:{rate:0,ball:0},hi:{h:90},vsi:{v:0}});
+const SC=[
+{s:'Rodaje: giras a la derecha hacia la pista. ¿Qué indicación es normal?',st:t=>{const g=N();g.asi.v=0;g.alt.h=850;g.tc={rate:2.5,ball:-.7};g.hi.h=(90+t*8)%360;return g;},
+ o:['Coordinador a la derecha, bola hacia la izquierda, rumbo aumentando','Coordinador a la izquierda y rumbo disminuyendo','Indicador de actitud con 30° de alabeo'],a:0,e:'En el rodaje, en un giro a la derecha el avioncito se inclina a la derecha, la bola se va hacia afuera (izquierda) y el rumbo aumenta.'},
+{s:'Antes del despegue. Elevación del campo 850 ft. ATIS: altímetro 30.22. Tu altímetro marca 550 ft con 29.92 en la ventana.',st:t=>{const g=N();g.asi.v=0;g.alt={h:550,k:29.92,khl:1};return g;},
+ o:['Ajustar la ventana a 30.22 y verificar ~850 ft','Despegar: 300 ft de diferencia es normal','Ajustar la ventana hasta que marque 0 ft'],a:0,e:'Pon el ajuste del ATIS (30.22). +0.30" ≈ +300 ft → marcará la elevación del campo (±75 ft).'},
+{s:'Prueba de motor a 1,800 RPM. Mira el indicador de succión.',ex:'S',sv:3.4,st:t=>{const g=N();g.asi.v=0;g.alt.h=850;return g;},
+ o:['Volar: el coordinador de giro es suficiente','No volar: succión fuera del rango 4.5–5.5','Volar y revisar en crucero'],a:1,e:'Succión baja: los giroscopios de actitud y rumbo no son confiables. No vueles.'},
+{s:'Ascenso después del despegue. El velocímetro baja, el VSI está en cero y el altímetro no se mueve.',st:t=>{const g=N();g.alt.h=2000;g.vsi.v=0;g.asi.v=Math.max(55,95-t*2);g.ai.pitch=8;return g;},
+ o:['Pitot bloqueado: encender pitot heat','Estática bloqueada: abrir la fuente estática alterna','Falla del vacío'],a:1,e:'Altímetro congelado + VSI en cero = estática bloqueada. Abre la fuente estática alterna.'},
+{s:'Crucero en lluvia, temperatura cerca de 0 °C. El velocímetro cae a cero; el altímetro y el VSI funcionan bien.',st:t=>{const g=N();g.asi.v=Math.max(0,105-t*25);return g;},
+ o:['Pitot bloqueado con drenaje abierto: encender pitot heat','Estática bloqueada: fuente alterna','Falla del ADC'],a:0,e:'Solo falla el velocímetro y cae a cero: pitot bloqueado (hielo) con el drenaje abierto. Enciende el pitot heat.'},
+{s:'Llevas 30 minutos en vuelo recto y nivelado. El indicador de rumbo marca 105° y la brújula 090°.',ex:'C',ch:90,st:t=>{const g=N();g.hi.h=105;return g;},
+ o:['Alinear el indicador de rumbo con la brújula','Corregir el rumbo para que la brújula marque 105°','El indicador de rumbo está bien; la brújula falló'],a:0,e:'Por precesión el indicador de rumbo se desvía. Alinéalo con la brújula (cada 15 min, en vuelo recto y nivelado).'},
+{s:'En crucero, el indicador de actitud se inclina poco a poco, pero el coordinador de giro muestra alas niveladas y el rumbo también se mueve.',ex:'S',sv:2.1,st:t=>{const g=N();g.ai={roll:Math.min(35,t*4),pitch:-t*.6};g.hi.h=90+t*3;return g;},
+ o:['Falla del vacío: cubrir actitud y rumbo, volar con el coordinador y los demás','Falla eléctrica: apagar el master','Normal: seguir el indicador de actitud'],a:0,e:'Succión baja + actitud y rumbo derivando + coordinador normal (eléctrico) = falla del vacío.'},
+{s:'Rumbo 090°, aceleras para el crucero. La brújula se mueve hacia 075°.',ex:'C',chf:t=>90-Math.min(15,t*6),st:t=>{const g=N();g.asi.v=Math.min(115,95+t*6);return g;},
+ o:['Error de aceleración (ANDS): mantén el rumbo con el indicador de rumbo','Estás girando al norte: corrige a la derecha','La brújula falló'],a:0,e:'ANDS: al acelerar en rumbo este u oeste, la brújula indica un giro al norte. Es un error normal.'},
+{s:'En un C172 con G1000 aparece una equis roja sobre la cinta de velocidad.',ex:'P',st:t=>N(),
+ o:['Usar el velocímetro de respaldo','Usar el indicador de rumbo','Apagar la PFD'],a:0,e:'La equis roja indica que ese dato no es válido. Usa el instrumento de respaldo (standby).'},
+{s:'Sin indicador de rumbo, giras a la derecha desde 270° hacia el norte usando solo la brújula (hemisferio norte).',ex:'C',chf:t=>(270+Math.min(80,t*12))%360,st:t=>{const g=N();g.tc.rate=3;g.hi={h:90,x:true};return g;},
+ o:['Salir del giro antes de que la brújula marque 360°','Salir del giro después de que marque 360°','Salir exactamente en 360°'],a:0,e:'UNOS: hacia el norte te quedas corto, la brújula se queda atrás. Sal antes.'}];
+let i=0,ok=0,t0=performance.now(),answered=false;
+function show(){const s=SC[i];$('#n').textContent=i+1;$('#sit').textContent=s.s;$('#fb').textContent='';answered=false;$('#next').disabled=true;t0=performance.now();
+  $('#exS').hidden=s.ex!=='S';$('#exC').hidden=s.ex!=='C';$('#exP').hidden=s.ex!=='P';
+  const idx=shuffle(s.o.map((_,k)=>k));$('#opts').innerHTML=idx.map(k=>`<button data-k="${k}" style="text-align:left">${s.o[k]}</button>`).join('');
+  $$('#opts button').forEach(b=>b.onclick=()=>{if(answered)return;answered=true;const c=+b.dataset.k===s.a;if(c)ok++;$('#sc').textContent=`${ok}/${i+1}`;
+    $$('#opts button').forEach(x=>{x.disabled=true;if(+x.dataset.k===s.a)x.classList.add('good');});if(!c)b.classList.add('badb');$('#fb').className='fb '+(c?'ok':'bad');$('#fb').textContent=s.e;$('#next').disabled=false;});}
+$('#next').onclick=()=>{i++;if(i>=SC.length){const p=Math.round(ok/SC.length*100);$('#end').hidden=false;$('#res').textContent=`${p}%`;$('#res').style.color=p>=70?'#22c55e':'#ef4444';
+  $('#resT').textContent=p>=70?'¡Aprobado! Ahora haz el examen de 25 preguntas del módulo.':'Repasa las lecciones y vuelve a intentarlo. Necesitas 70%.';i=SC.length-1;$('#next').disabled=true;return;}show();};
+$('#again').onclick=()=>{i=0;ok=0;$('#sc').textContent='';$('#end').hidden=true;show();};
+function loop(now){const t=(now-t0)/1000,s=SC[i],g=s.st(t);['asi','ai','alt','tc','hi','vsi'].forEach(k=>gcv($('#'+k),k,g[k]));
+  if(s.ex==='S')gcv($('#suc'),'suc',{v:s.sv});if(s.ex==='C')wcv($('#cmp'),'compass',{h:s.chf?s.chf(t):s.ch},.38);if(s.ex==='P')wcv($('#pfd'),'pfd',{roll:0,pitch:3,ias:105,alt:3500,vs:0,hdg:90,xs:true},.75);
+  requestAnimationFrame(loop);}
+show();requestAnimationFrame(loop);
+</script>
+<script type="module">
+import { createSim, THREE } from './sim3d.js';
+const X = createSim({ view: [10, 5.5, 10.5], target: [0, 1.2, 0] });
+const mt = (c, e = 0) => new THREE.MeshStandardMaterial({ color: c, metalness: 0.7, roughness: 0.3, emissive: e, emissiveIntensity: 0.0 });
+function tube(a, b, r, m) { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b); const d = B.clone().sub(A); const o = new THREE.Mesh(new THREE.CylinderGeometry(r, r, d.length(), 14), m); o.position.copy(A).add(B).multiplyScalar(0.5); o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); return o; }
+// tomas (objetos aparte, sobre el marco del modelo oficial)
+const PT = { c172: { pit: [1.72, 2.16, -2.45], stat: [2.05, 1.18, -0.565], mag: [0.6, 2.42, -4.4], pump: [2.25, 1.6, 0.35] }, pa28: { pit: [1.52, 0.70, -2.65], stat: [1.25, 0.70, -2.62], mag: [0.7, 1.15, -4.3], pump: [2.05, 1.15, 0.33] } };
+const TK = {};
+for (const ty of ['c172', 'pa28']) { const A = X.AC[ty], p = PT[ty]; const m = mt(0xd4d8de, 0x14b8a6); const g = new THREE.Group();
+  if (ty === 'c172') { g.add(tube([1.15, 2.33, -2.45], [1.18, 2.16, -2.45], 0.025, m)); g.add(tube([1.05, 2.16, -2.45], [1.72, 2.16, -2.45], 0.03, m)); }
+  else { g.add(tube([1.0, 0.86, -2.65], [1.04, 0.70, -2.65], 0.028, m)); g.add(tube([0.9, 0.70, -2.65], [1.52, 0.70, -2.65], 0.032, m)); }
+  A.body.add(g); const sm = mt(0x8a9099, 0xa78bfa); let st = null;
+  if (ty === 'c172') { st = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.02, 20), sm); st.rotation.x = Math.PI / 2; st.position.set(...p.stat); A.body.add(st); }
+  const ice = new THREE.Mesh(new THREE.SphereGeometry(0.09, 16, 12), new THREE.MeshStandardMaterial({ color: 0xe8f6ff, roughness: 0.15, transparent: true, opacity: 0.95 })); ice.position.set(...p.pit); ice.visible = false; A.body.add(ice);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.025, 8, 24), new THREE.MeshBasicMaterial({ color: 0xef4444 })); ring.position.set(...p.stat); if (ty === 'c172') ring.rotation.y = 0; else ring.rotation.y = Math.PI / 2; ring.visible = false; A.body.add(ring);
+  TK[ty] = { g, m, sm, st, ice, ring, p };
+}
+const P = () => PT[X.cur], T = () => TK[X.cur];
+const at = (k) => () => X.A ? X.A.pt(...PT[X.cur][k]) : null;
+const G = n => { try { return (0, eval)(n); } catch (e) { return undefined; } };
+const cmp = h => { const el = document.getElementById('howto'); if (el) el.innerHTML = h; };
+
+const POSE = [[0, 0, 0, 0.35], [0, 0, 0, 0.35], [0, 0, 0, 0.35], [8, 0, 0, 2.2], [0, 0, 0, 2.2], [0, 0, 0, 2.2], [-2, 18, 0, 2.2], [0, 0, 0, 2.2], [0, 0, 0, 2.2], [0, 15, 0, 2.2]];
+X.onAC = t => cmp('Resuelve cada situación con el avión que elijas. Las respuestas sirven para el <b>Cessna 172</b> y el <b>Piper PA-28</b>; los números exactos están en el POH de cada avión.');
+X.setAC('c172');
+X.onFrame = (t, dt) => { const i = G('i') || 0, p = POSE[i] || [0, 0, 0, 2]; X.alt += (p[3] - X.alt) * Math.min(1, dt * 2); X.pose(p[0], p[1] + Math.sin(t * 0.7) * 1.5, i === 0 ? t * 20 % 360 : 0); };
+
+</script></body></html>

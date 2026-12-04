@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C1-M1-L8 · Simulación 3D – Pérdidas y barrenas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="sim.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head><body><div class="wrap">
+<header><span class="badge">M1 · L8</span><span class="kick">FUNDAMENTOS DEL VUELO · SIMULACIÓN 3D</span><h1>Pérdidas y barrenas</h1><div class="en">Stall recognition and recovery · spin awareness</div></header>
+<div class="grid">
+<div class="holo stage" id="stage"><i class="cn tl"></i><i class="cn tr"></i><i class="cn bl"></i><i class="cn br"></i>
+<div id="loading">CARGANDO HOLOGRAMA…</div><canvas id="cv"></canvas>
+<div class="bar"><div class="seg"><button class="c172 on" data-ac="c172">Cessna 172 · ala alta</button><button class="pa28" data-ac="pa28">Piper PA-28 · ala baja</button></div></div>
+<div class="views"><button data-v="q">3/4</button><button data-v="side">Lateral</button><button data-v="front">Frente</button><button data-v="top">Arriba</button><button data-v="tail">Cola</button></div>
+<div class="alert" id="alert"></div><div class="hud" id="hud"></div>
+</div>
+<div class="side">
+<div class="tabs"><button class="on" data-tab="a">1 · Pérdida</button><button data-tab="b">2 · Barrena P-A-R-E</button><button data-tab="c">3 · ¿Qué pasa?</button></div>
+<div class="holo pane" id="pa"><i class="cn tl"></i><i class="cn br"></i>
+<h2>1 · Entrenador de pérdida</h2><p class="sub">Tira del yugo para subir el ángulo de ataque. Prueba también con inclinación: la pérdida llega a más velocidad.</p>
+<label>Yugo (ángulo de ataque) <span id="lA"></span></label><input type="range" id="sA" min="2" max="22" step="0.5" value="6">
+<label>Inclinación <span id="lB"></span></label><input type="range" id="sB" min="0" max="60" value="0">
+<svg id="gA" viewBox="0 0 900 95"></svg>
+<div class="stats"><div class="stat"><small>Velocidad indicada (aprox.)</small><b id="oV"></b></div><div class="stat"><small>Velocidad de pérdida ahora</small><b id="oS"></b></div><div class="stat" style="grid-column:span 2"><small>Bocina</small><b id="oH"></b></div></div>
+<div class="res" id="rA"></div>
+<div id="rec" style="display:none"><h2 style="margin-top:14px">Recupera en orden</h2><div id="recB"></div><div class="res" id="recR"></div></div>
+</div>
+<div class="holo pane hide" id="pb"><i class="cn tl"></i><i class="cn br"></i>
+<h2>2 · Barrena: ordena P-A-R-E</h2>
+<button class="btn" id="spin">▶ Entrar en barrena (demostración)</button>
+<p class="sub">Toca los pasos en el orden correcto y mira cómo responde el avión.</p>
+<div id="pare"></div><div class="res" id="pareR"></div>
+<div class="cmp" id="pcmp"></div>
+</div>
+<div class="holo pane hide" id="pc"><i class="cn tl"></i><i class="cn br"></i>
+<h2>3 · ¿Qué pasa aquí?</h2><div id="sc"></div><div id="scS"></div>
+</div>
+</div></div>
+<footer><span>Ground School · Freddy Sandoval</span><span>PHAK cap. 5 · AFH cap. 5 · Modelo simplificado</span></footer></div>
+<script type="module">
+import { createSim, THREE, $, clamp, lerp, D2R } from './sim3d.js';
+const S = createSim({ view: [2, 3.4, 15.5], target: [0, 2.6, 0] });
+const VS = { c172: 48, pa28: 50 };
+let tab = 'a';
+document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; document.querySelectorAll('[data-tab]').forEach(x => x.classList.toggle('on', x === b));
+  for (const k of ['a', 'b', 'c']) $('p' + k).classList.toggle('hide', k !== tab); if (tab === 'b') { S.view([14, 8, 14], [0, 3.4, 0]); } else S.view([2, 3.4, 15.5], [0, 2.6, 0]); });
+const CRIT = 16; const CL = a => a <= CRIT ? .25 + .09 * a : Math.max(.9, 1.69 - .12 * (a - CRIT)); let stalled = false, aT = 6, bT = 0, drop = 0;
+function upd() { const a = +$('sA').value, b = +$('sB').value; aT = a; bT = b; $('lA').textContent = a.toFixed(1) + '°'; $('lB').textContent = b + '°'; const n = 1 / Math.cos(b * D2R); const vs = VS[S.cur] * Math.sqrt(n); const v = a <= CRIT ? vs * Math.sqrt(1.69 / CL(a)) : vs * 0.93;
+  $('oV').textContent = Math.round(v) + ' kt'; $('oS').textContent = Math.round(vs) + ' kt'; const horn = a >= 12.5; $('oH').innerHTML = horn ? '<span style="color:#ef4444">🔊 SUENA</span>' : '<span style="color:#9fb6cf">silencio</span>';
+  const X = x => 40 + x / 22 * 820; $('gA').innerHTML = `<rect x="40" y="34" width="820" height="28" rx="14" fill="#06142c"/><rect x="${X(12.5)}" y="34" width="${X(16) - X(12.5)}" height="28" fill="#f59e0b" opacity=".45"/><rect x="${X(16)}" y="34" width="${X(22) - X(16)}" height="28" fill="#ef4444" opacity=".45"/><circle cx="${X(a)}" cy="48" r="15" fill="#facc15"/><text x="${X(16)}" y="24" fill="#ef4444" font-size="22" text-anchor="middle">α crítico</text><text x="${X(12.5)}" y="90" fill="#f59e0b" font-size="22" text-anchor="middle">bocina</text>`;
+  const r = $('rA'); if (a > CRIT) { if (!stalled) { stalled = true; startRec(); } r.className = 'res no'; r.innerHTML = `⚠ <b>PÉRDIDA</b> a ${Math.round(vs)} kt${b > 5 ? ' (acelerada: con inclinación la pérdida llega antes)' : ''}. Recupera abajo.`; }
+  else { r.className = horn ? 'res warn' : 'res ok'; r.innerHTML = horn ? 'Señales de aviso: bocina, vibración, controles blandos. Baja el ángulo de ataque.' : 'Vuelo normal.'; }
+  $('hud').innerHTML = `<div class="h"><small>Velocidad</small><b>${Math.round(v)} kt</b></div><div class="h"><small>α</small><b style="color:${a > CRIT ? '#ef4444' : horn ? '#f59e0b' : '#fff'}">${a.toFixed(1)}°</b></div>`;
+  $('alert').style.display = tab === 'a' && (horn || a > CRIT) ? 'block' : 'none'; $('alert').textContent = a > CRIT ? 'PÉRDIDA' : '🔊 BOCINA DE PÉRDIDA'; }
+const STEPS = ['Reducir el ángulo de ataque (yugo adelante)', 'Potencia máxima', 'Nivelar las alas, coordinado', 'Volver al vuelo normal']; let ri = 0;
+function startRec() { ri = 0; $('rec').style.display = 'block'; const sh = [...STEPS.keys()].sort(() => Math.random() - .5); $('recB').innerHTML = sh.map(i => `<button class="btn alt" data-i="${i}">${STEPS[i]}</button>`).join(''); $('recR').className = 'res'; $('recR').textContent = 'Elige el primer paso.';
+  $('recB').querySelectorAll('button').forEach(b => b.onclick = () => { const i = +b.dataset.i; if (i === ri) { b.className = 'btn g'; b.disabled = true; ri++; if (ri === 1) { $('sA').value = 6; upd(); } if (ri === 2) S.prop = 70; if (ri === 3) { $('sB').value = 0; upd(); }
+      if (ri === 4) { $('recR').className = 'res ok'; $('recR').innerHTML = '✅ Recuperado. Lo primero siempre es <b>reducir el ángulo de ataque</b>.'; stalled = false; $('sB').value = 0; upd(); } else { $('recR').className = 'res ok'; $('recR').textContent = 'Bien. Siguiente paso.'; } }
+    else { $('recR').className = 'res no'; $('recR').textContent = ri === 0 ? 'No: lo primero es reducir el ángulo de ataque. Mientras el ala siga en pérdida, nada más funciona.' : 'Ese no es el siguiente paso.'; } }); }
+// ---- barrena ----
+const PA = [['P', 'Potencia a ralentí'], ['A', 'Alerones neutros'], ['R', 'Timón a fondo, contrario al giro'], ['E', 'Elevador adelante (más allá de la pérdida)']]; let pi = 0, spin = 0, spinRate = 0, spinYaw = 0, rec = 0;
+function pare() { pi = 0; const sh = [0, 1, 2, 3].sort(() => Math.random() - .5);
+  $('pare').innerHTML = sh.map(i => `<button class="btn alt" data-i="${i}"><b>${PA[i][0]}</b> · ${PA[i][1]}</button>`).join('') + `<button class="btn" id="pr">Reiniciar</button>`;
+  $('pareR').className = 'res'; $('pareR').textContent = spin ? 'El avión está en barrena a la izquierda. ¿Primer paso?' : 'Pulsa «Entrar en barrena» para ver la demostración, o solo ordena los pasos.';
+  $('pare').querySelectorAll('[data-i]').forEach(b => b.onclick = () => { const i = +b.dataset.i; if (i === pi) { b.className = 'btn g'; pi++; $('pareR').className = 'res ok'; $('pareR').innerHTML = pi === 4 ? '✅ ¡Correcto! Cuando el giro se detiene: timón neutro y sal suavemente de la picada.' : 'Bien. Sigue.'; }
+    else { $('pareR').className = 'res no'; $('pareR').textContent = 'Ese no va ahora. Recuerda: P, A, R, E.'; } }); $('pr').onclick = () => { spin = 0; rec = 0; pare(); }; }
+$('spin').onclick = () => { spin = 1; spinRate = 0; rec = 0; spinYaw = 0; pare(); };
+// ---- escenarios ----
+const SC = [['En final, el alumno ve que se pasa del eje y aprieta el giro de base a final con pedal hacia el viraje y alerón contrario.', ['Pérdida de controles cruzados: puede entrar en barrena cerca del suelo', 'Pérdida con potencia', 'Nada: es la forma correcta de corregir'], 0],
+  ['En el despegue, con potencia máxima, el alumno sube la nariz demasiado.', ['Pérdida sin potencia', 'Pérdida con potencia (despegue y ascenso)', 'Pérdida del compensador'], 1],
+  ['Viraje de 60° para mirar algo en el suelo; la bocina suena a 65 kt.', ['Es imposible: la pérdida es a 48 kt', 'Pérdida acelerada: con 2 G la velocidad de pérdida sube un 41 %', 'Falla del velocímetro'], 1],
+  ['Aproximación con el compensador muy atrás; el piloto da potencia máxima para un motor y al aire.', ['La nariz sube con fuerza: riesgo de pérdida del compensador', 'El avión baja la nariz solo', 'No pasa nada'], 0],
+  ['¿Qué necesita un avión para entrar en barrena?', ['Solo velocidad baja', 'Un ala en pérdida y guiñada (falta de coordinación)', 'Potencia máxima'], 1],
+  ['El avión está cargado con el CG detrás del límite.', ['Más estable y fácil de recuperar', 'Puede entrar en barrena plana y no recuperarse', 'Solo cambia el consumo'], 1]]; let sc = 0, sa = 0;
+$('sc').innerHTML = SC.map((q, i) => `<div style="margin:12px 0" data-i="${i}"><b>${i + 1}. ${q[0]}</b><div class="opts">${q[1].map((o, j) => `<button data-j="${j}">${'ABC'[j]}. ${o}</button>`).join('')}</div></div>`).join('');
+document.querySelectorAll('#sc [data-i]').forEach(d => { const q = SC[+d.dataset.i]; d.querySelectorAll('button').forEach(b => b.onclick = () => { if (d.dataset.done) return; d.dataset.done = 1; sa++; const j = +b.dataset.j; if (j === q[2]) sc++; else b.classList.add('no'); d.querySelectorAll('button')[q[2]].classList.add('ok'); $('scS').innerHTML = `<div class="res ${sc / sa >= .7 ? 'ok' : 'warn'}">Aciertos: ${sc}/${sa}</div>`; }); });
+['sA', 'sB'].forEach(id => $(id).oninput = upd);
+S.onAC = t => { $('pcmp').innerHTML = t === 'c172' ? '<b>Cessna 172S:</b> barrenas intencionales solo en categoría utilitaria. Siempre manda el POH de tu avión.' : '<b>Piper PA-28:</b> en muchos modelos las barrenas intencionales están <b>prohibidas</b>. Revisa el POH de tu avión.'; upd(); };
+S.setAC('c172'); pare();
+let aC = 6, bC = 0, alt = 2.6;
+S.onFrame = (t, dt) => {
+  const A = S.A;
+  if (tab !== 'b') {
+    aC = lerp(aC, aT, 1 - Math.exp(-dt * 3)); bC = lerp(bC, bT, 1 - Math.exp(-dt * 3));
+    const st = aC > CRIT; drop = lerp(drop, st ? 1 : 0, 1 - Math.exp(-dt * (st ? 1.2 : 3)));
+    const buf = aC > 12.5 ? Math.sin(t * 33) * (st ? 0.7 : 0.25) : 0;
+    S.alt = 2.6; S.pose(aC * 0.75 - drop * 14 + buf, bC + drop * 9 + buf, 0); S.yoke(0, clamp((aC - 6) / 12, -1, 1), 0, 0.7); S.surf('flap', 0, 0); S.surf('tab', 0, 0);
+    if (!stalled && ri !== 1) S.prop = 40;
+  } else {
+    // demostración de barrena a la izquierda
+    if (spin) { const recovering = pi >= 3; spinRate = lerp(spinRate, pi >= 4 ? 0 : recovering ? 0.6 : 2.4, 1 - Math.exp(-dt * (pi >= 4 ? 1.5 : 0.8)));
+      spinYaw -= spinRate * dt * 60; if (pi >= 4) rec = Math.min(1, rec + dt * 0.35);
+      const nd = lerp(-50, -5, rec); S.alt = 3.2 + Math.sin(t) * 0.05; S.pose(nd, lerp(-30, 0, rec), spinYaw);
+      S.prop = pi >= 1 ? 6 : 50; S.surf('ail', 0, pi >= 2 ? 0.9 : 0); S.surf('rud', pi >= 3 ? 25 : -10, 0.9);
+      if (A.type === 'c172') S.surf('elev', pi >= 4 ? 10 : -20, 0.9); else S.surf('stab', pi >= 4 ? 6 : -12, 0.9); S.surf('flap', 0, 0); S.surf('tab', 0, 0);
+      if (pi >= 4 && rec >= 1) { S.surf('rud', 0, 0.9); }
+    } else { S.alt = 2.6; S.pose(0, 0, 0); S.yoke(0, 0, 0, 0); S.surf('flap', 0, 0); S.surf('tab', 0, 0); S.prop = 40; }
+    $('alert').style.display = spin && pi < 4 ? 'block' : 'none'; $('alert').textContent = 'BARRENA · GIRO A LA IZQUIERDA';
+  }
+};
+
+</script></body></html>

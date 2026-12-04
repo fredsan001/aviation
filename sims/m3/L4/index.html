@@ -1,0 +1,127 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>M3 · L4 · Conciencia situacional y SRM</title><link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b1630;--card:#112142;--card2:#16294f;--line:rgba(147,197,253,.28);--tx:#f8fafc;--sub:#93c5fd;--dim:#94a3b8;--or:#f97316;--ok:#22c55e;--bad:#ef4444;--yel:#facc15;--cy:#22d3ee;--vi:#a78bfa;--am:#f59e0b;--bl:#3b82f6;--mg:#d946ef}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--tx);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-text-size-adjust:100%}
+body{background-image:linear-gradient(rgba(21,39,77,.6) 1px,transparent 1px),linear-gradient(90deg,rgba(21,39,77,.6) 1px,transparent 1px);background-size:40px 40px}
+.wrap{max-width:1060px;margin:0 auto;padding:18px 14px 60px}
+header .k{color:var(--sub);font-size:13px;font-weight:600;letter-spacing:.3px}
+h1{font-size:clamp(24px,5vw,36px);margin:4px 0 2px;font-weight:800}
+h1 .en,.en{color:var(--sub);font-style:italic;font-weight:400;font-size:.55em}
+h2{font-size:clamp(19px,3.6vw,24px);margin:26px 0 10px;font-weight:800}
+p{line-height:1.5;color:#dbe4f3}
+.card{background:rgba(17,33,66,.92);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.row>*{flex:1 1 220px}
+label{font-size:14px;color:var(--sub);font-weight:600;display:block;margin-bottom:4px}
+input[type=range]{width:100%;accent-color:var(--or)}
+input[type=number],input[type=text],input[type=time],select{width:100%;background:#0a1430;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:17px;font-family:inherit}
+button{background:var(--or);color:#0b1630;border:0;border-radius:12px;padding:11px 16px;font-weight:800;font-size:16px;cursor:pointer;font-family:inherit}
+button.sec{background:transparent;color:var(--sub);border:1px solid var(--line)}
+button:active{transform:scale(.98)}
+.big{font-size:clamp(26px,6vw,40px);font-weight:800}
+.mono{font-family:'DejaVu Sans Mono',ui-monospace,Menlo,monospace}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:13px;font-weight:700;border:1px solid var(--line);color:var(--sub)}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.yel{color:var(--yel)}
+canvas,svg{max-width:100%;display:block}
+.cv{width:100%;height:auto;border-radius:12px;border:1px solid var(--line);touch-action:none}
+.q{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.q .t{font-weight:700;margin-bottom:10px;line-height:1.4}
+.opt{display:block;width:100%;text-align:left;background:#0a1430;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:11px 12px;margin:6px 0;font-weight:600;font-size:15.5px}
+.opt.right{border-color:var(--ok);background:rgba(34,197,94,.15)}.opt.wrong{border-color:var(--bad);background:rgba(239,68,68,.15)}.opt.pick{border-color:var(--or);background:rgba(249,115,22,.15)}
+.ex{font-size:14.5px;color:#cbd5e1;margin-top:8px;line-height:1.45}
+.score{font-size:20px;font-weight:800}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.tabs button{flex:1 1 auto}
+.tabs button.on{background:var(--or);color:#0b1630}.tabs button:not(.on){background:transparent;color:var(--sub);border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:14.5px}th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:center}th{color:var(--sub);font-size:12.5px}
+.chip{display:inline-block;margin:4px;padding:9px 13px;border-radius:12px;border:1px solid var(--line);background:#0a1430;color:var(--tx);font-weight:700;font-size:15px;cursor:pointer}
+.chip.on{border-color:var(--or);background:rgba(249,115,22,.18)}
+.res{border-radius:14px;padding:14px;margin-top:10px;font-weight:700;line-height:1.45}
+.res.go{background:rgba(34,197,94,.15);border:1px solid var(--ok)}.res.nogo{background:rgba(239,68,68,.15);border:1px solid var(--bad)}.res.mid{background:rgba(250,204,21,.13);border:1px solid var(--yel)}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+footer{color:var(--dim);font-size:12.5px;margin-top:30px;text-align:center}
+.hide{display:none}
+</style><link rel="stylesheet" href="stage.css"></head><body data-l="L4"><div class="wrap">
+
+<header><div class="k">C1 · Piloto Privado · Módulo 3 · Lección 4 · Simulación</div><h1>Maneja tu carga de trabajo <span class="en">Situational awareness · SRM · workload</span></h1></header>
+<div class="card s3"><div class="s3top"><span class="pill">Escenario 3D · arrastra para girar</span><div class="acsel"><button data-ac="c172">Cessna 172 · ala alta</button><button data-ac="pa28">Piper PA-28 · ala baja</button></div></div>
+<div id="stage3d" class="stage3d"><canvas id="cv3d"></canvas><div id="hud3d" class="hud3d"></div><div id="loading">Cargando escenario 3D…</div></div>
+<div class="views"><button data-v="q">3/4</button><button data-v="front">Frente</button><button data-v="side">Lado</button><button data-v="tail">Atrás</button><button data-v="top">Arriba</button></div>
+<div class="cmp" id="cmp3d"></div></div>
+<p>Vuelas Palmar → Lakeview. En cada fase aparecen tareas: decide cuáles hacer ahora y cuáles dejar para después. Si la carga supera tu capacidad, tu conciencia situacional cae.</p>
+<div class="card"><canvas id="wl" class="cv" width="1000" height="330"></canvas><div id="ph" style="margin-top:12px"></div></div>
+<h2>Prioriza: volar, navegar, comunicar</h2><div class="card" id="pri"></div>
+<h2>¿Recurso interno o externo?</h2><div class="card" id="res"></div>
+<h2>Preguntas</h2><div id="qz"></div>
+<footer>Ground School · Freddy Sandoval · M3 – Factores humanos y ADM · Basado en PHAK (FAA-H-8083-25C) caps. 2 y 17, AIM cap. 8 y 14 CFR 91.17 / 91.211. Escenarios ficticios, solo para entrenamiento.</footer>
+</div><script>
+function shuf(n){const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function quiz(el, qs){ el.innerHTML=''; let score=0, done=0; const n=qs.length; const sc=document.createElement('div'); sc.className='score';
+  qs.forEach((Q,i)=>{ const d=document.createElement('div'); d.className='q'; d.innerHTML=`<div class="t">${i+1}. ${Q.q}</div>`;
+    const ex=document.createElement('div'); ex.className='ex hide';
+    const bs=[]; shuf(Q.o.length).forEach(j=>{ const o=Q.o[j]; const b=document.createElement('button'); b.className='opt'; b.innerHTML=o; bs[j]=b;
+      b.onclick=()=>{ if(d.dataset.done) return; d.dataset.done=1; done++;
+        if(j===Q.a){b.classList.add('right'); score++; ex.innerHTML='<b class="ok">¡Correcto!</b> '+Q.e;}
+        else {b.classList.add('wrong'); bs[Q.a].classList.add('right'); ex.innerHTML='<b class="bad">No es correcto.</b> '+Q.e;}
+        ex.classList.remove('hide'); sc.textContent=`Puntaje: ${score} / ${n}`+(done===n?(score/n>=.7?' · ¡Aprobado!':' · Repasa y vuelve a intentar'):''); };
+      d.appendChild(b); }); d.appendChild(ex); el.appendChild(d); });
+  sc.textContent=`Puntaje: 0 / ${n}`; el.appendChild(sc); }
+const $=s=>document.querySelector(s);
+function shuf(n){const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+// motor de escenarios ramificados: N = {id:{t, img?, c:[{t, to, s(puntos ADM 0-2), r(riesgo +), fb}]}}
+function runScenario(el, N, start, opts={}){
+  let cur=start, pts=0, max=0, risk=0, log=[];
+  const meter=document.createElement('div'); const box=document.createElement('div'); el.appendChild(meter); el.appendChild(box);
+  function drawMeter(){ const r=Math.min(100,risk); const col=r<30?'#22c55e':r<55?'#facc15':r<75?'#f97316':'#ef4444';
+    meter.innerHTML=`<div class="row" style="margin-bottom:8px"><div><label>Riesgo acumulado</label><div style="background:#0a1430;border:1px solid var(--line);border-radius:10px;height:22px;overflow:hidden"><div style="width:${r}%;height:100%;background:${col};transition:width .4s"></div></div></div><div style="flex:0 0 auto"><span class="pill">Puntos ADM: ${pts} / ${max}</span></div></div>`; }
+  function show(){ const n=N[cur]; window.curNode=cur; window.curRisk=risk; drawMeter();
+    if(!n.c){ const pct=max?pts/max:1; box.innerHTML=`<div class="q"><div class="t">${n.t}</div></div><div class="res ${n.end==='good'&&pct>=.7?'go':n.end==='bad'?'nogo':'mid'}">${n.end==='good'?'Final seguro.':n.end==='bad'?'Final inseguro.':'Final.'} Puntos de decisión: ${pts}/${max} (${Math.round(pct*100)} %).</div><h2>Tu registro</h2><ol class="ex" style="line-height:1.6">${log.map(l=>`<li>${l}</li>`).join('')}</ol><button class="sec" id="again">Volver a empezar</button>`;
+      box.querySelector('#again').onclick=()=>{cur=start;pts=0;max=0;risk=0;log=[];show();}; return; }
+    box.innerHTML=`<div class="q"><div class="t" style="font-size:17px">${n.t}</div>${n.tag?`<span class="pill">${n.tag}</span>`:''}</div>`;
+    const bs=[]; shuf(n.c.length).forEach(j=>{ const ch=n.c[j]; const b=document.createElement('button'); b.className='opt'; b.innerHTML=ch.t; bs[j]=b;
+      b.onclick=()=>{ if(box.dataset.lock==cur) return; box.dataset.lock=cur; max+=2; pts+=ch.s; risk=Math.max(0,risk+(ch.r||0));
+        b.classList.add(ch.s===2?'right':ch.s===1?'pick':'wrong'); const best=n.c.findIndex(c=>c.s===2); if(ch.s<2&&best>=0) bs[best].classList.add('right');
+        log.push(`${n.tag?n.tag+': ':''}${ch.t.replace(/<[^>]+>/g,'')} — <b class="${ch.s===2?'ok':ch.s===1?'yel':'bad'}">${ch.s===2?'buena decisión':ch.s===1?'aceptable':'mala decisión'}</b>`);
+        window.curRisk=risk; drawMeter(); const f=document.createElement('div'); f.className='ex'; f.innerHTML=ch.fb; box.appendChild(f);
+        const nx=document.createElement('button'); nx.textContent='Continuar →'; nx.style.marginTop='10px'; nx.onclick=()=>{ delete box.dataset.lock; cur=ch.to; show(); window.scrollTo({top:el.offsetTop-10,behavior:'smooth'}); }; box.appendChild(nx); };
+      box.appendChild(b); }); }
+  show();
+}
+
+
+const PH=[
+ {n:'Prevuelo',cap:10,tasks:[['Escuchar el ATIS y anotar la información',3,'now'],['Programar la ruta en el GPS',2,'now'],['Briefing de llegada a Lakeview',2,'later']]},
+ {n:'Despegue',cap:10,tasks:[['Mantener VY y vigilar el tránsito',5,'now'],['Programar el GPS',3,'later'],['Llamar a Flight Service para abrir el plan',2,'later']]},
+ {n:'Crucero',cap:10,tasks:[['Abrir el plan de vuelo con Flight Service',2,'now'],['Briefing de llegada: ATIS/AWOS, patrón, pista',3,'now'],['Revisión de las 5P a mitad de camino',2,'now']]},
+ {n:'Descenso',cap:10,tasks:[['Escuchar el AWOS de Lakeview',2,'now'],['Lista de descenso',2,'now'],['Leer el manual del GPS para una función nueva',4,'later']]},
+ {n:'Patrón',cap:10,tasks:[['Anunciar en el CTAF y buscar tránsito',4,'now'],['Lista antes del aterrizaje',3,'now'],['Recalcular el combustible del regreso',3,'later']]}];
+let p=0,load=[],ok=0;const base=[3,4,2,4,2];
+function draw(){const c=$('#wl'),x=c.getContext('2d');x.clearRect(0,0,1000,330);const X0=60,Y0=280,cw=180;
+ x.strokeStyle='rgba(255,255,255,.3)';x.beginPath();x.moveTo(X0,20);x.lineTo(X0,Y0);x.lineTo(980,Y0);x.stroke();
+ const Y=v=>Y0-v*24;x.setLineDash([10,8]);x.strokeStyle='#ef4444';x.lineWidth=3;x.beginPath();x.moveTo(X0,Y(10));x.lineTo(980,Y(10));x.stroke();x.setLineDash([]);x.fillStyle='#ef4444';x.font='800 15px Inter';x.fillText('Tu capacidad',870,Y(10)-8);
+ PH.forEach((ph,i)=>{x.fillStyle='#cbd5e1';x.font='700 15px Inter';x.textAlign='center';x.fillText(ph.n,X0+cw*i+cw/2+10,Y0+24);x.textAlign='left';
+  if(load[i]!=null){const v=load[i];x.fillStyle=v>10?'#ef4444':v>8?'#facc15':'#3b82f6';x.fillRect(X0+cw*i+40,Y(Math.min(v,11)),cw-60,Y0-Y(Math.min(v,11)));x.fillStyle='#fff';x.font='800 16px Inter';x.fillText(v,X0+cw*i+44,Y(Math.min(v,11))-6);}});}
+function phase(){const el=$('#ph');if(p>=PH.length){const over=load.filter(v=>v>10).length;el.innerHTML=`<div class="res ${over?'nogo':ok>=12?'go':'mid'}">Vuelo terminado. Decisiones correctas: ${ok}/15. ${over?'En '+over+' fase(s) superaste tu capacidad: ahí se pierde la conciencia situacional.':'Nunca superaste tu capacidad: buen manejo de la carga.'} Clave: prepárate en el crucero y no metas tareas no esenciales en el despegue ni en el patrón.</div><button class="sec" onclick="p=0;load=[];ok=0;draw();phase()" style="margin-top:8px">Volver a volar</button>`;return;}
+ const ph=PH[p];let sel={};el.innerHTML=`<div class="t" style="font-weight:800;font-size:18px">Fase: ${ph.n} <span class="pill">carga base ${base[p]}</span></div>`;
+ ph.tasks.forEach(([t,w,a],k)=>{const d=document.createElement('div');d.className='q';d.innerHTML=`<div class="t">${t} <span class="pill">+${w}</span></div>`;
+  [['now','Hacer ahora'],['later','Dejar para después']].forEach(([v,l])=>{const b=document.createElement('span');b.className='chip';b.textContent=l;b.onclick=()=>{sel[k]=v;d.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));b.classList.add('on');};d.appendChild(b);});el.appendChild(d);});
+ const go=document.createElement('button');go.textContent='Volar esta fase →';go.onclick=()=>{if(Object.keys(sel).length<3){go.textContent='Decide las 3 tareas';return;}
+  let v=base[p],fb=[];ph.tasks.forEach(([t,w,a],k)=>{if(sel[k]==='now')v+=w;if(sel[k]===a)ok++;else fb.push(`<li>${t}: mejor <b>${a==='now'?'hacerla ahora':'dejarla para después'}</b>.</li>`);});
+  load[p]=v;draw();p++;const f=document.createElement('div');f.className='ex';f.innerHTML=fb.length?'<ul>'+fb.join('')+'</ul>':'<b class="ok">Buenas decisiones en esta fase.</b>';el.appendChild(f);const n=document.createElement('button');n.textContent='Siguiente fase →';n.style.marginTop='8px';n.onclick=phase;el.appendChild(n);go.remove();};
+ el.appendChild(go);}
+draw();phase();
+const PR=[['En final corto, la torre te llama y al mismo tiempo el avión se desestabiliza por una ráfaga.',['Volar: corregir la ráfaga y estabilizar','Contestar a la torre','Revisar el GPS'],0],
+ ['En crucero, no sabes bien si el pueblo de abajo es Millbrook. Todo lo demás va normal.',['Navegar: confirmar la posición con carta, tiempo y VOR','Apagar el GPS','Pedir permiso a la torre de Palmar'],0],
+ ['En el patrón, el GPS muestra un mensaje que no entiendes.',['Volar el patrón y mirar afuera; el mensaje puede esperar','Leer el manual del GPS en el viento en cola','Salir del patrón para resolverlo sin avisar'],0]];
+PR.forEach(([t,o,a])=>{const d=document.createElement('div');d.className='q';d.innerHTML=`<div class="t">${t}</div>`;const e=document.createElement('div');e.className='ex';const bs=[];
+ shuf(3).forEach(j=>{const b=document.createElement('button');b.className='opt';b.textContent=o[j];bs[j]=b;b.onclick=()=>{if(d.dataset.d)return;d.dataset.d=1;b.classList.add(j===a?'right':'wrong');bs[a].classList.add('right');e.innerHTML='Orden: <b>volar → navegar → comunicar</b> (aviate, navigate, communicate).';};d.appendChild(b);});d.appendChild(e);$('#pri').appendChild(d);});
+const RS=[['Lista de chequeo','I'],['Control de tránsito aéreo','E'],['Piloto automático','I'],['Flight Service','E'],['Tu pasajero buscando tránsito','I'],['Otro piloto en la frecuencia CTAF','E'],['El POH del avión','I'],['AWOS de un aeropuerto cercano','E']];
+RS.forEach(([t,a])=>{const s=document.createElement('span');s.className='chip';s.textContent=t;s.onclick=()=>{if(s.dataset.d)return;s.dataset.d=1;s.textContent=t+(a==='I'?' → interno (dentro del avión)':' → externo (fuera del avión)');s.style.borderColor=a==='I'?'#3b82f6':'#22c55e';};$('#res').appendChild(s);});
+$('#res').insertAdjacentHTML('afterbegin','<p style="margin-top:0">Toca cada recurso para ver si está dentro o fuera del avión. En SRM los usas todos.</p>');
+quiz($('#qz'),[
+ {q:'La conciencia situacional es…',o:['Conocer con precisión lo que pasa con el avión, el entorno y lo que viene','Saber usar el GPS','Mirar solo los instrumentos'],a:0,e:'Incluye posición, estado del avión, tránsito, tiempo y lo que va a pasar.'},
+ {q:'SRM significa…',o:['Gestión de recursos de un solo piloto','Sistema de rutas magnéticas','Servicio de radar militar'],a:0,e:'Single-Pilot Resource Management.'},
+ {q:'¿En qué fase conviene hacer el briefing de llegada?',o:['En el patrón de tránsito','En el crucero, cuando la carga es baja','Después de aterrizar'],a:1,e:'Usa los momentos tranquilos para prepararte.'},
+ {q:'Las 5P son…',o:['Plan, Plane, Pilot, Passengers, Programming','Power, Pitch, Pressure, Position, Pattern','Preflight, Parking, Push, Path, Park'],a:0,e:'Revísalas en los momentos clave del vuelo.'},
+ {q:'Si no entiendes lo que está haciendo el piloto automático, debes…',o:['Esperar a que se corrija solo','Bajar el nivel de automatización y volar tú','Apagar todos los instrumentos'],a:1,e:'Pregúntate qué hace y qué hará; si no lo sabes, vuela tú.'}]);
+
+</script><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script><script type="module" src="m3sim.js"></script></body></html>

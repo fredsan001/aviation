@@ -1,0 +1,27 @@
+.s3{padding:12px;background:radial-gradient(120% 90% at 50% 0%,rgba(34,211,238,.10),rgba(17,33,66,.94) 60%)}
+.s3top{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:8px}
+.s3top .pill{border-color:rgba(79,216,255,.55);color:#7dd3fc}
+.acsel{display:flex;gap:6px;flex-wrap:wrap}
+.acsel button{font-size:13.5px;padding:8px 11px;border-radius:10px;background:transparent;color:#cfe3ff;border:1px solid var(--line)}
+.acsel button[data-ac=c172].on{background:rgba(47,111,214,.62);border-color:#6ea0ff;color:#fff}
+.acsel button[data-ac=pa28].on{background:rgba(200,16,46,.62);border-color:#ff6b80;color:#fff}
+.stage3d{position:relative;width:100%;aspect-ratio:16/8.4;min-height:260px;border-radius:12px;overflow:hidden;border:1px solid rgba(79,216,255,.35);
+ background:radial-gradient(90% 80% at 50% 35%,#16305e 0%,#0a1633 60%,#060d22 100%)}
+.stage3d.night{background:radial-gradient(90% 80% at 50% 30%,#0c1530 0%,#050a18 65%,#02050d 100%)}
+.stage3d.imc{background:linear-gradient(#6b7787,#3b4656)}
+.stage3d canvas{width:100%;height:100%;display:block;touch-action:none}
+.stage3d::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(125,211,252,.035) 0 2px,transparent 2px 4px)}
+#loading{position:absolute;inset:0;display:grid;place-items:center;color:#7dd3fc;font-weight:700;font-size:15px}
+.lbl{position:absolute;transform:translate(-50%,-120%);pointer-events:none;white-space:nowrap;font-size:12.5px;font-weight:700;color:#fff;
+ background:rgba(8,18,40,.78);border:1px solid var(--c,#7dd3fc);box-shadow:0 0 12px -2px var(--c,#7dd3fc);border-radius:8px;padding:4px 8px;z-index:2}
+.lbl.big{font-size:14.5px;padding:6px 10px}
+.lbl.dim{opacity:.55}
+.hud3d{position:absolute;left:10px;top:10px;z-index:3;max-width:62%;font-size:13px;font-weight:700;color:#e0f2fe;background:rgba(6,14,34,.72);
+ border:1px solid rgba(79,216,255,.45);border-radius:10px;padding:7px 10px;line-height:1.35;pointer-events:none}
+.hud3d:empty{display:none}
+.hud3d .h{color:#7dd3fc;font-size:11px;letter-spacing:.6px;text-transform:uppercase}
+.views{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.views button{flex:1 1 auto;font-size:13px;padding:7px 9px;background:transparent;color:var(--sub);border:1px solid var(--line);border-radius:10px}
+.cmp{margin-top:8px;font-size:14px;line-height:1.45;color:#dbe4f3;border-left:3px solid #7dd3fc;padding:4px 0 4px 10px}
+.cmp b{color:#7dd3fc}
+@media (max-width:560px){.stage3d{aspect-ratio:4/3.4}.hud3d{max-width:80%;font-size:12px}}

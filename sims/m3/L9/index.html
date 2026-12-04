@@ -1,0 +1,135 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>M3 · L9 · Un vuelo con ADM</title><link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b1630;--card:#112142;--card2:#16294f;--line:rgba(147,197,253,.28);--tx:#f8fafc;--sub:#93c5fd;--dim:#94a3b8;--or:#f97316;--ok:#22c55e;--bad:#ef4444;--yel:#facc15;--cy:#22d3ee;--vi:#a78bfa;--am:#f59e0b;--bl:#3b82f6;--mg:#d946ef}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--tx);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-text-size-adjust:100%}
+body{background-image:linear-gradient(rgba(21,39,77,.6) 1px,transparent 1px),linear-gradient(90deg,rgba(21,39,77,.6) 1px,transparent 1px);background-size:40px 40px}
+.wrap{max-width:1060px;margin:0 auto;padding:18px 14px 60px}
+header .k{color:var(--sub);font-size:13px;font-weight:600;letter-spacing:.3px}
+h1{font-size:clamp(24px,5vw,36px);margin:4px 0 2px;font-weight:800}
+h1 .en,.en{color:var(--sub);font-style:italic;font-weight:400;font-size:.55em}
+h2{font-size:clamp(19px,3.6vw,24px);margin:26px 0 10px;font-weight:800}
+p{line-height:1.5;color:#dbe4f3}
+.card{background:rgba(17,33,66,.92);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.row>*{flex:1 1 220px}
+label{font-size:14px;color:var(--sub);font-weight:600;display:block;margin-bottom:4px}
+input[type=range]{width:100%;accent-color:var(--or)}
+input[type=number],input[type=text],input[type=time],select{width:100%;background:#0a1430;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:17px;font-family:inherit}
+button{background:var(--or);color:#0b1630;border:0;border-radius:12px;padding:11px 16px;font-weight:800;font-size:16px;cursor:pointer;font-family:inherit}
+button.sec{background:transparent;color:var(--sub);border:1px solid var(--line)}
+button:active{transform:scale(.98)}
+.big{font-size:clamp(26px,6vw,40px);font-weight:800}
+.mono{font-family:'DejaVu Sans Mono',ui-monospace,Menlo,monospace}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:13px;font-weight:700;border:1px solid var(--line);color:var(--sub)}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.yel{color:var(--yel)}
+canvas,svg{max-width:100%;display:block}
+.cv{width:100%;height:auto;border-radius:12px;border:1px solid var(--line);touch-action:none}
+.q{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.q .t{font-weight:700;margin-bottom:10px;line-height:1.4}
+.opt{display:block;width:100%;text-align:left;background:#0a1430;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:11px 12px;margin:6px 0;font-weight:600;font-size:15.5px}
+.opt.right{border-color:var(--ok);background:rgba(34,197,94,.15)}.opt.wrong{border-color:var(--bad);background:rgba(239,68,68,.15)}.opt.pick{border-color:var(--or);background:rgba(249,115,22,.15)}
+.ex{font-size:14.5px;color:#cbd5e1;margin-top:8px;line-height:1.45}
+.score{font-size:20px;font-weight:800}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.tabs button{flex:1 1 auto}
+.tabs button.on{background:var(--or);color:#0b1630}.tabs button:not(.on){background:transparent;color:var(--sub);border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:14.5px}th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:center}th{color:var(--sub);font-size:12.5px}
+.chip{display:inline-block;margin:4px;padding:9px 13px;border-radius:12px;border:1px solid var(--line);background:#0a1430;color:var(--tx);font-weight:700;font-size:15px;cursor:pointer}
+.chip.on{border-color:var(--or);background:rgba(249,115,22,.18)}
+.res{border-radius:14px;padding:14px;margin-top:10px;font-weight:700;line-height:1.45}
+.res.go{background:rgba(34,197,94,.15);border:1px solid var(--ok)}.res.nogo{background:rgba(239,68,68,.15);border:1px solid var(--bad)}.res.mid{background:rgba(250,204,21,.13);border:1px solid var(--yel)}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+footer{color:var(--dim);font-size:12.5px;margin-top:30px;text-align:center}
+.hide{display:none}
+</style><link rel="stylesheet" href="stage.css"></head><body data-l="L9"><div class="wrap">
+
+<header><div class="k">C1 · Piloto Privado · Módulo 3 · Lección 9 · Simulación</div><h1>Ir o no ir: el sábado a Lakeview <span class="en">Scenario-based ADM</span></h1></header>
+<div class="card s3"><div class="s3top"><span class="pill">Escenario 3D · arrastra para girar</span><div class="acsel"><button data-ac="c172">Cessna 172 · ala alta</button><button data-ac="pa28">Piper PA-28 · ala baja</button></div></div>
+<div id="stage3d" class="stage3d"><canvas id="cv3d"></canvas><div id="hud3d" class="hud3d"></div><div id="loading">Cargando escenario 3D…</div></div>
+<div class="views"><button data-v="q">3/4</button><button data-v="front">Frente</button><button data-v="side">Lado</button><button data-v="tail">Atrás</button><button data-v="top">Arriba</button></div>
+<div class="cmp" id="cmp3d"></div></div>
+<p>El mismo escenario del video, pero tú decides. Cada decisión suma puntos de ADM y cambia el riesgo acumulado. Puede terminar bien… o no.</p>
+<div class="card" id="sc"></div>
+<h2>Preguntas</h2><div id="qz"></div>
+<footer>Ground School · Freddy Sandoval · M3 – Factores humanos y ADM · Basado en PHAK (FAA-H-8083-25C) caps. 2 y 17, AIM cap. 8 y 14 CFR 91.17 / 91.211. Escenarios ficticios, solo para entrenamiento.</footer>
+</div><script>
+function shuf(n){const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function quiz(el, qs){ el.innerHTML=''; let score=0, done=0; const n=qs.length; const sc=document.createElement('div'); sc.className='score';
+  qs.forEach((Q,i)=>{ const d=document.createElement('div'); d.className='q'; d.innerHTML=`<div class="t">${i+1}. ${Q.q}</div>`;
+    const ex=document.createElement('div'); ex.className='ex hide';
+    const bs=[]; shuf(Q.o.length).forEach(j=>{ const o=Q.o[j]; const b=document.createElement('button'); b.className='opt'; b.innerHTML=o; bs[j]=b;
+      b.onclick=()=>{ if(d.dataset.done) return; d.dataset.done=1; done++;
+        if(j===Q.a){b.classList.add('right'); score++; ex.innerHTML='<b class="ok">¡Correcto!</b> '+Q.e;}
+        else {b.classList.add('wrong'); bs[Q.a].classList.add('right'); ex.innerHTML='<b class="bad">No es correcto.</b> '+Q.e;}
+        ex.classList.remove('hide'); sc.textContent=`Puntaje: ${score} / ${n}`+(done===n?(score/n>=.7?' · ¡Aprobado!':' · Repasa y vuelve a intentar'):''); };
+      d.appendChild(b); }); d.appendChild(ex); el.appendChild(d); });
+  sc.textContent=`Puntaje: 0 / ${n}`; el.appendChild(sc); }
+const $=s=>document.querySelector(s);
+function shuf(n){const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+// motor de escenarios ramificados: N = {id:{t, img?, c:[{t, to, s(puntos ADM 0-2), r(riesgo +), fb}]}}
+function runScenario(el, N, start, opts={}){
+  let cur=start, pts=0, max=0, risk=0, log=[];
+  const meter=document.createElement('div'); const box=document.createElement('div'); el.appendChild(meter); el.appendChild(box);
+  function drawMeter(){ const r=Math.min(100,risk); const col=r<30?'#22c55e':r<55?'#facc15':r<75?'#f97316':'#ef4444';
+    meter.innerHTML=`<div class="row" style="margin-bottom:8px"><div><label>Riesgo acumulado</label><div style="background:#0a1430;border:1px solid var(--line);border-radius:10px;height:22px;overflow:hidden"><div style="width:${r}%;height:100%;background:${col};transition:width .4s"></div></div></div><div style="flex:0 0 auto"><span class="pill">Puntos ADM: ${pts} / ${max}</span></div></div>`; }
+  function show(){ const n=N[cur]; window.curNode=cur; window.curRisk=risk; drawMeter();
+    if(!n.c){ const pct=max?pts/max:1; box.innerHTML=`<div class="q"><div class="t">${n.t}</div></div><div class="res ${n.end==='good'&&pct>=.7?'go':n.end==='bad'?'nogo':'mid'}">${n.end==='good'?'Final seguro.':n.end==='bad'?'Final inseguro.':'Final.'} Puntos de decisión: ${pts}/${max} (${Math.round(pct*100)} %).</div><h2>Tu registro</h2><ol class="ex" style="line-height:1.6">${log.map(l=>`<li>${l}</li>`).join('')}</ol><button class="sec" id="again">Volver a empezar</button>`;
+      box.querySelector('#again').onclick=()=>{cur=start;pts=0;max=0;risk=0;log=[];show();}; return; }
+    box.innerHTML=`<div class="q"><div class="t" style="font-size:17px">${n.t}</div>${n.tag?`<span class="pill">${n.tag}</span>`:''}</div>`;
+    const bs=[]; shuf(n.c.length).forEach(j=>{ const ch=n.c[j]; const b=document.createElement('button'); b.className='opt'; b.innerHTML=ch.t; bs[j]=b;
+      b.onclick=()=>{ if(box.dataset.lock==cur) return; box.dataset.lock=cur; max+=2; pts+=ch.s; risk=Math.max(0,risk+(ch.r||0));
+        b.classList.add(ch.s===2?'right':ch.s===1?'pick':'wrong'); const best=n.c.findIndex(c=>c.s===2); if(ch.s<2&&best>=0) bs[best].classList.add('right');
+        log.push(`${n.tag?n.tag+': ':''}${ch.t.replace(/<[^>]+>/g,'')} — <b class="${ch.s===2?'ok':ch.s===1?'yel':'bad'}">${ch.s===2?'buena decisión':ch.s===1?'aceptable':'mala decisión'}</b>`);
+        window.curRisk=risk; drawMeter(); const f=document.createElement('div'); f.className='ex'; f.innerHTML=ch.fb; box.appendChild(f);
+        const nx=document.createElement('button'); nx.textContent='Continuar →'; nx.style.marginTop='10px'; nx.onclick=()=>{ delete box.dataset.lock; cur=ch.to; show(); window.scrollTo({top:el.offsetTop-10,behavior:'smooth'}); }; box.appendChild(nx); };
+      box.appendChild(b); }); }
+  show();
+}
+
+
+const N={
+ a:{tag:'Viernes 22:30',t:'Mañana quieres llevar a tu amigo Andrés a almorzar a Lakeview (58 NM). Estás en una cena y te ofrecen otra cerveza.',c:[
+  {t:'No, gracias: mañana vuelo. Me voy a dormir temprano.',to:'b',s:2,r:0,fb:'Bien: proteges el descanso y te alejas del límite de 8 h.'},
+  {t:'Sí, una más: faltan casi 10 horas para salir.',to:'b',s:1,r:10,fb:'Legal, pero suma fatiga y algo de alcohol. Muchos pilotos usan 12–24 h, no 8.'},
+  {t:'Sí, y me quedo hasta tarde: total, mañana tomo café.',to:'b',s:0,r:25,fb:'El café no elimina la fatiga ni el alcohol. Ya empiezas con riesgo alto.'}]},
+ b:{tag:'Sábado 6:45 · IMSAFE',t:'Te despiertas. Dormiste unas 6 horas. Revisas el tiempo: Palmar VFR. TAF de Lakeview: techo 4,000 ft hasta las 12:00 y después BKN 2,500 con lluvia ligera. Tus mínimos personales: techo 3,000 ft.',c:[
+  {t:'Haces IMSAFE y PAVE con calma, y anotas los peligros.',to:'c',s:2,r:0,fb:'Identificar los peligros es el primer paso (Perceive).'},
+  {t:'Ves que Palmar está VFR y te vas al aeropuerto.',to:'c',s:0,r:15,fb:'Solo miraste la salida. El destino y la tendencia también importan.'}]},
+ c:{tag:'7:15 · Evaluar y mitigar',t:'Peligros: algo de fatiga; techo bajando en Lakeview después del mediodía; el registro dice que la calefacción tiene una revisión pendiente; Andrés ya reservó el restaurante a la 1:00.',c:[
+  {t:'Mitigas: salir a las 8:00, almorzar más temprano, combustible para ida y vuelta, alterno Cedar Field, calefacción apagada. Le avisas a Andrés que puede cambiar el plan.',to:'d',s:2,r:-5,fb:'Excelente: bajaste el riesgo con acciones concretas y quitaste presión externa.'},
+  {t:'Sales a las 11:00 como estaba planeado para llegar justo a la reserva.',to:'d',s:0,r:20,fb:'Llegarías cuando el techo empieza a bajar. La presión del horario está decidiendo por ti.'},
+  {t:'Cancelas el vuelo y propones ir en carro.',to:'endNoGo',s:2,r:0,fb:'Decisión válida: no volar nunca es un fracaso.'}]},
+ d:{tag:'Prevuelo',t:'En el prevuelo, notas un olor leve a escape cuando enciendes el motor con la calefacción. Es una mañana fresca.',c:[
+  {t:'Dejas la calefacción cerrada todo el vuelo, abres las ventilaciones y llevas el detector de CO a la vista.',to:'e',s:2,r:0,fb:'Mitigación correcta del riesgo de monóxido de carbono.'},
+  {t:'Usas la calefacción: hace frío y Andrés se queja.',to:'eCO',s:0,r:30,fb:'Una fisura en el intercambiador puede meter CO a la cabina.'}]},
+ eCO:{tag:'Crucero · 4,500 ft',t:'A los 20 minutos, tú y Andrés tienen dolor de cabeza y sueño. El detector de CO se oscurece.',c:[
+  {t:'Calefacción cerrada, ventilaciones abiertas, avisas por radio y aterrizas en el aeropuerto más cercano.',to:'f',s:2,r:-10,fb:'Ese es el procedimiento. Después: chequeo médico y reporte al taller.'},
+  {t:'Bajas un poco la calefacción y sigues.',to:'endBad',s:0,r:40,fb:'Los síntomas empeoran sin que lo notes: el CO afecta el juicio.'}]},
+ e:{tag:'Crucero · 5P a mitad de camino',t:'A 30 NM de Lakeview haces las 5P. El AWOS de Lakeview: viento 300/12, BKN 2,000, visibilidad 5 SM con lluvia ligera. Cedar Field (12 NM al sur): SCT 4,000, 10 SM.',c:[
+  {t:'Techo por debajo de tus mínimos: aplicas DECIDE y te desvías a Cedar Field.',to:'f',s:2,r:-5,fb:'Tus mínimos se escribieron en tierra justamente para este momento.'},
+  {t:'Sigues: 2,000 ft todavía es VFR legal y estás cerca.',to:'g',s:0,r:25,fb:'Legal no es lo mismo que seguro para ti. Get-there-itis.'},
+  {t:'Vuelves a Palmar.',to:'f',s:2,r:-5,fb:'También es una buena decisión: Palmar tiene buen tiempo y es tu base.'}]},
+ g:{tag:'10 NM de Lakeview',t:'La lluvia aumenta y la base de las nubes baja. Para seguir viendo el suelo, tendrías que bajar a 1,200 ft AGL. Adelante está la torre de radio de 1,000 ft.',c:[
+  {t:'Giro de 180° ahora, hacia el buen tiempo, y te desvías a Cedar Field.',to:'f',s:2,r:-10,fb:'El 180° a tiempo te devuelve a donde sabes que hay VFR.'},
+  {t:'Bajas a 1,200 ft para pasar debajo de las nubes.',to:'h',s:0,r:30,fb:'Scud running: cerca del terreno, obstáculos y sin margen.'}]},
+ h:{tag:'1,200 ft · lluvia',t:'De repente entras en una nube. El horizonte desaparece y sientes que estás nivelado, pero el indicador de actitud muestra 20° de inclinación a la izquierda y el VSI baja.',c:[
+  {t:'Crees en los instrumentos: nivelas las alas con el indicador de actitud, giro suave de 180° y subes a una altitud segura. Pides ayuda al ATC.',to:'f2',s:2,r:-5,fb:'Así se sale de una entrada involuntaria en IMC: instrumentos, giro suave, pedir ayuda.'},
+  {t:'Confías en lo que sientes: tu cuerpo te dice que estás nivelado.',to:'endBad',s:0,r:50,fb:'Las leans y la espiral de la muerte: tu oído interno no detecta un giro lento.'}]},
+ f2:{tag:'Después del susto',t:'Saliste de la nube, de nuevo en VFR. Estás nervioso y respiras rápido; sientes hormigueo en los dedos.',c:[
+  {t:'Respiras más despacio, hablas en voz alta y te desvías a Cedar Field.',to:'f',s:2,r:-5,fb:'Hiperventilación controlada. Ahora a tierra.'},
+  {t:'Intentas Lakeview otra vez por otro lado.',to:'endBad',s:0,r:40,fb:'Repetir lo que casi termina mal es la trampa de la invulnerabilidad.'}]},
+ f:{tag:'Aterrizaje',t:'Aterrizas sin problemas. Andrés está un poco decepcionado por el almuerzo.',c:[
+  {t:'Le explicas por qué te desviaste y almuerzan cerca. Después anotas qué aprendiste.',to:'endGood',s:2,r:0,fb:'Evaluar después del vuelo cierra el ciclo de DECIDE.'},
+  {t:'Decides volver a intentar Lakeview en 20 minutos «a ver si mejoró».',to:'endMid',s:0,r:15,fb:'Sin información nueva, intentar lo mismo es presión externa.'}]},
+ endGood:{end:'good',t:'Vuelo seguro. No llegaste a Lakeview, pero tomaste buenas decisiones con buena información. Eso es ADM.'},
+ endNoGo:{end:'good',t:'No volaste hoy. Con fatiga y un techo bajando en el destino, elegir otra opción también es buena toma de decisiones.'},
+ endMid:{end:'mid',t:'Terminaste bien, pero estuviste cerca de repetir el error. Revisa las presiones externas.'},
+ endBad:{end:'bad',t:'Este camino suele terminar en accidente: pérdida de control, impacto contra el terreno u obstáculos, o intoxicación por CO. Vuelve a empezar y busca otra salida.'}};
+runScenario($('#sc'),N,'a');
+quiz($('#qz'),[
+ {q:'En el escenario, ¿qué herramienta usas a mitad del crucero para revisar la situación?',o:['Las 5P','El VOR','El E6B'],a:0,e:'Plan, Plane, Pilot, Passengers, Programming.'},
+ {q:'El techo en el destino está por debajo de tu mínimo personal, pero dentro del mínimo legal. Lo correcto es…',o:['Seguir, porque es legal','Respetar tu mínimo personal y desviarte','Bajar para ver mejor'],a:1,e:'Los mínimos personales existen para estas situaciones.'},
+ {q:'Avisar a tu pasajero desde temprano que el plan podría cambiar ayuda a…',o:['Reducir las presiones externas','Ahorrar combustible','Mejorar el tiempo'],a:0,e:'Menos presión = mejores decisiones.'},
+ {q:'Si entras sin querer en una nube, lo primero es…',o:['Mirar afuera para buscar el suelo','Nivelar las alas con el indicador de actitud y hacer un giro suave de 180°','Bajar rápido'],a:1,e:'Cree en tus instrumentos.'},
+ {q:'Después de un vuelo con un desvío, el último paso de DECIDE es…',o:['Evaluar qué funcionó y qué cambiarías','Olvidarlo','Volver a intentarlo enseguida'],a:0,e:'Cada vuelo te enseña algo.'}]);
+
+</script><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script><script type="module" src="m3sim.js"></script></body></html>

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C1-M1-L7 · Simulación 3D – Virajes y factor de carga</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="sim.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head><body><div class="wrap">
+<header><span class="badge">M1 · L7</span><span class="kick">FUNDAMENTOS DEL VUELO · SIMULACIÓN 3D</span><h1>Virajes y factor de carga</h1><div class="en">Load factor · stall speed · V-g diagram</div></header>
+<div class="grid">
+<div class="holo stage" id="stage"><i class="cn tl"></i><i class="cn tr"></i><i class="cn bl"></i><i class="cn br"></i>
+<div id="loading">CARGANDO HOLOGRAMA…</div><canvas id="cv"></canvas>
+<div class="bar"><div class="seg"><button class="c172 on" data-ac="c172">Cessna 172 · ala alta</button><button class="pa28" data-ac="pa28">Piper PA-28 · ala baja</button></div></div>
+<div class="views"><button data-v="q">3/4</button><button data-v="side">Lateral</button><button data-v="front">Frente</button><button data-v="top">Arriba</button><button data-v="tail">Cola</button></div>
+<div class="alert" id="alert"></div><div class="hud" id="hud"></div>
+</div>
+<div class="side">
+<div class="holo pane"><i class="cn tl"></i><i class="cn br"></i>
+<h2>1 · Inclina el avión (viraje nivelado)</h2>
+<label>Inclinación <span id="lB"></span></label><input type="range" id="sB" min="0" max="75" value="30">
+<div><button class="btn alt" data-b="30">30°</button><button class="btn alt" data-b="45">45° checkride</button><button class="btn alt" data-b="60">60°</button></div>
+<div class="stats"><div class="stat"><small>Factor de carga</small><b id="oN"></b></div><div class="stat"><small>Velocidad de pérdida</small><b id="oV"></b></div><div class="stat"><small>Aumento de la pérdida</small><b id="oP"></b></div><div class="stat"><small>Piloto de 180 lb «pesa»</small><b id="oW"></b></div></div>
+<div class="res" id="r1"></div>
+</div>
+<div class="holo pane"><i class="cn tl"></i><i class="cn br"></i>
+<h2>2 · Diagrama V-g y velocidad de maniobra</h2>
+<label>Peso del avión <span id="lW"></span></label><input type="range" id="sW" min="1900" max="2550" step="10" value="2550">
+<div><button class="btn" data-c="n">Normal +3.8 G</button><button class="btn alt" data-c="u">Utilitaria +4.4 G</button></div>
+<div class="stats"><div class="stat" style="grid-column:span 2"><small>VA (velocidad de maniobra)</small><b id="oVA"></b></div></div>
+<svg id="vg" viewBox="0 0 900 330"></svg>
+<p class="sub" id="vnote"></p>
+</div>
+</div></div>
+<footer><span>Ground School · Freddy Sandoval</span><span>PHAK cap. 5 · POH C172S / PA-28-161 · Verifica el POH de tu avión</span></footer></div>
+<script type="module">
+import { createSim, THREE, $, clamp, lerp, D2R } from './sim3d.js';
+const S = createSim({ view: [14, 4.5, 8], target: [0, 2.4, 0] });
+const AC = { c172: { vs: 48, va: 105, wmax: 2550, wmin: 1900, vno: 129, vne: 163, note: 'C172S (POH): VA 105 KIAS a 2,550 lb · 98 a 2,200 · 90 a 1,900. VS1 48 KIAS.' },
+  pa28: { vs: 50, va: 111, wmax: 2440, wmin: 1500, vno: 126, vne: 160, note: 'PA-28-161 (POH): VA 111 KIAS a 2,440 lb · 88 a 1,531. VS1 50 KIAS. Otros modelos de PA-28 tienen otras cifras: verifica tu POH.' } };
+let cat = 'n', bank = 30, bCur = 30, nG = 1;
+const AL = S.arrow('#22c55e', 0.08), AV = S.arrow('#86efac', 0.05), AH = S.arrow('#f97316', 0.06), AW = S.arrow('#ef4444', 0.08);
+S.label('Sustentación', '#22c55e', () => AL.visible ? AL.tip() : null); S.label('Componente horizontal', '#f97316', () => AH.visible ? AH.tip() : null, 'b'); S.label('Peso', '#ef4444', () => AW.tip(), 'b');
+function turn() { bank = +$('sB').value; const ac = AC[S.cur]; $('lB').textContent = bank + '°'; const n = 1 / Math.cos(bank * D2R), vs = ac.vs * Math.sqrt(n); nG = n;
+  $('oN').textContent = n.toFixed(2) + ' G'; $('oV').textContent = Math.round(vs) + ' KIAS'; $('oP').textContent = '+' + Math.round((Math.sqrt(n) - 1) * 100) + ' %'; $('oW').textContent = Math.round(180 * n) + ' lb';
+  const r1 = $('r1'); if (n >= 3.8) { r1.className = 'res no'; r1.innerHTML = '⛔ Más de 3.8 G: excede el límite de la categoría normal.'; }
+  else if (bank >= 60) { r1.className = 'res warn'; r1.innerHTML = `A ${bank}° el ala soporta ${n.toFixed(1)} veces el peso y la pérdida ocurre a ${Math.round(vs)} KIAS. Un viraje escarpado cerca del suelo es peligroso.`; }
+  else if (bank >= 45) { r1.className = 'res warn'; r1.innerHTML = '45°: el viraje escarpado del checkride (≈ 1.4 G). Más presión atrás para mantener la altitud.'; }
+  else { r1.className = 'res ok'; r1.innerHTML = 'Para mantener la altitud en el viraje, aumenta el ángulo de ataque (presión atrás). La componente horizontal de la sustentación hace girar al avión.'; }
+  $('hud').innerHTML = `<div class="h"><small>Factor de carga</small><b style="color:${n >= 3.8 ? '#ef4444' : n >= 2 ? '#f59e0b' : '#fff'}">${n.toFixed(2)} G</b></div><div class="h"><small>Pérdida</small><b>${Math.round(vs)} kt</b></div>`; }
+function vg() { const ac = AC[S.cur]; const W = +$('sW').value; $('lW').textContent = W.toLocaleString('en-US') + ' lb'; const nl = cat === 'n' ? 3.8 : 4.4; const va = ac.va * Math.sqrt(W / ac.wmax); $('oVA').textContent = '≈ ' + Math.round(va) + ' KIAS';
+  const x0 = 70, y0 = 250, w = 780, X = v => x0 + v / 180 * w, Y = n => y0 - n / 5 * 220; let d = ''; for (let v = 0; v <= va; v += 1) d += (v ? 'L' : 'M') + X(v) + ',' + Y(Math.min(nl, nl * (v / va) ** 2)); let dn = ''; for (let v = 0; v <= va * .9; v += 1) dn += (v ? 'L' : 'M') + X(v) + ',' + Y(-Math.min(1.52, 1.52 * (v / (va * .9)) ** 2));
+  const VNO = ac.vno, VNE = ac.vne;
+  $('vg').innerHTML = `<path d="M${X(0)},${Y(0)} ${d.replace('M', 'L')} L${X(VNO)},${Y(nl)} L${X(VNO)},${Y(-1.52)} L${X(0)},${Y(0)}Z" fill="#22c55e" opacity=".14"/>
+  <line x1="${x0}" y1="${Y(0)}" x2="${x0 + w}" y2="${Y(0)}" stroke="#9fb6cf"/><line x1="${x0}" y1="${Y(-1.8)}" x2="${x0}" y2="${Y(5)}" stroke="#9fb6cf"/>
+  ${[1, 2, 3, 4].map(n => `<text x="${x0 - 10}" y="${Y(n) + 7}" fill="#9fb6cf" font-size="20" text-anchor="end">+${n}</text>`).join('')}
+  <path d="${d}" stroke="#f97316" stroke-width="5" fill="none"/><path d="${dn}" stroke="#f97316" stroke-width="3" fill="none" opacity=".6"/>
+  <line x1="${X(va)}" y1="${Y(nl)}" x2="${X(VNE)}" y2="${Y(nl)}" stroke="#ef4444" stroke-width="5"/><text x="${X(VNE)}" y="${Y(nl) - 10}" fill="#ef4444" font-size="22" font-weight="800" text-anchor="end">Límite +${nl} G</text>
+  <circle cx="${X(va)}" cy="${Y(nl)}" r="10" fill="#facc15"/><line x1="${X(va)}" y1="${Y(nl)}" x2="${X(va)}" y2="${Y(0)}" stroke="#facc15" stroke-dasharray="6 6"/><text x="${X(va)}" y="${Y(0) + 26}" fill="#facc15" font-size="22" font-weight="800" text-anchor="middle">VA ${Math.round(va)}</text>
+  <line x1="${X(VNO)}" y1="${Y(-1.6)}" x2="${X(VNO)}" y2="${Y(nl)}" stroke="#facc15" stroke-dasharray="4 6"/><text x="${X(VNO)}" y="${Y(-1.6) + 24}" fill="#facc15" font-size="19" text-anchor="middle">VNO ${VNO}</text><line x1="${X(VNE)}" y1="${Y(-1.6)}" x2="${X(VNE)}" y2="${Y(nl)}" stroke="#ef4444" stroke-dasharray="4 6"/><text x="${X(VNE)}" y="${Y(-1.6) + 24}" fill="#ef4444" font-size="19" text-anchor="middle">VNE ${VNE}</text>
+  <text x="${X(va * .42)}" y="${Y(1.7)}" fill="#f97316" font-size="20" font-weight="700" text-anchor="end">curva de pérdida</text>`;
+  document.querySelectorAll('[data-c]').forEach(b => b.className = b.dataset.c === cat ? 'btn' : 'btn alt'); $('vnote').textContent = ac.note + ' Diagrama ilustrativo: por debajo de VA el ala entra en pérdida antes de superar el límite de carga.'; }
+document.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { cat = b.dataset.c; vg(); }); $('sB').oninput = turn; $('sW').oninput = vg;
+document.querySelectorAll('[data-b]').forEach(b => b.onclick = () => { $('sB').value = b.dataset.b; turn(); });
+S.onAC = t => { const ac = AC[t]; $('sW').min = ac.wmin; $('sW').max = ac.wmax; $('sW').value = ac.wmax; turn(); vg(); };
+S.setAC('c172');
+S.onFrame = (t, dt) => {
+  const A = S.A; bCur = lerp(bCur, bank, 1 - Math.exp(-dt * 3)); const n = 1 / Math.cos(bCur * D2R);
+  S.alt = 2.6; S.pose(2 + Math.min(8, (n - 1) * 3), bCur, 0); S.yoke(0, 0, 0, 0); S.surf('flap', 0, 0); S.surf('tab', 0, 0);
+  const cg = A.att.getWorldPosition(new THREE.Vector3()); const up = new THREE.Vector3(0, 1, 0).applyQuaternion(A.att.quaternion); up.x = 0; up.normalize();
+  const k = 1.9, L = up.clone().multiplyScalar(k * Math.min(n, 4));
+  AL.set(cg, L); AV.set(cg, new THREE.Vector3(0, L.y, 0), 0.6); AH.set(cg.clone().add(new THREE.Vector3(0, L.y, 0)), new THREE.Vector3(0, 0, L.z), bCur > 3 ? 1 : 0);
+  AW.set(cg, new THREE.Vector3(0, -k, 0));
+};
+
+</script></body></html>

@@ -1,0 +1,133 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>M3 · L6 · Desorientación e ilusiones</title><link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b1630;--card:#112142;--card2:#16294f;--line:rgba(147,197,253,.28);--tx:#f8fafc;--sub:#93c5fd;--dim:#94a3b8;--or:#f97316;--ok:#22c55e;--bad:#ef4444;--yel:#facc15;--cy:#22d3ee;--vi:#a78bfa;--am:#f59e0b;--bl:#3b82f6;--mg:#d946ef}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--tx);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-text-size-adjust:100%}
+body{background-image:linear-gradient(rgba(21,39,77,.6) 1px,transparent 1px),linear-gradient(90deg,rgba(21,39,77,.6) 1px,transparent 1px);background-size:40px 40px}
+.wrap{max-width:1060px;margin:0 auto;padding:18px 14px 60px}
+header .k{color:var(--sub);font-size:13px;font-weight:600;letter-spacing:.3px}
+h1{font-size:clamp(24px,5vw,36px);margin:4px 0 2px;font-weight:800}
+h1 .en,.en{color:var(--sub);font-style:italic;font-weight:400;font-size:.55em}
+h2{font-size:clamp(19px,3.6vw,24px);margin:26px 0 10px;font-weight:800}
+p{line-height:1.5;color:#dbe4f3}
+.card{background:rgba(17,33,66,.92);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.row>*{flex:1 1 220px}
+label{font-size:14px;color:var(--sub);font-weight:600;display:block;margin-bottom:4px}
+input[type=range]{width:100%;accent-color:var(--or)}
+input[type=number],input[type=text],input[type=time],select{width:100%;background:#0a1430;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:17px;font-family:inherit}
+button{background:var(--or);color:#0b1630;border:0;border-radius:12px;padding:11px 16px;font-weight:800;font-size:16px;cursor:pointer;font-family:inherit}
+button.sec{background:transparent;color:var(--sub);border:1px solid var(--line)}
+button:active{transform:scale(.98)}
+.big{font-size:clamp(26px,6vw,40px);font-weight:800}
+.mono{font-family:'DejaVu Sans Mono',ui-monospace,Menlo,monospace}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:13px;font-weight:700;border:1px solid var(--line);color:var(--sub)}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.yel{color:var(--yel)}
+canvas,svg{max-width:100%;display:block}
+.cv{width:100%;height:auto;border-radius:12px;border:1px solid var(--line);touch-action:none}
+.q{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.q .t{font-weight:700;margin-bottom:10px;line-height:1.4}
+.opt{display:block;width:100%;text-align:left;background:#0a1430;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:11px 12px;margin:6px 0;font-weight:600;font-size:15.5px}
+.opt.right{border-color:var(--ok);background:rgba(34,197,94,.15)}.opt.wrong{border-color:var(--bad);background:rgba(239,68,68,.15)}.opt.pick{border-color:var(--or);background:rgba(249,115,22,.15)}
+.ex{font-size:14.5px;color:#cbd5e1;margin-top:8px;line-height:1.45}
+.score{font-size:20px;font-weight:800}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.tabs button{flex:1 1 auto}
+.tabs button.on{background:var(--or);color:#0b1630}.tabs button:not(.on){background:transparent;color:var(--sub);border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:14.5px}th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:center}th{color:var(--sub);font-size:12.5px}
+.chip{display:inline-block;margin:4px;padding:9px 13px;border-radius:12px;border:1px solid var(--line);background:#0a1430;color:var(--tx);font-weight:700;font-size:15px;cursor:pointer}
+.chip.on{border-color:var(--or);background:rgba(249,115,22,.18)}
+.res{border-radius:14px;padding:14px;margin-top:10px;font-weight:700;line-height:1.45}
+.res.go{background:rgba(34,197,94,.15);border:1px solid var(--ok)}.res.nogo{background:rgba(239,68,68,.15);border:1px solid var(--bad)}.res.mid{background:rgba(250,204,21,.13);border:1px solid var(--yel)}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+footer{color:var(--dim);font-size:12.5px;margin-top:30px;text-align:center}
+.hide{display:none}
+</style><link rel="stylesheet" href="stage.css"></head><body data-l="L6"><div class="wrap">
+
+<header><div class="k">C1 · Piloto Privado · Módulo 3 · Lección 6 · Simulación</div><h1>Lo que sientes vs. lo que pasa <span class="en">Spatial disorientation · illusions</span></h1></header>
+<div class="card s3"><div class="s3top"><span class="pill">Escenario 3D · arrastra para girar</span><div class="acsel"><button data-ac="c172">Cessna 172 · ala alta</button><button data-ac="pa28">Piper PA-28 · ala baja</button></div></div>
+<div id="stage3d" class="stage3d"><canvas id="cv3d"></canvas><div id="hud3d" class="hud3d"></div><div id="loading">Cargando escenario 3D…</div></div>
+<div class="views"><button data-v="q">3/4</button><button data-v="front">Frente</button><button data-v="side">Lado</button><button data-v="tail">Atrás</button><button data-v="top">Arriba</button></div>
+<div class="cmp" id="cmp3d"></div></div>
+<p>Estás dentro de una nube, sin horizonte. A la izquierda, el indicador de actitud (la verdad). A la derecha, lo que te dice tu oído interno. El oído no detecta giros más lentos que unos 2° por segundo, y un giro constante deja de sentirse.</p>
+<div class="card"><canvas id="cv" class="cv" width="1000" height="430"></canvas>
+ <div class="row" style="margin-top:10px"><button id="b1">▶ Las leans</button><button id="b2">▶ Espiral de la muerte</button><button class="sec" id="b0">Reiniciar</button></div>
+ <div style="margin-top:12px"><label>Control manual de alerones (velocidad de alabeo): <span id="rv" class="mono">0 °/s</span></label><input type="range" id="ail" min="-15" max="15" step="0.5" value="0"></div>
+ <div id="msg" class="ex" style="font-size:16px;min-height:48px"></div></div>
+<h2>Ilusiones en la aproximación</h2><p>¿Qué crees que pasa y qué tiende a hacer el piloto?</p><div id="rw"></div>
+<h2>Preguntas</h2><div id="qz"></div>
+<footer>Ground School · Freddy Sandoval · M3 – Factores humanos y ADM · Basado en PHAK (FAA-H-8083-25C) caps. 2 y 17, AIM cap. 8 y 14 CFR 91.17 / 91.211. Escenarios ficticios, solo para entrenamiento.</footer>
+</div><script>
+function shuf(n){const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function quiz(el, qs){ el.innerHTML=''; let score=0, done=0; const n=qs.length; const sc=document.createElement('div'); sc.className='score';
+  qs.forEach((Q,i)=>{ const d=document.createElement('div'); d.className='q'; d.innerHTML=`<div class="t">${i+1}. ${Q.q}</div>`;
+    const ex=document.createElement('div'); ex.className='ex hide';
+    const bs=[]; shuf(Q.o.length).forEach(j=>{ const o=Q.o[j]; const b=document.createElement('button'); b.className='opt'; b.innerHTML=o; bs[j]=b;
+      b.onclick=()=>{ if(d.dataset.done) return; d.dataset.done=1; done++;
+        if(j===Q.a){b.classList.add('right'); score++; ex.innerHTML='<b class="ok">¡Correcto!</b> '+Q.e;}
+        else {b.classList.add('wrong'); bs[Q.a].classList.add('right'); ex.innerHTML='<b class="bad">No es correcto.</b> '+Q.e;}
+        ex.classList.remove('hide'); sc.textContent=`Puntaje: ${score} / ${n}`+(done===n?(score/n>=.7?' · ¡Aprobado!':' · Repasa y vuelve a intentar'):''); };
+      d.appendChild(b); }); d.appendChild(ex); el.appendChild(d); });
+  sc.textContent=`Puntaje: 0 / ${n}`; el.appendChild(sc); }
+const $=s=>document.querySelector(s);
+function shuf(n){const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+// motor de escenarios ramificados: N = {id:{t, img?, c:[{t, to, s(puntos ADM 0-2), r(riesgo +), fb}]}}
+function runScenario(el, N, start, opts={}){
+  let cur=start, pts=0, max=0, risk=0, log=[];
+  const meter=document.createElement('div'); const box=document.createElement('div'); el.appendChild(meter); el.appendChild(box);
+  function drawMeter(){ const r=Math.min(100,risk); const col=r<30?'#22c55e':r<55?'#facc15':r<75?'#f97316':'#ef4444';
+    meter.innerHTML=`<div class="row" style="margin-bottom:8px"><div><label>Riesgo acumulado</label><div style="background:#0a1430;border:1px solid var(--line);border-radius:10px;height:22px;overflow:hidden"><div style="width:${r}%;height:100%;background:${col};transition:width .4s"></div></div></div><div style="flex:0 0 auto"><span class="pill">Puntos ADM: ${pts} / ${max}</span></div></div>`; }
+  function show(){ const n=N[cur]; window.curNode=cur; window.curRisk=risk; drawMeter();
+    if(!n.c){ const pct=max?pts/max:1; box.innerHTML=`<div class="q"><div class="t">${n.t}</div></div><div class="res ${n.end==='good'&&pct>=.7?'go':n.end==='bad'?'nogo':'mid'}">${n.end==='good'?'Final seguro.':n.end==='bad'?'Final inseguro.':'Final.'} Puntos de decisión: ${pts}/${max} (${Math.round(pct*100)} %).</div><h2>Tu registro</h2><ol class="ex" style="line-height:1.6">${log.map(l=>`<li>${l}</li>`).join('')}</ol><button class="sec" id="again">Volver a empezar</button>`;
+      box.querySelector('#again').onclick=()=>{cur=start;pts=0;max=0;risk=0;log=[];show();}; return; }
+    box.innerHTML=`<div class="q"><div class="t" style="font-size:17px">${n.t}</div>${n.tag?`<span class="pill">${n.tag}</span>`:''}</div>`;
+    const bs=[]; shuf(n.c.length).forEach(j=>{ const ch=n.c[j]; const b=document.createElement('button'); b.className='opt'; b.innerHTML=ch.t; bs[j]=b;
+      b.onclick=()=>{ if(box.dataset.lock==cur) return; box.dataset.lock=cur; max+=2; pts+=ch.s; risk=Math.max(0,risk+(ch.r||0));
+        b.classList.add(ch.s===2?'right':ch.s===1?'pick':'wrong'); const best=n.c.findIndex(c=>c.s===2); if(ch.s<2&&best>=0) bs[best].classList.add('right');
+        log.push(`${n.tag?n.tag+': ':''}${ch.t.replace(/<[^>]+>/g,'')} — <b class="${ch.s===2?'ok':ch.s===1?'yel':'bad'}">${ch.s===2?'buena decisión':ch.s===1?'aceptable':'mala decisión'}</b>`);
+        window.curRisk=risk; drawMeter(); const f=document.createElement('div'); f.className='ex'; f.innerHTML=ch.fb; box.appendChild(f);
+        const nx=document.createElement('button'); nx.textContent='Continuar →'; nx.style.marginTop='10px'; nx.onclick=()=>{ delete box.dataset.lock; cur=ch.to; show(); window.scrollTo({top:el.offsetTop-10,behavior:'smooth'}); }; box.appendChild(nx); };
+      box.appendChild(b); }); }
+  show();
+}
+
+
+let bank=0,feel=0,rate=0,vs=0,alt=4500,t=0,script=null,last=performance.now();
+const TH=2,TAU=12;
+function step(dt){if(script){const r=script(t);if(r===null){script=null;}else rate=r;}
+ bank=Math.max(-70,Math.min(70,bank+rate*dt));
+ if(Math.abs(rate)>TH)feel+=rate*dt;else feel+= -feel*dt/TAU;
+ vs=-Math.max(0,Math.abs(bank)-5)*30;alt+=vs/60*dt;t+=dt;}
+function ai(x,cx,cy,R,b,label,col,sub){x.save();x.beginPath();x.arc(cx,cy,R,0,7);x.clip();x.translate(cx,cy);x.rotate(b*Math.PI/180);x.fillStyle='#3b82f6';x.fillRect(-R*2,-R*2,R*4,R*2);x.fillStyle='#92400e';x.fillRect(-R*2,0,R*4,R*2);x.strokeStyle='#fff';x.lineWidth=3;x.beginPath();x.moveTo(-R*2,0);x.lineTo(R*2,0);x.stroke();x.restore();
+ x.strokeStyle='#cbd5e1';x.lineWidth=6;x.beginPath();x.arc(cx,cy,R,0,7);x.stroke();x.strokeStyle='#facc15';x.lineWidth=7;x.beginPath();x.moveTo(cx-70,cy);x.lineTo(cx-22,cy);x.lineTo(cx,cy+16);x.lineTo(cx+22,cy);x.lineTo(cx+70,cy);x.stroke();
+ x.fillStyle=col;x.font='800 20px Inter';x.textAlign='center';x.fillText(label,cx,cy-R-18);x.fillStyle='#fff';x.font='800 22px Inter';x.fillText(sub,cx,cy+R+34);x.textAlign='left';}
+function draw(){const c=$('#cv'),x=c.getContext('2d');x.fillStyle='#9aa3ad';x.fillRect(0,0,1000,430);
+ for(let i=0;i<30;i++){x.fillStyle='rgba(255,255,255,.18)';x.beginPath();x.arc((i*137+t*120)%1100-50,(i*61)%430,40+(i%5)*12,0,7);x.fill();}
+ const fb=Math.round(-feel),rb=Math.round(-bank);
+ ai(x,250,215,140,-bank,'INSTRUMENTO (la verdad)','#0b1630',bank===0?'nivelado':`${Math.abs(Math.round(bank))}° ${bank<0?'izquierda':'derecha'}`);
+ ai(x,750,215,140,-feel,'LO QUE SIENTES','#7c2d12',Math.abs(feel)<2?'«nivelado»':`«${Math.abs(Math.round(feel))}° ${feel<0?'izquierda':'derecha'}»`);
+ x.fillStyle='#0b1630';x.font='700 17px Inter';x.fillText(`Altitud ${Math.round(alt).toLocaleString('en-US')} ft · VS ${Math.round(vs)} ft/min`,390,415);
+ const d=Math.abs(bank-feel);$('#msg').innerHTML=d>10?`<b class="bad">¡Desorientación!</b> Tu cuerpo y el avión no coinciden por ${Math.round(d)}°. Cree en el indicador de actitud.`:(Math.abs(bank)>5&&Math.abs(feel)<2?'<b class="yel">Cuidado:</b> estás inclinado y no lo sientes.':'');}
+function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;step(dt);draw();requestAnimationFrame(loop);}requestAnimationFrame(loop);
+function reset(){bank=0;feel=0;rate=0;alt=4500;t=0;script=null;$('#ail').value=0;$('#rv').textContent='0 °/s';}
+$('#b0').onclick=reset;
+$('#ail').oninput=()=>{script=null;rate=+$('#ail').value;$('#rv').textContent=rate+' °/s';};
+$('#b1').onclick=()=>{reset();script=tt=>tt<20?-1.2:(tt<21.2?20:(tt<30?0:null));};
+$('#b2').onclick=()=>{reset();script=tt=>tt<25?-1.5:(tt<45?0:null);};
+const RW=[
+ {t:'La pista es mucho más angosta que la de tu aeropuerto.',o:['Crees que estás alto → vuelas una aproximación baja','Crees que estás bajo → vuelas alto','No hay ilusión'],a:0,e:'Pista angosta = parece que estás más alto. Riesgo: aterrizar corto.'},
+ {t:'La pista sube hacia el fondo (pendiente hacia arriba).',o:['Crees que estás bajo → vuelas alto','Crees que estás alto → vuelas una aproximación baja','Solo afecta de noche'],a:1,e:'Pendiente hacia arriba = parece que estás alto.'},
+ {t:'Aproximación de noche sobre agua, sin luces entre tú y la pista.',o:['Ilusión de agujero negro: crees que estás alto y bajas de más','Crees que estás más lejos','Autocinesis'],a:0,e:'Black hole approach: usa el VASI/PAPI y la senda planeada.'},
+ {t:'Hay bruma: la pista se ve borrosa.',o:['Crees que estás más lejos (y alto) → vuelas bajo','Crees que estás más cerca → vuelas alto','La bruma no engaña'],a:0,e:'La bruma hace que el terreno parezca más lejano.'},
+ {t:'Pista más ancha de lo normal.',o:['Crees que estás bajo → vuelas una aproximación alta','Crees que estás alto → vuelas bajo','Ilusión de inversión'],a:0,e:'Lo contrario de la pista angosta: riesgo de aterrizar largo o nivelar alto.'}];
+function rwy(c,k){const x=c.getContext('2d');const w=c.width,h=c.height;x.fillStyle=k===2?'#020409':'#7fb0e0';x.fillRect(0,0,w,h*.42);x.fillStyle=k===2?'#030712':'#6f9a4f';x.fillRect(0,h*.42,w,h);if(k===3){x.fillStyle='rgba(220,225,230,.55)';x.fillRect(0,0,w,h);}
+ const tw=[8,20,16,16,40][k],bw=[40,110,80,80,190][k],top=h*(k===1?.40:.46);x.fillStyle=k===2?'#111':'#3a3c42';x.beginPath();x.moveTo(w/2-tw,top);x.lineTo(w/2+tw,top);x.lineTo(w/2+bw,h);x.lineTo(w/2-bw,h);x.fill();
+ if(k===2){x.fillStyle='#fff3c4';for(let i=0;i<=10;i++){const f=i/10,yy=top+(h-top)*f,ww=tw+(bw-tw)*f;x.fillRect(w/2-ww-2,yy,3,3);x.fillRect(w/2+ww,yy,3,3);}}}
+RW.forEach((r,k)=>{const d=document.createElement('div');d.className='q';const c=document.createElement('canvas');c.width=420;c.height=170;c.className='cv';c.style.maxWidth='420px';d.innerHTML=`<div class="t">${k+1}. ${r.t}</div>`;d.appendChild(c);rwy(c,k);const e=document.createElement('div');e.className='ex';const bs=[];
+ shuf(3).forEach(j=>{const b=document.createElement('button');b.className='opt';b.textContent=r.o[j];bs[j]=b;b.onclick=()=>{if(d.dataset.d)return;d.dataset.d=1;b.classList.add(j===r.a?'right':'wrong');bs[r.a].classList.add('right');e.innerHTML=r.e;};d.appendChild(b);});d.appendChild(e);$('#rw').appendChild(d);});
+quiz($('#qz'),[
+ {q:'Después de un giro largo y constante en nubes, al nivelar las alas el piloto siente que gira al lado contrario. Es…',o:['Las leans','Coriolis','Autocinesis'],a:0,e:'El líquido del canal sigue moviéndose al detenerse el giro.'},
+ {q:'Mover la cabeza bruscamente durante un giro prolongado puede causar…',o:['La ilusión de Coriolis','La ilusión de pista angosta','Hipoxia'],a:0,e:'Sensación de girar en otro eje: muy desorientadora.'},
+ {q:'Una aceleración fuerte en el despegue puede hacer sentir que la nariz sube. Es la ilusión…',o:['Somatogravica','De inversión','De falso horizonte'],a:0,e:'El piloto tiende a bajar la nariz, a veces hacia el terreno.'},
+ {q:'Una pista con pendiente hacia arriba hace que el piloto…',o:['Vuele una aproximación más baja de lo normal','Vuele más alto','Aterrice largo siempre'],a:0,e:'Cree que está alto y desciende de más.'},
+ {q:'De noche, una luz fija que miras durante varios segundos parece moverse. Es…',o:['Autocinesis','Coriolis','Falso horizonte'],a:0,e:'Evítala moviendo la vista y comparando con otras referencias.'}]);
+
+</script><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script><script type="module" src="m3sim.js"></script></body></html>

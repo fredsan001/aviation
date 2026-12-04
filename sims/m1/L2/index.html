@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C1-M1-L2 · Simulación 3D – Las cuatro fuerzas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="sim.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head><body><div class="wrap">
+<header><span class="badge">M1 · L2</span><span class="kick">FUNDAMENTOS DEL VUELO · SIMULACIÓN 3D</span><h1>Equilibra las cuatro fuerzas</h1><div class="en">Lift · weight · thrust · drag</div></header>
+<div class="grid">
+<div class="holo stage" id="stage"><i class="cn tl"></i><i class="cn tr"></i><i class="cn bl"></i><i class="cn br"></i>
+<div id="loading">CARGANDO HOLOGRAMA…</div><canvas id="cv"></canvas>
+<div class="bar"><div class="seg"><button class="c172 on" data-ac="c172">Cessna 172 · ala alta</button><button class="pa28" data-ac="pa28">Piper PA-28 · ala baja</button></div></div>
+<div class="views"><button data-v="q">3/4</button><button data-v="side">Lateral</button><button data-v="front">Frente</button><button data-v="top">Arriba</button><button data-v="tail">Cola</button></div>
+<div class="alert" id="alert"></div><div class="hud" id="hud"></div>
+</div>
+<div class="side">
+<div class="holo pane"><i class="cn tl"></i><i class="cn br"></i>
+<h2>Controles</h2>
+<label>Potencia <span id="lP"></span></label><input type="range" id="sP" min="0" max="100" value="65">
+<label>Actitud de cabeceo <span id="lA"></span></label><input type="range" id="sA" min="-4" max="12" value="0" step="0.5">
+<label>Peso <span id="lW"></span></label><input type="range" id="sW" min="1900" max="2550" value="2300" step="50">
+<div><button class="btn alt" data-pre="cru">Crucero</button><button class="btn alt" data-pre="pow">Más potencia</button><button class="btn alt" data-pre="idle">Motor en ralentí</button><button class="btn alt" data-pre="heavy">Avión pesado</button></div>
+<div class="stats"><div class="stat"><small>Velocidad (KIAS aprox.)</small><b id="oV"></b></div><div class="stat"><small>Empuje − resistencia</small><b id="oTD"></b></div><div class="stat"><small>Régimen vertical</small><b id="oVS"></b></div><div class="stat"><small>Sustentación / peso</small><b id="oLW"></b></div></div>
+<div class="res" id="state"></div>
+<p class="sub">La actitud fija la velocidad («pitch for airspeed»); la potencia decide si subes o bajas («power for altitude»). Modelo simplificado, valores ilustrativos.</p>
+</div>
+<div class="holo pane"><i class="cn tl"></i><i class="cn br"></i>
+<h2>Resistencia parásita, inducida y total</h2><p class="sub">Cambia la velocidad con la actitud y mira dónde estás en la curva.</p><svg id="dc" viewBox="0 0 700 380"></svg>
+<div class="cmp" id="cmp"></div>
+</div>
+</div></div>
+<footer><span>Ground School · Freddy Sandoval</span><span>PHAK cap. 5 · Valores ilustrativos, no del POH</span></footer></div>
+<script type="module">
+import { createSim, THREE, $, clamp, NAME } from './sim3d.js';
+const S = createSim({ view: [9, 4.2, 12], target: [0, 2, 0] });
+const a = 0.01529, b = 544500;
+const Dp = V => a * V * V, Di = (V, W) => b / (V * V) * (W / 2550) ** 2, T = (V, P) => 708 * (P / 100) * (1 - V / 220);
+const AL = S.arrow('#22c55e'), AW = S.arrow('#ef4444'), AT = S.arrow('#3b82f6'), AD = S.arrow('#facc15');
+const lab = [['Sustentación', '#22c55e', AL], ['Peso', '#ef4444', AW], ['Empuje', '#3b82f6', AT], ['Resistencia', '#facc15', AD]].map(([t, c, A]) => S.label(t, c, () => A.visible ? A.tip() : null));
+const flow = S.flow(80); flow.center.set(0, 2, 0);
+let st = {};
+function upd() {
+  const P = +$('sP').value, pit = +$('sA').value, W = +$('sW').value;
+  $('lP').textContent = P + ' %'; $('lA').textContent = pit.toFixed(1) + '°'; $('lW').textContent = W + ' lb';
+  const V = Math.max(50, 110 - 5 * pit); const D = Dp(V) + Di(V, W), Th = T(V, P); const roc = (Th - D) * V * 101.27 / W;
+  $('oV').textContent = Math.round(V) + ' kt'; $('oTD').textContent = (Th - D > 0 ? '+' : '') + Math.round(Th - D) + ' lbf'; $('oVS').textContent = (roc > 0 ? '+' : '') + Math.round(roc / 10) * 10 + ' fpm'; $('oLW').textContent = '≈ 1.0';
+  const s = $('state'); if (roc > 60) { s.className = 'res ok'; s.innerHTML = '⬆ <b>Empuje mayor que la resistencia</b>: el avión asciende a esta velocidad.'; } else if (roc < -60) { s.className = 'res no'; s.innerHTML = '⬇ <b>Resistencia mayor que el empuje</b>: el avión desciende a esta velocidad.'; } else { s.className = 'res'; s.innerHTML = '✈ <b>Equilibrio</b>: sustentación ≈ peso y empuje ≈ resistencia → vuelo recto y nivelado.'; }
+  st = { P, pit, W, V, D, Th, roc }; chart(V, D, W);
+  $('hud').innerHTML = `<div class="h"><small>Velocidad</small><b>${Math.round(V)} kt</b></div><div class="h"><small>Vario</small><b style="color:${roc > 60 ? '#22c55e' : roc < -60 ? '#ef4444' : '#fff'}">${roc > 0 ? '+' : ''}${Math.round(roc / 10) * 10}</b></div>`;
+}
+function chart(V, D, W) {
+  const x0 = 60, y0 = 330, w = 600, h = 280, X = v => x0 + (v - 50) / 110 * w, Y = d => y0 - d / 420 * h; let pp = '', ii = '', tt = '';
+  for (let v = 50; v <= 160; v += 2) { const c = v > 50 ? 'L' : 'M'; pp += c + X(v) + ',' + Y(Dp(v)); ii += c + X(v) + ',' + Y(Math.min(420, Di(v, W))); tt += c + X(v) + ',' + Y(Math.min(420, Dp(v) + Di(v, W))); }
+  const vm = Math.pow(b * (W / 2550) ** 2 / a, .25);
+  $('dc').innerHTML = `<line x1="${x0}" y1="${y0}" x2="${x0 + w}" y2="${y0}" stroke="#9fb6cf"/><line x1="${x0}" y1="${y0}" x2="${x0}" y2="${y0 - h}" stroke="#9fb6cf"/><text x="${x0 + w}" y="${y0 + 30}" fill="#9fb6cf" font-size="16" text-anchor="end">Velocidad (kt) →</text><text x="${x0}" y="${y0 - h - 10}" fill="#9fb6cf" font-size="22">Resistencia</text>
+  <path d="${pp}" stroke="#facc15" stroke-width="4" fill="none"/><path d="${ii}" stroke="#38bdf8" stroke-width="4" fill="none"/><path d="${tt}" stroke="#f1f5f9" stroke-width="5" fill="none"/>
+  <text x="${X(156)}" y="${Y(Dp(156)) - 10}" fill="#facc15" font-size="18" font-weight="800" text-anchor="end">Parásita</text><text x="${X(57)}" y="${Y(Math.min(420, Di(57, W))) + 22}" fill="#38bdf8" font-size="18" font-weight="800">Inducida</text>
+  <line x1="${X(vm)}" y1="${Y(Dp(vm) + Di(vm, W))}" x2="${X(vm)}" y2="${y0}" stroke="#22c55e" stroke-dasharray="6 6"/><text x="${X(vm)}" y="${Y(Dp(vm) + Di(vm, W)) - 14}" fill="#22c55e" font-size="18" font-weight="800" text-anchor="middle">L/D máx.</text>
+  <circle cx="${X(V)}" cy="${Y(D)}" r="10" fill="#f97316"/><text x="${X(V) + 14}" y="${Y(D) + 6}" fill="#f97316" font-size="18" font-weight="800">tú: ${Math.round(V)} kt</text>`;
+}
+['sP', 'sA', 'sW'].forEach(id => $(id).oninput = upd);
+const PRE = { cru: [65, 0, 2300], pow: [100, 0, 2300], idle: [0, 0, 2300], heavy: [65, 0, 2550] };
+document.querySelectorAll('[data-pre]').forEach(bt => bt.onclick = () => { const p = PRE[bt.dataset.pre]; $('sP').value = p[0]; $('sA').value = p[1]; $('sW').value = Math.min(p[2], +$('sW').max); upd(); });
+S.onAC = t => { $('sW').max = t === 'c172' ? 2550 : 2440; if (+$('sW').value > +$('sW').max) $('sW').value = $('sW').max;
+  $('cmp').innerHTML = t === 'c172' ? '<b>Cessna 172S:</b> peso máximo 2,550 lb. Las mismas cuatro fuerzas actúan en el <b>Piper PA-28</b>; cambia de avión arriba.' : '<b>Piper PA-28-161:</b> peso máximo 2,440 lb. Las cuatro fuerzas son las mismas que en el <b>Cessna 172</b>: solo cambian los números del POH.'; upd(); };
+S.setAC('c172');
+let vy = 0;
+S.onFrame = (t, dt) => {
+  const A = S.A, pitch = st.pit * 0.6; S.alt = 2.2 + Math.sin(t * 0.8) * 0.04; S.pose(pitch, Math.sin(t * 0.6) * 0.6, 0);
+  const g = Math.atan2(st.roc / 60, st.V * 1.6878) * 180 / Math.PI; // ángulo de la trayectoria
+  flow.dir.set(-Math.cos(g * Math.PI / 180), -Math.sin(g * Math.PI / 180), 0); flow.speed = st.V / 110; flow.step(dt);
+  S.prop = 8 + st.P * 0.5;
+  const cg = A.att.getWorldPosition(new THREE.Vector3()); const q = A.att.quaternion;
+  const up = new THREE.Vector3(0, 1, 0).applyQuaternion(q), fw = new THREE.Vector3(1, 0, 0).applyQuaternion(q);
+  const k = 2.4; const wl = k * st.W / 2300;
+  AL.set(cg.clone().add(up.clone().multiplyScalar(A.type === 'c172' ? 1.2 : 0.6)), up.clone().multiplyScalar(wl));
+  AW.set(cg.clone().add(new THREE.Vector3(0, -0.4, 0)), new THREE.Vector3(0, -wl, 0));
+  const nose = A.pt(A.type === 'c172' ? 3.6 : 3.2, A.type === 'c172' ? 1.4 : 1.06, 0);
+  AT.set(nose, fw.clone().multiplyScalar(0.3 + st.Th / 160));
+  const pathDir = new THREE.Vector3(Math.cos(g * Math.PI / 180), Math.sin(g * Math.PI / 180), 0);
+  AD.set(A.pt(-4.6, A.type === 'c172' ? 1.6 : 1.2, 0), pathDir.multiplyScalar(-(0.3 + st.D / 160)));
+};
+
+</script></body></html>

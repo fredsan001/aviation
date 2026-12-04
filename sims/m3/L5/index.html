@@ -1,0 +1,135 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>M3 · L5 · Hipoxia y oxígeno</title><link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b1630;--card:#112142;--card2:#16294f;--line:rgba(147,197,253,.28);--tx:#f8fafc;--sub:#93c5fd;--dim:#94a3b8;--or:#f97316;--ok:#22c55e;--bad:#ef4444;--yel:#facc15;--cy:#22d3ee;--vi:#a78bfa;--am:#f59e0b;--bl:#3b82f6;--mg:#d946ef}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--tx);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-text-size-adjust:100%}
+body{background-image:linear-gradient(rgba(21,39,77,.6) 1px,transparent 1px),linear-gradient(90deg,rgba(21,39,77,.6) 1px,transparent 1px);background-size:40px 40px}
+.wrap{max-width:1060px;margin:0 auto;padding:18px 14px 60px}
+header .k{color:var(--sub);font-size:13px;font-weight:600;letter-spacing:.3px}
+h1{font-size:clamp(24px,5vw,36px);margin:4px 0 2px;font-weight:800}
+h1 .en,.en{color:var(--sub);font-style:italic;font-weight:400;font-size:.55em}
+h2{font-size:clamp(19px,3.6vw,24px);margin:26px 0 10px;font-weight:800}
+p{line-height:1.5;color:#dbe4f3}
+.card{background:rgba(17,33,66,.92);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.row>*{flex:1 1 220px}
+label{font-size:14px;color:var(--sub);font-weight:600;display:block;margin-bottom:4px}
+input[type=range]{width:100%;accent-color:var(--or)}
+input[type=number],input[type=text],input[type=time],select{width:100%;background:#0a1430;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:17px;font-family:inherit}
+button{background:var(--or);color:#0b1630;border:0;border-radius:12px;padding:11px 16px;font-weight:800;font-size:16px;cursor:pointer;font-family:inherit}
+button.sec{background:transparent;color:var(--sub);border:1px solid var(--line)}
+button:active{transform:scale(.98)}
+.big{font-size:clamp(26px,6vw,40px);font-weight:800}
+.mono{font-family:'DejaVu Sans Mono',ui-monospace,Menlo,monospace}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:13px;font-weight:700;border:1px solid var(--line);color:var(--sub)}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.yel{color:var(--yel)}
+canvas,svg{max-width:100%;display:block}
+.cv{width:100%;height:auto;border-radius:12px;border:1px solid var(--line);touch-action:none}
+.q{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.q .t{font-weight:700;margin-bottom:10px;line-height:1.4}
+.opt{display:block;width:100%;text-align:left;background:#0a1430;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:11px 12px;margin:6px 0;font-weight:600;font-size:15.5px}
+.opt.right{border-color:var(--ok);background:rgba(34,197,94,.15)}.opt.wrong{border-color:var(--bad);background:rgba(239,68,68,.15)}.opt.pick{border-color:var(--or);background:rgba(249,115,22,.15)}
+.ex{font-size:14.5px;color:#cbd5e1;margin-top:8px;line-height:1.45}
+.score{font-size:20px;font-weight:800}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.tabs button{flex:1 1 auto}
+.tabs button.on{background:var(--or);color:#0b1630}.tabs button:not(.on){background:transparent;color:var(--sub);border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:14.5px}th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:center}th{color:var(--sub);font-size:12.5px}
+.chip{display:inline-block;margin:4px;padding:9px 13px;border-radius:12px;border:1px solid var(--line);background:#0a1430;color:var(--tx);font-weight:700;font-size:15px;cursor:pointer}
+.chip.on{border-color:var(--or);background:rgba(249,115,22,.18)}
+.res{border-radius:14px;padding:14px;margin-top:10px;font-weight:700;line-height:1.45}
+.res.go{background:rgba(34,197,94,.15);border:1px solid var(--ok)}.res.nogo{background:rgba(239,68,68,.15);border:1px solid var(--bad)}.res.mid{background:rgba(250,204,21,.13);border:1px solid var(--yel)}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+footer{color:var(--dim);font-size:12.5px;margin-top:30px;text-align:center}
+.hide{display:none}
+</style><link rel="stylesheet" href="stage.css"></head><body data-l="L5"><div class="wrap">
+
+<header><div class="k">C1 · Piloto Privado · Módulo 3 · Lección 5 · Simulación</div><h1>Altitud, oxígeno e hipoxia <span class="en">14 CFR 91.211 · hypoxia · CO</span></h1></header>
+<div class="card s3"><div class="s3top"><span class="pill">Escenario 3D · arrastra para girar</span><div class="acsel"><button data-ac="c172">Cessna 172 · ala alta</button><button data-ac="pa28">Piper PA-28 · ala baja</button></div></div>
+<div id="stage3d" class="stage3d"><canvas id="cv3d"></canvas><div id="hud3d" class="hud3d"></div><div id="loading">Cargando escenario 3D…</div></div>
+<div class="views"><button data-v="q">3/4</button><button data-v="front">Frente</button><button data-v="side">Lado</button><button data-v="tail">Atrás</button><button data-v="top">Arriba</button></div>
+<div class="cmp" id="cmp3d"></div></div>
+<p>Mueve la altitud de cabina y el tiempo a esa altitud. Ves qué exige la ley, qué recomienda la FAA y qué le pasa al cuerpo.</p>
+<div class="card"><div class="row">
+ <div><label>Altitud de presión de cabina: <span id="altv" class="mono"></span></label><input type="range" id="alt" min="0" max="20000" step="500" value="11500"></div>
+ <div><label>Tiempo a esa altitud: <span id="tv" class="mono"></span></label><input type="range" id="tm" min="5" max="120" step="5" value="40"></div></div>
+ <div class="row" style="margin-top:8px"><div><label>Momento</label><span class="chip on" id="dDay">De día</span><span class="chip" id="dNight">De noche</span></div><div><label>Pasajeros a bordo</label><span class="chip on" id="pY">Sí</span><span class="chip" id="pN">No</span></div></div>
+ <canvas id="cv" class="cv" width="1000" height="420" style="margin-top:12px"></canvas>
+ <div id="out"></div></div>
+<h2>¿Qué tipo de hipoxia es?</h2><div class="card" id="ty"></div>
+<h2>¿Hipoxia, hiperventilación o monóxido de carbono?</h2><div class="card" id="dx"></div>
+<h2>Preguntas</h2><div id="qz"></div>
+<footer>Ground School · Freddy Sandoval · M3 – Factores humanos y ADM · Basado en PHAK (FAA-H-8083-25C) caps. 2 y 17, AIM cap. 8 y 14 CFR 91.17 / 91.211. Escenarios ficticios, solo para entrenamiento.</footer>
+</div><script>
+function shuf(n){const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function quiz(el, qs){ el.innerHTML=''; let score=0, done=0; const n=qs.length; const sc=document.createElement('div'); sc.className='score';
+  qs.forEach((Q,i)=>{ const d=document.createElement('div'); d.className='q'; d.innerHTML=`<div class="t">${i+1}. ${Q.q}</div>`;
+    const ex=document.createElement('div'); ex.className='ex hide';
+    const bs=[]; shuf(Q.o.length).forEach(j=>{ const o=Q.o[j]; const b=document.createElement('button'); b.className='opt'; b.innerHTML=o; bs[j]=b;
+      b.onclick=()=>{ if(d.dataset.done) return; d.dataset.done=1; done++;
+        if(j===Q.a){b.classList.add('right'); score++; ex.innerHTML='<b class="ok">¡Correcto!</b> '+Q.e;}
+        else {b.classList.add('wrong'); bs[Q.a].classList.add('right'); ex.innerHTML='<b class="bad">No es correcto.</b> '+Q.e;}
+        ex.classList.remove('hide'); sc.textContent=`Puntaje: ${score} / ${n}`+(done===n?(score/n>=.7?' · ¡Aprobado!':' · Repasa y vuelve a intentar'):''); };
+      d.appendChild(b); }); d.appendChild(ex); el.appendChild(d); });
+  sc.textContent=`Puntaje: 0 / ${n}`; el.appendChild(sc); }
+const $=s=>document.querySelector(s);
+function shuf(n){const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+// motor de escenarios ramificados: N = {id:{t, img?, c:[{t, to, s(puntos ADM 0-2), r(riesgo +), fb}]}}
+function runScenario(el, N, start, opts={}){
+  let cur=start, pts=0, max=0, risk=0, log=[];
+  const meter=document.createElement('div'); const box=document.createElement('div'); el.appendChild(meter); el.appendChild(box);
+  function drawMeter(){ const r=Math.min(100,risk); const col=r<30?'#22c55e':r<55?'#facc15':r<75?'#f97316':'#ef4444';
+    meter.innerHTML=`<div class="row" style="margin-bottom:8px"><div><label>Riesgo acumulado</label><div style="background:#0a1430;border:1px solid var(--line);border-radius:10px;height:22px;overflow:hidden"><div style="width:${r}%;height:100%;background:${col};transition:width .4s"></div></div></div><div style="flex:0 0 auto"><span class="pill">Puntos ADM: ${pts} / ${max}</span></div></div>`; }
+  function show(){ const n=N[cur]; window.curNode=cur; window.curRisk=risk; drawMeter();
+    if(!n.c){ const pct=max?pts/max:1; box.innerHTML=`<div class="q"><div class="t">${n.t}</div></div><div class="res ${n.end==='good'&&pct>=.7?'go':n.end==='bad'?'nogo':'mid'}">${n.end==='good'?'Final seguro.':n.end==='bad'?'Final inseguro.':'Final.'} Puntos de decisión: ${pts}/${max} (${Math.round(pct*100)} %).</div><h2>Tu registro</h2><ol class="ex" style="line-height:1.6">${log.map(l=>`<li>${l}</li>`).join('')}</ol><button class="sec" id="again">Volver a empezar</button>`;
+      box.querySelector('#again').onclick=()=>{cur=start;pts=0;max=0;risk=0;log=[];show();}; return; }
+    box.innerHTML=`<div class="q"><div class="t" style="font-size:17px">${n.t}</div>${n.tag?`<span class="pill">${n.tag}</span>`:''}</div>`;
+    const bs=[]; shuf(n.c.length).forEach(j=>{ const ch=n.c[j]; const b=document.createElement('button'); b.className='opt'; b.innerHTML=ch.t; bs[j]=b;
+      b.onclick=()=>{ if(box.dataset.lock==cur) return; box.dataset.lock=cur; max+=2; pts+=ch.s; risk=Math.max(0,risk+(ch.r||0));
+        b.classList.add(ch.s===2?'right':ch.s===1?'pick':'wrong'); const best=n.c.findIndex(c=>c.s===2); if(ch.s<2&&best>=0) bs[best].classList.add('right');
+        log.push(`${n.tag?n.tag+': ':''}${ch.t.replace(/<[^>]+>/g,'')} — <b class="${ch.s===2?'ok':ch.s===1?'yel':'bad'}">${ch.s===2?'buena decisión':ch.s===1?'aceptable':'mala decisión'}</b>`);
+        window.curRisk=risk; drawMeter(); const f=document.createElement('div'); f.className='ex'; f.innerHTML=ch.fb; box.appendChild(f);
+        const nx=document.createElement('button'); nx.textContent='Continuar →'; nx.style.marginTop='10px'; nx.onclick=()=>{ delete box.dataset.lock; cur=ch.to; show(); window.scrollTo({top:el.offsetTop-10,behavior:'smooth'}); }; box.appendChild(nx); };
+      box.appendChild(b); }); }
+  show();
+}
+
+
+let night=false,pax=true;
+const tog=(a,b,f)=>{$(a).onclick=()=>{$(a).classList.add('on');$(b).classList.remove('on');f(true);up();};$(b).onclick=()=>{$(b).classList.add('on');$(a).classList.remove('on');f(false);up();};};
+tog('#dNight','#dDay',v=>night=v);tog('#pY','#pN',v=>pax=v);
+// saturación aproximada (ilustrativa) por altitud
+function sat(a){const T=[[0,98],[5000,95],[10000,90],[12500,87],[14000,85],[15000,83],[18000,77],[20000,70]];for(let i=1;i<T.length;i++)if(a<=T[i][0]){const [a0,s0]=T[i-1],[a1,s1]=T[i];return s0+(s1-s0)*(a-a0)/(a1-a0);}return 70;}
+function up(){const a=+$('#alt').value,t=+$('#tm').value;$('#altv').textContent=a.toLocaleString('en-US')+' ft';$('#tv').textContent=t+' min';
+ const c=$('#cv'),x=c.getContext('2d');x.clearRect(0,0,1000,420);const Y=v=>390-v/20000*360;
+ const bands=[[0,12500,'#22c55e33'],[12500,14000,'#f59e0b99'],[14000,15000,'#f97316aa'],[15000,20000,'#ef4444aa']];
+ bands.forEach(([f,to,col])=>{x.fillStyle=col;x.fillRect(110,Y(to),120,Y(f)-Y(to));});
+ x.font='600 14px Inter';x.fillStyle='#93c5fd';x.textAlign='right';for(let v=0;v<=20000;v+=2000)x.fillText(v.toLocaleString('en-US'),100,Y(v)+5);x.textAlign='left';
+ [[10000,'#22c55e','10,000 · recomendado de día'],[5000,'#818cf8','5,000 · recomendado de noche']].forEach(([v,col,l])=>{x.setLineDash([8,6]);x.strokeStyle=col;x.lineWidth=2;x.beginPath();x.moveTo(100,Y(v));x.lineTo(240,Y(v));x.stroke();x.setLineDash([]);x.fillStyle=col;x.font='600 13px Inter';x.fillText(l,245,Y(v)+4);});
+ // avión
+ x.fillStyle='#fff';x.beginPath();x.moveTo(150,Y(a));x.lineTo(205,Y(a)-8);x.lineTo(205,Y(a)+8);x.fill();x.fillRect(120,Y(a)-3,40,6);
+ // saturación
+ const s=sat(a);x.fillStyle='#cbd5e1';x.font='700 16px Inter';x.fillText('Saturación de oxígeno aprox. (ilustrativa)',520,40);
+ x.fillStyle='#1e293b';x.fillRect(520,55,440,34);x.fillStyle=s>=90?'#22c55e':s>=85?'#facc15':s>=80?'#f97316':'#ef4444';x.fillRect(520,55,440*(s-60)/40,34);x.fillStyle='#fff';x.font='800 20px Inter';x.fillText(Math.round(s)+' %',530,80);
+ const sy=[[5000,'La visión nocturna empieza a afectarse'],[10000,'Juicio y reacción algo más lentos; cansancio'],[12500,'Dolor de cabeza, somnolencia, errores'],[15000,'Euforia, visión en túnel, mala coordinación'],[18000,'Confusión; tiempo de conciencia útil 20–30 min']];
+ x.font='600 15px Inter';sy.forEach(([v,l],i)=>{const on=a>=v;x.fillStyle=on?'#a78bfa':'#334155';x.beginPath();x.arc(530,130+i*38,7,0,7);x.fill();x.fillStyle=on?'#f8fafc':'#64748b';x.fillText(`${v.toLocaleString('en-US')} ft · ${l}`,548,135+i*38);});
+ // ley
+ let law,cls;
+ if(a>15000){law='Tripulación: oxígeno todo el tiempo. Cada ocupante debe tener oxígeno disponible.';cls='nogo';}
+ else if(a>14000){law='Tripulación: oxígeno todo el tiempo a esta altitud (más de 14,000 ft).';cls='nogo';}
+ else if(a>12500){law=t>30?`Tripulación: oxígeno obligatorio para la parte del vuelo de más de 30 minutos (llevas ${t} min).`:`Todavía no es obligatorio (menos de 30 min entre 12,500 y 14,000 ft), pero ya lo necesitarás si sigues.`;cls=t>30?'nogo':'mid';}
+ else {law='La ley no exige oxígeno a esta altitud de cabina (12,500 ft o menos).';cls='go';}
+ let rec='';if(night&&a>=5000)rec='Recomendación FAA (PHAK): de noche, usar oxígeno desde 5,000 ft.';else if(a>=10000)rec='Recomendación FAA (PHAK): de día, usar oxígeno desde 10,000 ft.';
+ $('#out').innerHTML=`<div class="res ${cls}"><b>14 CFR 91.211:</b> ${law}</div>`+(rec?`<div class="res mid">${rec}</div>`:'')+(a>15000&&!pax?'<p class="ex">Sin pasajeros, la regla de los ocupantes aplica igual a quien vaya a bordo.</p>':'');}
+$('#alt').oninput=up;$('#tm').oninput=up;up();
+const TY=[['Volando a 13,000 ft sin oxígeno, el piloto se siente eufórico.','Hipóxica'],['La calefacción tiene una fisura y entra monóxido de carbono.','Hipémica'],['El piloto donó sangre ayer y hoy vuela a 8,000 ft.','Hipémica'],['En un giro cerrado con fuerzas G, la sangre se acumula en las piernas.','Estancada'],['El piloto bebió alcohol y las células no usan bien el oxígeno.','Histotóxica'],['Frío extremo en los pies y manos: la circulación se reduce.','Estancada']];
+const TT=['Hipóxica','Hipémica','Estancada','Histotóxica'];
+TY.forEach(([t,a])=>{const d=document.createElement('div');d.className='q';d.innerHTML=`<div class="t">${t}</div>`;const e=document.createElement('div');e.className='ex';TT.forEach(o=>{const b=document.createElement('span');b.className='chip';b.textContent=o;b.onclick=()=>{if(d.dataset.d)return;d.dataset.d=1;b.style.borderColor=o===a?'#22c55e':'#ef4444';e.innerHTML=o===a?'<b class="ok">Correcto.</b>':`<b class="bad">No.</b> Es ${a}.`;};d.appendChild(b);});d.appendChild(e);$('#ty').appendChild(d);});
+const DX=[['A 13,500 ft, después de una hora, notas que te cuesta hacer cuentas simples y te sientes «muy bien».','Hipoxia','Desciende o usa oxígeno.'],['En un vuelo de invierno con la calefacción encendida, tú y tu pasajero tienen dolor de cabeza y sueño a 4,000 ft.','Monóxido de carbono','Apaga la calefacción, abre las ventilaciones, oxígeno si tienes, y aterriza pronto.'],['Durante tu primer vuelo solo, nervioso, respiras rápido y sientes hormigueo en los dedos a 2,500 ft.','Hiperventilación','Respira más despacio, habla en voz alta.']];
+DX.forEach(([t,a,fix])=>{const d=document.createElement('div');d.className='q';d.innerHTML=`<div class="t">${t}</div>`;const e=document.createElement('div');e.className='ex';['Hipoxia','Hiperventilación','Monóxido de carbono'].forEach(o=>{const b=document.createElement('button');b.className='opt';b.textContent=o;b.onclick=()=>{if(d.dataset.d)return;d.dataset.d=1;b.classList.add(o===a?'right':'wrong');e.innerHTML=(o===a?'<b class="ok">Correcto.</b> ':`<b class="bad">No.</b> Es ${a}. `)+fix;};d.appendChild(b);});d.appendChild(e);$('#dx').appendChild(d);});
+quiz($('#qz'),[
+ {q:'Según 91.211, la tripulación debe usar oxígeno todo el tiempo por encima de…',o:['12,500 ft','14,000 ft','15,000 ft'],a:1,e:'Entre 12,500 y 14,000 ft, después de 30 minutos; sobre 14,000, siempre; sobre 15,000, oxígeno disponible para cada ocupante.'},
+ {q:'La hipoxia causada por monóxido de carbono es del tipo…',o:['Hipémica','Histotóxica','Estancada'],a:0,e:'El CO ocupa la hemoglobina: la sangre no transporta oxígeno.'},
+ {q:'¿Cuál es una forma correcta de tratar la hiperventilación?',o:['Respirar más rápido','Respirar más despacio o hablar en voz alta','Subir de altitud'],a:1,e:'Recuperar el CO₂ normal en la sangre.'},
+ {q:'¿Qué sentido se afecta primero por la falta de oxígeno, aun a altitudes bajas?',o:['El oído','La visión nocturna','El olfato'],a:1,e:'Por eso la FAA recomienda oxígeno desde 5,000 ft de noche.'},
+ {q:'Si sospechas monóxido de carbono en la cabina, lo primero es…',o:['Subir la calefacción','Apagar la calefacción y abrir las ventilaciones de aire fresco','Cerrar todas las ventilaciones'],a:1,e:'Después: oxígeno si hay, y aterrizar lo antes posible.'}]);
+
+</script><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script><script type="module" src="m3sim.js"></script></body></html>

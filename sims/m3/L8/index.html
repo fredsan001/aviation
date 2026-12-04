@@ -1,0 +1,127 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>M3 · L8 · ¿Estoy en condiciones de volar?</title><link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b1630;--card:#112142;--card2:#16294f;--line:rgba(147,197,253,.28);--tx:#f8fafc;--sub:#93c5fd;--dim:#94a3b8;--or:#f97316;--ok:#22c55e;--bad:#ef4444;--yel:#facc15;--cy:#22d3ee;--vi:#a78bfa;--am:#f59e0b;--bl:#3b82f6;--mg:#d946ef}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--tx);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-text-size-adjust:100%}
+body{background-image:linear-gradient(rgba(21,39,77,.6) 1px,transparent 1px),linear-gradient(90deg,rgba(21,39,77,.6) 1px,transparent 1px);background-size:40px 40px}
+.wrap{max-width:1060px;margin:0 auto;padding:18px 14px 60px}
+header .k{color:var(--sub);font-size:13px;font-weight:600;letter-spacing:.3px}
+h1{font-size:clamp(24px,5vw,36px);margin:4px 0 2px;font-weight:800}
+h1 .en,.en{color:var(--sub);font-style:italic;font-weight:400;font-size:.55em}
+h2{font-size:clamp(19px,3.6vw,24px);margin:26px 0 10px;font-weight:800}
+p{line-height:1.5;color:#dbe4f3}
+.card{background:rgba(17,33,66,.92);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.row>*{flex:1 1 220px}
+label{font-size:14px;color:var(--sub);font-weight:600;display:block;margin-bottom:4px}
+input[type=range]{width:100%;accent-color:var(--or)}
+input[type=number],input[type=text],input[type=time],select{width:100%;background:#0a1430;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:17px;font-family:inherit}
+button{background:var(--or);color:#0b1630;border:0;border-radius:12px;padding:11px 16px;font-weight:800;font-size:16px;cursor:pointer;font-family:inherit}
+button.sec{background:transparent;color:var(--sub);border:1px solid var(--line)}
+button:active{transform:scale(.98)}
+.big{font-size:clamp(26px,6vw,40px);font-weight:800}
+.mono{font-family:'DejaVu Sans Mono',ui-monospace,Menlo,monospace}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:13px;font-weight:700;border:1px solid var(--line);color:var(--sub)}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.yel{color:var(--yel)}
+canvas,svg{max-width:100%;display:block}
+.cv{width:100%;height:auto;border-radius:12px;border:1px solid var(--line);touch-action:none}
+.q{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.q .t{font-weight:700;margin-bottom:10px;line-height:1.4}
+.opt{display:block;width:100%;text-align:left;background:#0a1430;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:11px 12px;margin:6px 0;font-weight:600;font-size:15.5px}
+.opt.right{border-color:var(--ok);background:rgba(34,197,94,.15)}.opt.wrong{border-color:var(--bad);background:rgba(239,68,68,.15)}.opt.pick{border-color:var(--or);background:rgba(249,115,22,.15)}
+.ex{font-size:14.5px;color:#cbd5e1;margin-top:8px;line-height:1.45}
+.score{font-size:20px;font-weight:800}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.tabs button{flex:1 1 auto}
+.tabs button.on{background:var(--or);color:#0b1630}.tabs button:not(.on){background:transparent;color:var(--sub);border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:14.5px}th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:center}th{color:var(--sub);font-size:12.5px}
+.chip{display:inline-block;margin:4px;padding:9px 13px;border-radius:12px;border:1px solid var(--line);background:#0a1430;color:var(--tx);font-weight:700;font-size:15px;cursor:pointer}
+.chip.on{border-color:var(--or);background:rgba(249,115,22,.18)}
+.res{border-radius:14px;padding:14px;margin-top:10px;font-weight:700;line-height:1.45}
+.res.go{background:rgba(34,197,94,.15);border:1px solid var(--ok)}.res.nogo{background:rgba(239,68,68,.15);border:1px solid var(--bad)}.res.mid{background:rgba(250,204,21,.13);border:1px solid var(--yel)}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+footer{color:var(--dim);font-size:12.5px;margin-top:30px;text-align:center}
+.hide{display:none}
+</style><link rel="stylesheet" href="stage.css"></head><body data-l="L8"><div class="wrap">
+
+<header><div class="k">C1 · Piloto Privado · Módulo 3 · Lección 8 · Simulación</div><h1>¿Estoy en condiciones de volar? <span class="en">Fitness for flight calculator</span></h1></header>
+<div class="card s3"><div class="s3top"><span class="pill">Escenario 3D · arrastra para girar</span><div class="acsel"><button data-ac="c172">Cessna 172 · ala alta</button><button data-ac="pa28">Piper PA-28 · ala baja</button></div></div>
+<div id="stage3d" class="stage3d"><canvas id="cv3d"></canvas><div id="hud3d" class="hud3d"></div><div id="loading">Cargando escenario 3D…</div></div>
+<div class="views"><button data-v="q">3/4</button><button data-v="front">Frente</button><button data-v="side">Lado</button><button data-v="tail">Atrás</button><button data-v="top">Arriba</button></div>
+<div class="cmp" id="cmp3d"></div></div>
+<p>Completa lo que aplique para tu vuelo. La calculadora aplica 14 CFR 91.17 (alcohol y drogas), la guía de la FAA para medicamentos (5 intervalos de dosis) y el AIM 8-1-2 (buceo). Es una herramienta de entrenamiento: ante cualquier duda, consulta a tu médico examinador (AME).</p>
+<div class="card"><label>Hora de salida planeada</label><input type="datetime-local" id="dep" style="width:100%;background:#0a1430;color:#f8fafc;border:1px solid rgba(147,197,253,.28);border-radius:10px;padding:10px;font-size:17px"></div>
+<div class="card"><h2 style="margin-top:0">🍺 Alcohol</h2><div class="row"><div><label>¿Bebiste alcohol en las últimas 24 h?</label><span class="chip" id="alN">No</span><span class="chip" id="alY">Sí</span></div><div id="alBox" class="hide"><label>Hora de la última bebida</label><input type="datetime-local" id="alT" style="width:100%;background:#0a1430;color:#f8fafc;border:1px solid rgba(147,197,253,.28);border-radius:10px;padding:10px;font-size:17px"></div></div><div class="row" style="margin-top:8px"><div><label>¿Todavía sientes efectos (resaca, sueño)?</label><span class="chip" id="hgN">No</span><span class="chip" id="hgY">Sí</span></div></div></div>
+<div class="card"><h2 style="margin-top:0">💊 Medicamentos</h2><div class="row"><div><label>¿Tomaste un medicamento que dice «puede causar somnolencia» o similar?</label><span class="chip" id="mdN">No</span><span class="chip" id="mdY">Sí</span></div></div>
+ <div id="mdBox" class="hide row" style="margin-top:8px"><div><label>La caja dice: tomar cada… (horas, usa el número mayor)</label><input type="number" id="mdI" value="6" min="1"></div><div><label>Última dosis</label><input type="datetime-local" id="mdT" style="width:100%;background:#0a1430;color:#f8fafc;border:1px solid rgba(147,197,253,.28);border-radius:10px;padding:10px;font-size:17px"></div></div>
+ <div class="row" style="margin-top:8px"><div><label>¿Te sientes bien solo gracias al medicamento?</label><span class="chip" id="ndN">No</span><span class="chip" id="ndY">Sí</span></div></div></div>
+<div class="card"><h2 style="margin-top:0">🤿 Buceo con tanque</h2><div class="row"><div><label>¿Buceaste en las últimas 24 h?</label><span class="chip" id="dvN">No</span><span class="chip" id="dvY">Sí</span></div></div>
+ <div id="dvBox" class="hide" style="margin-top:8px"><div class="row"><div><label>Tipo de buceo</label><select id="dvK"><option value="nd">Sin paradas de descompresión</option><option value="d">Con paradas de descompresión</option></select></div><div><label>Altitud máxima del vuelo (ft MSL)</label><input type="number" id="dvA" value="4500" step="500"></div><div><label>Fin del último buceo</label><input type="datetime-local" id="dvT" style="width:100%;background:#0a1430;color:#f8fafc;border:1px solid rgba(147,197,253,.28);border-radius:10px;padding:10px;font-size:17px"></div></div></div></div>
+<div class="card"><h2 style="margin-top:0">😴 Fatiga, estrés y salud</h2><div class="row"><div><label>Horas de sueño anoche: <span id="slv" class="mono"></span></label><input type="range" id="sl" min="3" max="10" step="0.5" value="7"></div><div><label>Estrés hoy</label><select id="st"><option value="0">Normal</option><option value="1">Alto pero manejable</option><option value="2">Muy alto / me distrae</option></select></div><div><label>¿Resfriado o congestión?</label><select id="cold"><option value="0">No</option><option value="1">Sí</option></select></div></div></div>
+<div id="res"></div>
+<h2>Casos para practicar</h2><div id="cs"></div>
+<h2>Preguntas</h2><div id="qz"></div>
+<footer>Ground School · Freddy Sandoval · M3 – Factores humanos y ADM · Basado en PHAK (FAA-H-8083-25C) caps. 2 y 17, AIM cap. 8 y 14 CFR 91.17 / 91.211. Escenarios ficticios, solo para entrenamiento.</footer>
+</div><script>
+function shuf(n){const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function quiz(el, qs){ el.innerHTML=''; let score=0, done=0; const n=qs.length; const sc=document.createElement('div'); sc.className='score';
+  qs.forEach((Q,i)=>{ const d=document.createElement('div'); d.className='q'; d.innerHTML=`<div class="t">${i+1}. ${Q.q}</div>`;
+    const ex=document.createElement('div'); ex.className='ex hide';
+    const bs=[]; shuf(Q.o.length).forEach(j=>{ const o=Q.o[j]; const b=document.createElement('button'); b.className='opt'; b.innerHTML=o; bs[j]=b;
+      b.onclick=()=>{ if(d.dataset.done) return; d.dataset.done=1; done++;
+        if(j===Q.a){b.classList.add('right'); score++; ex.innerHTML='<b class="ok">¡Correcto!</b> '+Q.e;}
+        else {b.classList.add('wrong'); bs[Q.a].classList.add('right'); ex.innerHTML='<b class="bad">No es correcto.</b> '+Q.e;}
+        ex.classList.remove('hide'); sc.textContent=`Puntaje: ${score} / ${n}`+(done===n?(score/n>=.7?' · ¡Aprobado!':' · Repasa y vuelve a intentar'):''); };
+      d.appendChild(b); }); d.appendChild(ex); el.appendChild(d); });
+  sc.textContent=`Puntaje: 0 / ${n}`; el.appendChild(sc); }
+const $=s=>document.querySelector(s);
+function shuf(n){const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+// motor de escenarios ramificados: N = {id:{t, img?, c:[{t, to, s(puntos ADM 0-2), r(riesgo +), fb}]}}
+function runScenario(el, N, start, opts={}){
+  let cur=start, pts=0, max=0, risk=0, log=[];
+  const meter=document.createElement('div'); const box=document.createElement('div'); el.appendChild(meter); el.appendChild(box);
+  function drawMeter(){ const r=Math.min(100,risk); const col=r<30?'#22c55e':r<55?'#facc15':r<75?'#f97316':'#ef4444';
+    meter.innerHTML=`<div class="row" style="margin-bottom:8px"><div><label>Riesgo acumulado</label><div style="background:#0a1430;border:1px solid var(--line);border-radius:10px;height:22px;overflow:hidden"><div style="width:${r}%;height:100%;background:${col};transition:width .4s"></div></div></div><div style="flex:0 0 auto"><span class="pill">Puntos ADM: ${pts} / ${max}</span></div></div>`; }
+  function show(){ const n=N[cur]; window.curNode=cur; window.curRisk=risk; drawMeter();
+    if(!n.c){ const pct=max?pts/max:1; box.innerHTML=`<div class="q"><div class="t">${n.t}</div></div><div class="res ${n.end==='good'&&pct>=.7?'go':n.end==='bad'?'nogo':'mid'}">${n.end==='good'?'Final seguro.':n.end==='bad'?'Final inseguro.':'Final.'} Puntos de decisión: ${pts}/${max} (${Math.round(pct*100)} %).</div><h2>Tu registro</h2><ol class="ex" style="line-height:1.6">${log.map(l=>`<li>${l}</li>`).join('')}</ol><button class="sec" id="again">Volver a empezar</button>`;
+      box.querySelector('#again').onclick=()=>{cur=start;pts=0;max=0;risk=0;log=[];show();}; return; }
+    box.innerHTML=`<div class="q"><div class="t" style="font-size:17px">${n.t}</div>${n.tag?`<span class="pill">${n.tag}</span>`:''}</div>`;
+    const bs=[]; shuf(n.c.length).forEach(j=>{ const ch=n.c[j]; const b=document.createElement('button'); b.className='opt'; b.innerHTML=ch.t; bs[j]=b;
+      b.onclick=()=>{ if(box.dataset.lock==cur) return; box.dataset.lock=cur; max+=2; pts+=ch.s; risk=Math.max(0,risk+(ch.r||0));
+        b.classList.add(ch.s===2?'right':ch.s===1?'pick':'wrong'); const best=n.c.findIndex(c=>c.s===2); if(ch.s<2&&best>=0) bs[best].classList.add('right');
+        log.push(`${n.tag?n.tag+': ':''}${ch.t.replace(/<[^>]+>/g,'')} — <b class="${ch.s===2?'ok':ch.s===1?'yel':'bad'}">${ch.s===2?'buena decisión':ch.s===1?'aceptable':'mala decisión'}</b>`);
+        window.curRisk=risk; drawMeter(); const f=document.createElement('div'); f.className='ex'; f.innerHTML=ch.fb; box.appendChild(f);
+        const nx=document.createElement('button'); nx.textContent='Continuar →'; nx.style.marginTop='10px'; nx.onclick=()=>{ delete box.dataset.lock; cur=ch.to; show(); window.scrollTo({top:el.offsetTop-10,behavior:'smooth'}); }; box.appendChild(nx); };
+      box.appendChild(b); }); }
+  show();
+}
+
+
+const S={al:null,hg:null,md:null,nd:null,dv:null};
+const pair=(k,n,y,box)=>{$('#'+n).onclick=()=>{S[k]=0;$('#'+n).classList.add('on');$('#'+y).classList.remove('on');box&&$('#'+box).classList.add('hide');calc();};$('#'+y).onclick=()=>{S[k]=1;$('#'+y).classList.add('on');$('#'+n).classList.remove('on');box&&$('#'+box).classList.remove('hide');calc();};};
+pair('al','alN','alY','alBox');pair('hg','hgN','hgY');pair('md','mdN','mdY','mdBox');pair('nd','ndN','ndY');pair('dv','dvN','dvY','dvBox');
+const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,16);
+const now=new Date();now.setMinutes(0,0,0);const dep=new Date(now.getTime()+3*36e5);$('#dep').value=iso(dep);$('#alT').value=iso(new Date(dep.getTime()-10*36e5));$('#mdT').value=iso(new Date(dep.getTime()-20*36e5));$('#dvT').value=iso(new Date(dep.getTime()-14*36e5));
+document.querySelectorAll('input,select').forEach(e=>{e.oninput=calc;e.onchange=calc;});
+const fmt=h=>{const s=h<0?'-':'';h=Math.abs(h);return s+Math.floor(h)+' h '+String(Math.round((h%1)*60)).padStart(2,'0')+' min';};
+const at=d=>d.toLocaleString('es',{weekday:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+function calc(){$('#slv').textContent=$('#sl').value+' h';const D=new Date($('#dep').value);const L=[];let worst=0;const add=(lv,t)=>{L.push([lv,t]);worst=Math.max(worst,lv);};
+ if(S.al===1){const t=new Date($('#alT').value);const h=(D-t)/36e5;if(h<8)add(2,`Alcohol: solo ${fmt(h)} entre la última bebida y la salida. 91.17 exige 8 h como mínimo. Podrías salir desde ${at(new Date(t.getTime()+8*36e5))}.`);else if(h<12)add(1,`Alcohol: cumples las 8 h legales (${fmt(h)}), pero muchos pilotos esperan 12–24 h. Y además no puedes estar bajo la influencia ni con 0.04 % o más.`);else add(0,`Alcohol: ${fmt(h)} desde la última bebida.`);}
+ if(S.hg===1)add(2,'Todavía sientes efectos del alcohol: aunque pasaran 8 h, no puedes volar bajo la influencia (91.17).');
+ if(S.md===1){const iv=+$('#mdI').value||6,t=new Date($('#mdT').value),w=iv*5,h=(D-t)/36e5;if(h<w)add(2,`Medicamento: guía FAA = 5 × ${iv} h = ${w} h de espera. Faltan ${fmt(w-h)}: podrías volar desde ${at(new Date(t.getTime()+w*36e5))}.`);else add(0,`Medicamento: ya pasaron ${fmt(h)} (≥ ${w} h).`);}
+ if(S.nd===1)add(2,'Si te sientes bien solo gracias al medicamento, no estás en condiciones de volar (61.53). Consulta a tu AME.');
+ if(S.dv===1){const k=$('#dvK').value,a=+$('#dvA').value,t=new Date($('#dvT').value),h=(D-t)/36e5;const w=(k==='d'||a>8000)?24:12;if(h<w)add(2,`Buceo: el AIM recomienda ${w} h (${k==='d'?'buceo con descompresión':'sin descompresión'}, vuelo ${a>8000?'sobre':'hasta'} 8,000 ft). Han pasado ${fmt(h)}; espera hasta ${at(new Date(t.getTime()+w*36e5))}.`);else add(0,`Buceo: ${fmt(h)} ≥ ${w} h recomendadas.`);}
+ const sl=+$('#sl').value;if(sl<6)add(2,`Fatiga: ${sl} h de sueño es muy poco. La fatiga afecta el juicio sin que lo notes.`);else if(sl<7.5)add(1,`Fatiga: ${sl} h de sueño. Revisa tus mínimos personales y reduce la carga del vuelo.`);
+ const st=+$('#st').value;if(st===2)add(2,'Estrés muy alto: te distrae y aumenta los errores. Hoy no es buen día.');else if(st===1)add(1,'Estrés alto: identifícalo y decide si puedes dejarlo en tierra.');
+ if(+$('#cold').value)add(2,'Resfriado o congestión: riesgo de bloqueo de oídos y senos en el descenso, y los antigripales suelen dar sueño.');
+ const cls=['go','mid','nogo'][worst],h=['<b>Puedes considerar el vuelo</b> según estos datos. Completa IMSAFE y PAVE.','<b>Precaución</b>: legal, pero con factores que suman riesgo.','<b>NO VUELES</b> todavía.'][worst];
+ $('#res').innerHTML=`<div class="res ${cls}">${h}<ul style="font-weight:600;line-height:1.5">${L.map(([lv,t])=>`<li class="${['ok','yel','bad'][lv]}">${t}</li>`).join('')}</ul></div>`;}
+calc();
+const CS=[['Terminaste una cerveza a las 22:30 y quieres despegar a las 6:00.','No: solo 7 h 30 min. Necesitas al menos 8 h (y no estar bajo la influencia).',0],['Tomaste un antialérgico que da sueño, «cada 4–6 horas», por última vez a las 8:00. Quieres volar al día siguiente a las 12:00.','No: 5 × 6 h = 30 h. Podrías volar desde las 14:00 del día siguiente.',0],['Buceaste ayer a las 16:00 sin descompresión. Hoy a las 10:00 quieres volar a 9,500 ft.','No: sobre 8,000 ft el AIM recomienda 24 h. Puedes volar desde las 16:00.',0],['Buceaste sin descompresión; 13 h después quieres volar a 4,500 ft.','Sí, según el AIM (12 h hasta 8,000 ft), si te sientes bien.',1]];
+CS.forEach(([t,e,a])=>{const d=document.createElement('div');d.className='q';d.innerHTML=`<div class="t">${t}</div>`;const x=document.createElement('div');x.className='ex';[['Sí, puede volar',1],['No puede todavía',0]].forEach(([l,v])=>{const b=document.createElement('button');b.className='opt';b.style.display='inline-block';b.style.width='48%';b.style.marginRight='2%';b.textContent=l;b.onclick=()=>{if(d.dataset.d)return;d.dataset.d=1;b.classList.add(v===a?'right':'wrong');x.innerHTML=e;};d.appendChild(b);});d.appendChild(x);$('#cs').appendChild(d);});
+quiz($('#qz'),[
+ {q:'Según 91.17, ¿cuánto tiempo debe pasar como mínimo entre beber alcohol y actuar como tripulante?',o:['4 horas','8 horas','24 horas'],a:1,e:'Además: no estar bajo la influencia ni tener 0.04 % o más.'},
+ {q:'El límite de concentración de alcohol en la sangre en 91.17 es…',o:['0.02 %','0.04 %','0.08 %'],a:1,e:'0.04 % o más prohíbe actuar como tripulante.'},
+ {q:'Un medicamento se toma «cada 8 horas» y puede dar sueño. Según la guía de la FAA, espera al menos…',o:['8 horas','24 horas','40 horas'],a:2,e:'5 intervalos × 8 h = 40 h.'},
+ {q:'Después de un buceo que requirió paradas de descompresión, el AIM recomienda esperar…',o:['12 horas','24 horas','48 horas'],a:1,e:'24 h; y también 24 h para cualquier vuelo por encima de 8,000 ft.'},
+ {q:'Para igualar la presión de los oídos en el descenso puedes…',o:['Tragar, bostezar o hacer la maniobra de Valsalva','Contener la respiración','Subir de nuevo siempre'],a:0,e:'Si tienes congestión, mejor no vueles.'}]);
+
+</script><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script><script type="module" src="m3sim.js"></script></body></html>

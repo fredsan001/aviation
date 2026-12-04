@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C1-M2-L4 · Simulación 3D: Detective de instrumentos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="sim.css"><style>
+:root{--acc:#4fd8ff;--line:rgba(79,216,255,.3);--panel:rgba(3,12,28,.55);--muted:#9fb6cf;--text:#eef6ff;--teal:#14b8a6;--vio:#a78bfa;--bad:#ef4444;--org:#f97316}
+.side .pane button:not(.btn){font:600 13.5px Inter,sans-serif;border:1px solid rgba(79,216,255,.45);background:rgba(3,12,28,.6);color:#dff3ff;padding:9px 12px;border-radius:10px;cursor:pointer;margin:3px 0}
+.side .pane button.primary{background:rgb(79,216,255);color:#04132a;border-color:rgb(79,216,255);font-weight:800}
+.side .pane button.on{outline:3px solid #facc15}.side .pane button.good{background:rgba(34,197,94,.25);border-color:#22c55e}.side .pane button.badb{background:rgba(239,68,68,.25);border-color:#ef4444}
+.side .pane button:disabled{opacity:.55;cursor:default}
+.gstage{background:rgba(3,12,28,.45);border:1px solid rgba(79,216,255,.25);border-radius:12px;padding:10px;position:relative}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lb2{font-size:13.5px;color:var(--muted);display:flex;justify-content:space-between;margin:12px 0 4px;font-weight:600}.lb2 b{color:#fff;font-family:ui-monospace,Menlo,monospace}
+.note{font-size:13px;color:var(--muted);margin:8px 0 0;line-height:1.45}.desc{font-size:15px;line-height:1.5;margin:0;color:#e6f2ff}
+.fb{margin-top:10px;font-size:14px;line-height:1.45;min-height:20px}.fb.ok{color:#22c55e}.fb.bad{color:#fca5a5}.score{font-size:13px;color:var(--muted)}
+.side canvas{display:block;width:100%;height:auto}.chip{display:inline-block;padding:3px 9px;border-radius:999px;border:1px solid rgba(79,216,255,.4);font-size:12px;color:var(--muted)}
+.big{font-size:21px;font-weight:800}.en2{color:var(--muted);font-size:12px}
+.side svg text{font-family:Inter,sans-serif}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head><body><div class="wrap">
+<header><span class="badge">M2 · L4</span><span class="kick">INSTRUMENTOS DE VUELO · SIMULACIÓN 3D</span><h1>Detective de instrumentos pitot-estáticos</h1><div class="en">VSI · pitot-static blockages</div></header>
+<div class="grid">
+<div class="holo stage" id="stage"><i class="cn tl"></i><i class="cn tr"></i><i class="cn bl"></i><i class="cn br"></i>
+<div id="loading">CARGANDO HOLOGRAMA…</div><canvas id="cv"></canvas>
+<div class="bar"><div class="seg"><button class="c172 on" data-ac="c172">Cessna 172 · ala alta</button><button class="pa28" data-ac="pa28">Piper PA-28 · ala baja</button></div></div>
+<div class="views"><button data-v="q">3/4</button><button data-v="side">Lateral</button><button data-v="front">Frente</button><button data-v="top">Arriba</button><button data-v="tail">Cola</button></div>
+<div class="alert" id="alert"></div><div class="hud" id="hud"></div>
+</div>
+<div class="side">
+<div class="holo pane"><i class="cn tl"></i><i class="cn br"></i><h2>Cómo usarla</h2><p class="sub">Mira cómo se comportan los instrumentos mientras el avión sube y baja, y descubre qué está bloqueado.</p><div class="cmp" id="howto"></div></div>
+<div class="gstage">
+    <div class="grid3"><canvas id="asi"></canvas><canvas id="alt"></canvas><canvas id="vsi"></canvas></div>
+    <svg viewBox="0 0 400 90" style="width:100%;margin-top:8px"><polyline id="prof" fill="none" stroke="#475569" stroke-width="2"/><circle id="dot" r="5" fill="#f97316"/><text x="4" y="12" fill="#93a1bb" font-size="11">Altitud real del avión</text></svg>
+    <div class="row" style="justify-content:space-between"><span class="chip" id="phase">—</span><span class="chip" id="real">—</span></div>
+  </div>
+  <div class="holo pane"><i class="cn tl"></i><i class="cn br"></i><h2>Demostración del VSI</h2><p class="note" style="margin-top:0">Pulsa "Subir" con el avión nivelado: la tendencia aparece de inmediato, el régimen exacto tarda de 6 a 9 segundos.</p>
+    <div class="row" style="margin-top:8px"><canvas id="v2" style="width:150px"></canvas><button id="up">Subir (+500 fpm)</button><button id="lvl">Nivelar</button></div></div></div>
+</div>
+
+  <div class="holo pane"><i class="cn tl"></i><i class="cn br"></i><h2>Caso <span id="cn">1</span> · ¿Qué ves?</h2>
+    <div style="display:grid;gap:8px" id="opts"></div>
+    <div class="fb" id="fb"></div>
+    <div id="act" hidden><h2 style="margin-top:12px">¿Qué haces?</h2><div style="display:grid;gap:8px" id="acts"></div><div class="fb" id="fb2"></div></div>
+    <div class="row" style="margin-top:10px"><button class="primary" id="next">Siguiente caso</button><span class="score" id="sc"></span></div></div>
+  <div class="holo pane"><i class="cn tl"></i><i class="cn br"></i><h2>Resumen</h2><p class="note" style="margin-top:0;line-height:1.6">
+    <b style="color:#e7ecf5">Pitot bloqueado, drenaje abierto:</b> velocímetro → 0.<br>
+    <b style="color:#e7ecf5">Pitot y drenaje bloqueados:</b> el velocímetro actúa como altímetro.<br>
+    <b style="color:#e7ecf5">Estática bloqueada:</b> altímetro congelado, VSI en 0, velocímetro marca menos al subir y más al bajar.<br>
+    <b style="color:#e7ecf5">Acción:</b> pitot heat (hielo) · fuente estática alterna (estática).</p></div>
+</div></div>
+<footer><span>Ground School · Freddy Sandoval</span><span>PHAK cap. 8 · POH C172S / PA-28-161 · Verifica el POH de tu avión</span></footer></div>
+<script src="gauges.js"></script><script>
+function gcv(cv,fn,st){const dpr=Math.min(2,window.devicePixelRatio||1);const S=cv.clientWidth||cv.width;const px=Math.round(S*dpr);if(!px)return;if(cv.width!==px){cv.width=px;cv.height=px;}G[fn](cv.getContext('2d'),px,st);}
+function wcv(cv,fn,st,ratio){const dpr=Math.min(2,window.devicePixelRatio||1);const W=Math.round((cv.clientWidth||cv.width)*dpr),H=Math.round(W*ratio);if(!W)return;if(cv.width!==W){cv.width=W;cv.height=H;}G[fn](cv.getContext('2d'),W,H,st);}
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+</script>
+<script>
+const CASES=[['normal','Todo normal'],['pitotDrain','Pitot bloqueado, drenaje abierto'],['pitotBoth','Pitot y drenaje bloqueados'],['static','Estática bloqueada']];
+const ACTS={normal:['Continuar el vuelo',['Continuar el vuelo','Abrir la fuente estática alterna','Encender el pitot heat']],
+ pitotDrain:['Encender el pitot heat',['Abrir la fuente estática alterna','Encender el pitot heat','Apagar el master']],
+ pitotBoth:['Encender el pitot heat',['Encender el pitot heat','Romper el vidrio del altímetro','Abrir la fuente estática alterna']],
+ static:['Abrir la fuente estática alterna',['Encender el pitot heat','Abrir la fuente estática alterna','Subir para salir del hielo']]};
+let cur,ok=0,tot=0,t0=performance.now(),frozen=3000,trapped=0,hPrev=3000,vs=0;
+const prof=t=>3000+700*Math.sin(t*.25)+300*Math.sin(t*.11);
+const pts=[];for(let i=0;i<=200;i++){const t=i/200*50;pts.push(`${i*2},${80-(prof(t)-1900)/2200*70}`);}$('#prof').setAttribute('points',pts.join(' '));
+function newCase(){cur=pick(CASES)[0];$('#cn').textContent=tot+1;$('#fb').textContent='';$('#fb2').textContent='';$('#act').hidden=true;
+  $('#opts').innerHTML=shuffle(CASES).map(([k,n])=>`<button data-k="${k}">${n}</button>`).join('');
+  $$('#opts button').forEach(b=>b.onclick=()=>{const c=b.dataset.k===cur;tot++;if(c)ok++;$('#sc').textContent=`${ok}/${tot}`;$$('#opts button').forEach(x=>{x.disabled=true;if(x.dataset.k===cur)x.classList.add('good');});
+    $('#fb').className='fb '+(c?'ok':'bad');$('#fb').textContent=c?'¡Bien diagnosticado!':'No. Mira cuál instrumento se congela o se mueve al revés.';
+    const A=ACTS[cur];$('#act').hidden=false;$('#acts').innerHTML=shuffle(A[1]).map(a=>`<button>${a}</button>`).join('');$$('#acts button').forEach(x=>x.onclick=()=>{const g=x.textContent===A[0];$('#fb2').className='fb '+(g?'ok':'bad');$('#fb2').textContent=g?'Correcto.':'La mejor acción: '+A[0]+'.';$$('#acts button').forEach(y=>y.disabled=true);});});
+  frozen=prof((performance.now()-t0)/1000);trapped=frozen;}
+$('#next').onclick=newCase;
+let v2=0,v2t=0,v2s=0;$('#up').onclick=()=>v2t=500;$('#lvl').onclick=()=>v2t=0;
+let last=performance.now();
+function loop(now){const dt=Math.min(.1,(now-last)/1000);last=now;const t=(now-t0)/1000;const h=prof(t);const rate=(h-hPrev)/dt*60;hPrev=h;vs+=(rate-vs)*Math.min(1,dt*.6);
+  let asi=100-(rate/60)*0.6+Math.sin(t*.7)*1.5,alt=h,vsi=vs;
+  if(cur==='pitotDrain')asi=0;
+  if(cur==='pitotBoth')asi=100+(h-trapped)*.03;
+  if(cur==='static'){alt=frozen;vsi=0;asi=100-(rate/60)*.6+(frozen-h)*-.01;asi=100+(frozen-h)*.012;}
+  gcv($('#asi'),'asi',{v:Math.max(0,asi)});gcv($('#alt'),'alt',{h:alt});gcv($('#vsi'),'vsi',{v:vsi});
+  const x=((t%50)/50)*400;$('#dot').setAttribute('cx',x);$('#dot').setAttribute('cy',80-(prof(t%50)-1900)/2200*70);
+  $('#phase').textContent=rate>150?'Subiendo':rate<-150?'Bajando':'Casi nivelado';$('#real').textContent=`Real: ${Math.round(h).toLocaleString('en-US')} ft · ${Math.round(rate/10)*10} fpm`;
+  // vsi demo: trend instantly ~70%, then exponential
+  const k=v2t>v2s?1:0;v2s+=(v2t-v2s)*Math.min(1,dt*2.5);v2+=(v2s-v2)*Math.min(1,dt*.45);const disp=v2+(v2s-v2)*.55;gcv($('#v2'),'vsi',{v:disp});
+  requestAnimationFrame(loop);}
+newCase();requestAnimationFrame(loop);
+</script>
+<script type="module">
+import { createSim, THREE } from './sim3d.js';
+const X = createSim({ view: [10, 5.5, 10.5], target: [0, 1.2, 0] });
+const mt = (c, e = 0) => new THREE.MeshStandardMaterial({ color: c, metalness: 0.7, roughness: 0.3, emissive: e, emissiveIntensity: 0.0 });
+function tube(a, b, r, m) { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b); const d = B.clone().sub(A); const o = new THREE.Mesh(new THREE.CylinderGeometry(r, r, d.length(), 14), m); o.position.copy(A).add(B).multiplyScalar(0.5); o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); return o; }
+// tomas (objetos aparte, sobre el marco del modelo oficial)
+const PT = { c172: { pit: [1.72, 2.16, -2.45], stat: [2.05, 1.18, -0.565], mag: [0.6, 2.42, -4.4], pump: [2.25, 1.6, 0.35] }, pa28: { pit: [1.52, 0.70, -2.65], stat: [1.25, 0.70, -2.62], mag: [0.7, 1.15, -4.3], pump: [2.05, 1.15, 0.33] } };
+const TK = {};
+for (const ty of ['c172', 'pa28']) { const A = X.AC[ty], p = PT[ty]; const m = mt(0xd4d8de, 0x14b8a6); const g = new THREE.Group();
+  if (ty === 'c172') { g.add(tube([1.15, 2.33, -2.45], [1.18, 2.16, -2.45], 0.025, m)); g.add(tube([1.05, 2.16, -2.45], [1.72, 2.16, -2.45], 0.03, m)); }
+  else { g.add(tube([1.0, 0.86, -2.65], [1.04, 0.70, -2.65], 0.028, m)); g.add(tube([0.9, 0.70, -2.65], [1.52, 0.70, -2.65], 0.032, m)); }
+  A.body.add(g); const sm = mt(0x8a9099, 0xa78bfa); let st = null;
+  if (ty === 'c172') { st = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.02, 20), sm); st.rotation.x = Math.PI / 2; st.position.set(...p.stat); A.body.add(st); }
+  const ice = new THREE.Mesh(new THREE.SphereGeometry(0.09, 16, 12), new THREE.MeshStandardMaterial({ color: 0xe8f6ff, roughness: 0.15, transparent: true, opacity: 0.95 })); ice.position.set(...p.pit); ice.visible = false; A.body.add(ice);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.025, 8, 24), new THREE.MeshBasicMaterial({ color: 0xef4444 })); ring.position.set(...p.stat); if (ty === 'c172') ring.rotation.y = 0; else ring.rotation.y = Math.PI / 2; ring.visible = false; A.body.add(ring);
+  TK[ty] = { g, m, sm, st, ice, ring, p };
+}
+const P = () => PT[X.cur], T = () => TK[X.cur];
+const at = (k) => () => X.A ? X.A.pt(...PT[X.cur][k]) : null;
+const G = n => { try { return (0, eval)(n); } catch (e) { return undefined; } };
+const cmp = h => { const el = document.getElementById('howto'); if (el) el.innerHTML = h; };
+
+const lP = X.label('Pitot', '#14b8a6', at('pit'), 'r'), lS = X.label('Estática', '#a78bfa', at('stat'), 'l');
+X.onAC = t => { cmp(t === 'c172' ? '<b>Cessna 172:</b> pitot en el ala y puerto estático en el fuselaje: un bloqueo puede afectar a uno sin el otro.' : '<b>Piper PA-28:</b> las dos tomas están en el mismo mástil, así que el hielo en el mástil puede afectar a las dos.'); X.view([6, 1.2, -9], [0.8, X.cur === 'c172' ? 1.8 : 0.9, -1.5]); };
+X.setAC('c172');
+let hp = 0;
+X.onFrame = (t, dt) => { const c = G('cur'); const k = T(); const tt = (performance.now() - (G('t0') || 0)) / 1000; const h = G('prof') ? G('prof')(tt) : 3000; const rate = h - hp; hp = h;
+  X.alt = 1.6 + (h - 3000) / 2000; X.pose(Math.max(-8, Math.min(8, rate * 3)), 0, 0);
+  k.ice.visible = c === 'pitotDrain' || c === 'pitotBoth'; k.ice.material.color.setHex(0xe8f6ff); k.ring.visible = c === 'static';
+  k.m.emissiveIntensity = k.ice.visible ? 0 : 0.7; k.sm.emissiveIntensity = c === 'static' ? 0 : 0.9; lP.set(c === 'pitotBoth' ? 'Pitot + drenaje con hielo' : c === 'pitotDrain' ? 'Pitot con hielo' : 'Pitot'); lS.set(c === 'static' ? 'Estática bloqueada' : 'Estática'); };
+
+</script></body></html>

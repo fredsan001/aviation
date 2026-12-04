@@ -1,0 +1,159 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>M3 · L2 · Gestión de riesgos</title><link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b1630;--card:#112142;--card2:#16294f;--line:rgba(147,197,253,.28);--tx:#f8fafc;--sub:#93c5fd;--dim:#94a3b8;--or:#f97316;--ok:#22c55e;--bad:#ef4444;--yel:#facc15;--cy:#22d3ee;--vi:#a78bfa;--am:#f59e0b;--bl:#3b82f6;--mg:#d946ef}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--tx);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-text-size-adjust:100%}
+body{background-image:linear-gradient(rgba(21,39,77,.6) 1px,transparent 1px),linear-gradient(90deg,rgba(21,39,77,.6) 1px,transparent 1px);background-size:40px 40px}
+.wrap{max-width:1060px;margin:0 auto;padding:18px 14px 60px}
+header .k{color:var(--sub);font-size:13px;font-weight:600;letter-spacing:.3px}
+h1{font-size:clamp(24px,5vw,36px);margin:4px 0 2px;font-weight:800}
+h1 .en,.en{color:var(--sub);font-style:italic;font-weight:400;font-size:.55em}
+h2{font-size:clamp(19px,3.6vw,24px);margin:26px 0 10px;font-weight:800}
+p{line-height:1.5;color:#dbe4f3}
+.card{background:rgba(17,33,66,.92);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.row>*{flex:1 1 220px}
+label{font-size:14px;color:var(--sub);font-weight:600;display:block;margin-bottom:4px}
+input[type=range]{width:100%;accent-color:var(--or)}
+input[type=number],input[type=text],input[type=time],select{width:100%;background:#0a1430;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:17px;font-family:inherit}
+button{background:var(--or);color:#0b1630;border:0;border-radius:12px;padding:11px 16px;font-weight:800;font-size:16px;cursor:pointer;font-family:inherit}
+button.sec{background:transparent;color:var(--sub);border:1px solid var(--line)}
+button:active{transform:scale(.98)}
+.big{font-size:clamp(26px,6vw,40px);font-weight:800}
+.mono{font-family:'DejaVu Sans Mono',ui-monospace,Menlo,monospace}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:13px;font-weight:700;border:1px solid var(--line);color:var(--sub)}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.yel{color:var(--yel)}
+canvas,svg{max-width:100%;display:block}
+.cv{width:100%;height:auto;border-radius:12px;border:1px solid var(--line);touch-action:none}
+.q{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.q .t{font-weight:700;margin-bottom:10px;line-height:1.4}
+.opt{display:block;width:100%;text-align:left;background:#0a1430;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:11px 12px;margin:6px 0;font-weight:600;font-size:15.5px}
+.opt.right{border-color:var(--ok);background:rgba(34,197,94,.15)}.opt.wrong{border-color:var(--bad);background:rgba(239,68,68,.15)}.opt.pick{border-color:var(--or);background:rgba(249,115,22,.15)}
+.ex{font-size:14.5px;color:#cbd5e1;margin-top:8px;line-height:1.45}
+.score{font-size:20px;font-weight:800}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.tabs button{flex:1 1 auto}
+.tabs button.on{background:var(--or);color:#0b1630}.tabs button:not(.on){background:transparent;color:var(--sub);border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:14.5px}th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:center}th{color:var(--sub);font-size:12.5px}
+.chip{display:inline-block;margin:4px;padding:9px 13px;border-radius:12px;border:1px solid var(--line);background:#0a1430;color:var(--tx);font-weight:700;font-size:15px;cursor:pointer}
+.chip.on{border-color:var(--or);background:rgba(249,115,22,.18)}
+.res{border-radius:14px;padding:14px;margin-top:10px;font-weight:700;line-height:1.45}
+.res.go{background:rgba(34,197,94,.15);border:1px solid var(--ok)}.res.nogo{background:rgba(239,68,68,.15);border:1px solid var(--bad)}.res.mid{background:rgba(250,204,21,.13);border:1px solid var(--yel)}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+footer{color:var(--dim);font-size:12.5px;margin-top:30px;text-align:center}
+.hide{display:none}
+</style><link rel="stylesheet" href="stage.css"></head><body data-l="L2"><div class="wrap">
+
+<header><div class="k">C1 · Piloto Privado · Módulo 3 · Lección 2 · Simulación</div><h1>Evaluador de riesgo <span class="en">PAVE · IMSAFE · risk matrix · personal minimums</span></h1></header>
+<div class="card s3"><div class="s3top"><span class="pill">Escenario 3D · arrastra para girar</span><div class="acsel"><button data-ac="c172">Cessna 172 · ala alta</button><button data-ac="pa28">Piper PA-28 · ala baja</button></div></div>
+<div id="stage3d" class="stage3d"><canvas id="cv3d"></canvas><div id="hud3d" class="hud3d"></div><div id="loading">Cargando escenario 3D…</div></div>
+<div class="views"><button data-v="q">3/4</button><button data-v="front">Frente</button><button data-v="side">Lado</button><button data-v="tail">Atrás</button><button data-v="top">Arriba</button></div>
+<div class="cmp" id="cmp3d"></div></div>
+<p>Escribe tus mínimos personales, revisa IMSAFE y PAVE para el vuelo de hoy, ubica cada peligro en la matriz y obtén una recomendación de ir, mitigar o no ir.</p>
+<div class="tabs" id="tabs"><button class="on" data-t="0">1 · Mínimos</button><button data-t="1">2 · IMSAFE</button><button data-t="2">3 · PAVE y matriz</button><button data-t="3">4 · Decisión</button></div>
+<div id="t0" class="card"><h2 style="margin-top:0">Mis mínimos personales <span class="en">(tú los decides en tierra)</span></h2>
+ <div class="grid">
+  <div><label>Techo mínimo (ft AGL)</label><input type="number" id="mCeil" value="3000" step="500"></div>
+  <div><label>Visibilidad mínima (SM)</label><input type="number" id="mVis" value="5"></div>
+  <div><label>Viento cruzado máximo (kt)</label><input type="number" id="mXw" value="10"></div>
+  <div><label>Viento total máximo (kt)</label><input type="number" id="mWind" value="20"></div>
+  <div><label>Combustible al aterrizar (min)</label><input type="number" id="mFuel" value="60"></div>
+  <div><label>Horas de sueño mínimas</label><input type="number" id="mSleep" value="8"></div></div>
+ <p class="ex">Referencias: VFR en clase D/E típico 1,000 ft de techo y 3 SM; C172 viento cruzado demostrado 15 kt; reserva legal VFR 30 min de día y 45 de noche (91.151). Tus mínimos deben ser más estrictos.</p></div>
+<div id="t1" class="card hide"><h2 style="margin-top:0">IMSAFE de hoy</h2><div id="ims"></div></div>
+<div id="t2" class="card hide"><h2 style="margin-top:0">El vuelo de hoy <span class="en">Palmar → Lakeview · 58 NM</span></h2>
+ <div class="row"><button class="sec" id="newDay">🎲 Otro día (escenario al azar)</button></div>
+ <div id="day" class="mono" style="margin:12px 0;line-height:1.6"></div>
+ <p style="margin:0">Para cada peligro, elige la probabilidad y la gravedad:</p>
+ <div id="haz"></div>
+ <canvas id="mx" class="cv" width="900" height="560" style="margin-top:12px"></canvas></div>
+<div id="t3" class="card hide"><h2 style="margin-top:0">Decisión</h2><div id="dec"></div></div>
+<h2>Preguntas</h2><div id="qz"></div>
+<footer>Ground School · Freddy Sandoval · M3 – Factores humanos y ADM · Basado en PHAK (FAA-H-8083-25C) caps. 2 y 17, AIM cap. 8 y 14 CFR 91.17 / 91.211. Escenarios ficticios, solo para entrenamiento.</footer>
+</div><script>
+function shuf(n){const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function quiz(el, qs){ el.innerHTML=''; let score=0, done=0; const n=qs.length; const sc=document.createElement('div'); sc.className='score';
+  qs.forEach((Q,i)=>{ const d=document.createElement('div'); d.className='q'; d.innerHTML=`<div class="t">${i+1}. ${Q.q}</div>`;
+    const ex=document.createElement('div'); ex.className='ex hide';
+    const bs=[]; shuf(Q.o.length).forEach(j=>{ const o=Q.o[j]; const b=document.createElement('button'); b.className='opt'; b.innerHTML=o; bs[j]=b;
+      b.onclick=()=>{ if(d.dataset.done) return; d.dataset.done=1; done++;
+        if(j===Q.a){b.classList.add('right'); score++; ex.innerHTML='<b class="ok">¡Correcto!</b> '+Q.e;}
+        else {b.classList.add('wrong'); bs[Q.a].classList.add('right'); ex.innerHTML='<b class="bad">No es correcto.</b> '+Q.e;}
+        ex.classList.remove('hide'); sc.textContent=`Puntaje: ${score} / ${n}`+(done===n?(score/n>=.7?' · ¡Aprobado!':' · Repasa y vuelve a intentar'):''); };
+      d.appendChild(b); }); d.appendChild(ex); el.appendChild(d); });
+  sc.textContent=`Puntaje: 0 / ${n}`; el.appendChild(sc); }
+const $=s=>document.querySelector(s);
+function shuf(n){const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+// motor de escenarios ramificados: N = {id:{t, img?, c:[{t, to, s(puntos ADM 0-2), r(riesgo +), fb}]}}
+function runScenario(el, N, start, opts={}){
+  let cur=start, pts=0, max=0, risk=0, log=[];
+  const meter=document.createElement('div'); const box=document.createElement('div'); el.appendChild(meter); el.appendChild(box);
+  function drawMeter(){ const r=Math.min(100,risk); const col=r<30?'#22c55e':r<55?'#facc15':r<75?'#f97316':'#ef4444';
+    meter.innerHTML=`<div class="row" style="margin-bottom:8px"><div><label>Riesgo acumulado</label><div style="background:#0a1430;border:1px solid var(--line);border-radius:10px;height:22px;overflow:hidden"><div style="width:${r}%;height:100%;background:${col};transition:width .4s"></div></div></div><div style="flex:0 0 auto"><span class="pill">Puntos ADM: ${pts} / ${max}</span></div></div>`; }
+  function show(){ const n=N[cur]; window.curNode=cur; window.curRisk=risk; drawMeter();
+    if(!n.c){ const pct=max?pts/max:1; box.innerHTML=`<div class="q"><div class="t">${n.t}</div></div><div class="res ${n.end==='good'&&pct>=.7?'go':n.end==='bad'?'nogo':'mid'}">${n.end==='good'?'Final seguro.':n.end==='bad'?'Final inseguro.':'Final.'} Puntos de decisión: ${pts}/${max} (${Math.round(pct*100)} %).</div><h2>Tu registro</h2><ol class="ex" style="line-height:1.6">${log.map(l=>`<li>${l}</li>`).join('')}</ol><button class="sec" id="again">Volver a empezar</button>`;
+      box.querySelector('#again').onclick=()=>{cur=start;pts=0;max=0;risk=0;log=[];show();}; return; }
+    box.innerHTML=`<div class="q"><div class="t" style="font-size:17px">${n.t}</div>${n.tag?`<span class="pill">${n.tag}</span>`:''}</div>`;
+    const bs=[]; shuf(n.c.length).forEach(j=>{ const ch=n.c[j]; const b=document.createElement('button'); b.className='opt'; b.innerHTML=ch.t; bs[j]=b;
+      b.onclick=()=>{ if(box.dataset.lock==cur) return; box.dataset.lock=cur; max+=2; pts+=ch.s; risk=Math.max(0,risk+(ch.r||0));
+        b.classList.add(ch.s===2?'right':ch.s===1?'pick':'wrong'); const best=n.c.findIndex(c=>c.s===2); if(ch.s<2&&best>=0) bs[best].classList.add('right');
+        log.push(`${n.tag?n.tag+': ':''}${ch.t.replace(/<[^>]+>/g,'')} — <b class="${ch.s===2?'ok':ch.s===1?'yel':'bad'}">${ch.s===2?'buena decisión':ch.s===1?'aceptable':'mala decisión'}</b>`);
+        window.curRisk=risk; drawMeter(); const f=document.createElement('div'); f.className='ex'; f.innerHTML=ch.fb; box.appendChild(f);
+        const nx=document.createElement('button'); nx.textContent='Continuar →'; nx.style.marginTop='10px'; nx.onclick=()=>{ delete box.dataset.lock; cur=ch.to; show(); window.scrollTo({top:el.offsetTop-10,behavior:'smooth'}); }; box.appendChild(nx); };
+      box.appendChild(b); }); }
+  show();
+}
+
+
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');[0,1,2,3].forEach(i=>$('#t'+i).classList.toggle('hide',i!=b.dataset.t));if(b.dataset.t=='3')decide();});
+const IM=[['I','Enfermedad · Illness','¿Tengo algún síntoma?'],['M','Medicamentos · Medication','¿Tomé algo que pueda afectarme?'],['S','Estrés · Stress','¿Presiones fuertes hoy?'],['A','Alcohol','¿Bebí en las últimas 8 h (o 24 h)?'],['F','Fatiga · Fatigue','¿Dormí menos de mi mínimo?'],['E','Emoción · Emotion','¿Estoy alterado?']];
+const ims={};$('#ims').innerHTML='';IM.forEach(([k,h,q])=>{const d=document.createElement('div');d.className='q';d.innerHTML=`<div class="t"><span class="pill">${k}</span> ${h} — ${q}</div>`;
+ ['No','Un poco','Sí'].forEach((l,v)=>{const b=document.createElement('span');b.className='chip';b.textContent=l;b.onclick=()=>{ims[k]=v;d.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));b.classList.add('on');};d.appendChild(b);});$('#ims').appendChild(d);});
+const LK=['Improbable','Remoto','Ocasional','Probable'], SV=['Insignificante','Marginal','Crítico','Catastrófico'];
+const CELL=[['L','L','L','M'],['L','M','M','S'],['L','M','S','H'],['M','S','H','H']]; // [likelihood][severity]
+const COL={L:'#22c55e',M:'#facc15',S:'#f97316',H:'#ef4444'},NM={L:'Bajo',M:'Medio',S:'Serio',H:'Alto'};
+let day,hz=[];
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1));}
+function newDay(){const ceil=[1500,2500,3500,5000,8000][rnd(0,4)],vis=[3,4,6,10][rnd(0,3)],wd=rnd(0,35)*10,ws=[6,10,14,18,24][rnd(0,4)],g=Math.random()<.35?ws+8:0,night=Math.random()<.3,fuel=[45,60,90][rnd(0,2)],press=Math.random()<.5;
+ const rw=330,xw=Math.round(Math.abs(Math.sin((wd-rw)*Math.PI/180))*(g||ws));
+ day={ceil,vis,wd,ws,g,xw,night,fuel,press};
+ $('#day').innerHTML=`Lakeview (pista 33): techo ${ceil.toLocaleString('en-US')} ft · visibilidad ${vis} SM · viento ${String(wd).padStart(3,'0')}/${ws}${g?'G'+g:''} kt → cruzado ≈ ${xw} kt<br>${night?'Llegada de <b>noche</b>':'Vuelo de día'} · combustible estimado al aterrizar: ${fuel} min · ${press?'<b class="yel">Te esperan para una reunión</b>':'Sin compromisos de horario'}`;
+ const m=k=>+$('#'+k).value;
+ hz=[{n:'Techo en destino',bad:ceil<m('mCeil'),sug:ceil<m('mCeil')?[2,2]:[0,2]},
+  {n:'Visibilidad',bad:vis<m('mVis'),sug:vis<m('mVis')?[2,2]:[0,2]},
+  {n:'Viento cruzado',bad:xw>m('mXw')||(g||ws)>m('mWind'),sug:(xw>m('mXw')||(g||ws)>m('mWind'))?[2,1]:[0,1]},
+  {n:'Combustible',bad:fuel<m('mFuel'),sug:fuel<m('mFuel')?[1,3]:[0,3]},
+  {n:'Noche',bad:night,sug:night?[1,2]:[0,1]},
+  {n:'Presiones externas',bad:press,sug:press?[2,1]:[0,0]}];
+ hz.forEach(h=>h.sel=[null,null]);drawHaz();drawMx();}
+function drawHaz(){const el=$('#haz');el.innerHTML='';hz.forEach((h,i)=>{const d=document.createElement('div');d.className='q';d.innerHTML=`<div class="t">${i+1}. ${h.n} ${h.bad?'<span class="pill" style="color:#f97316">fuera de tu mínimo o peligro presente</span>':'<span class="pill" style="color:#22c55e">dentro de tus mínimos</span>'}</div>`;
+ const r=document.createElement('div');r.className='row';
+ [['Probabilidad',LK,0],['Gravedad',SV,1]].forEach(([lab,arr,ax])=>{const w=document.createElement('div');w.innerHTML=`<label>${lab}</label>`;const s=document.createElement('select');s.innerHTML='<option value="">—</option>'+arr.map((a,k)=>`<option value="${k}">${a}</option>`).join('');s.onchange=()=>{h.sel[ax]=s.value===''?null:+s.value;drawMx();};w.appendChild(s);r.appendChild(w);});
+ const hint=document.createElement('div');hint.className='ex';hint.innerHTML=`Sugerencia del instructor: ${LK[h.sug[0]]} + ${SV[h.sug[1]]} → <b style="color:${COL[CELL[h.sug[0]][h.sug[1]]]}">${NM[CELL[h.sug[0]][h.sug[1]]]}</b>`;
+ const sb=document.createElement('button');sb.className='sec';sb.textContent='Ver sugerencia';sb.onclick=()=>{d.appendChild(hint);sb.remove();};
+ d.appendChild(r);d.appendChild(sb);el.appendChild(d);});}
+function drawMx(){const c=$('#mx'),x=c.getContext('2d');x.clearRect(0,0,900,560);const L=190,T=60,cw=170,ch=115;
+ x.font='700 15px Inter';x.fillStyle='#93c5fd';x.textAlign='center';SV.forEach((s,j)=>x.fillText(s,L+cw*j+cw/2,40));x.textAlign='left';
+ for(let i=0;i<4;i++){const li=3-i;x.fillStyle='#fff';x.font='800 17px Inter';x.fillText(LK[li],12,T+ch*i+ch/2+6);
+  for(let j=0;j<4;j++){const k=CELL[li][j];x.fillStyle=COL[k]+'cc';x.beginPath();x.roundRect(L+cw*j+3,T+ch*i+3,cw-6,ch-6,10);x.fill();x.fillStyle='#fff';x.font='800 15px Inter';x.fillText(NM[k],L+cw*j+10,T+ch*i+22);}}
+ hz.forEach((h,n)=>{if(h.sel[0]==null||h.sel[1]==null)return;const i=3-h.sel[0],j=h.sel[1];const cnt=hz.slice(0,n).filter(o=>o.sel[0]===h.sel[0]&&o.sel[1]===h.sel[1]).length;
+  const px=L+cw*j+30+cnt*34,py=T+ch*i+ch/2+16;x.fillStyle='#0b1630';x.beginPath();x.arc(px,py,15,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=2;x.stroke();x.fillStyle='#fff';x.font='800 15px Inter';x.textAlign='center';x.fillText(n+1,px,py+5);x.textAlign='left';});}
+function decide(){const done=hz.filter(h=>h.sel[0]!=null&&h.sel[1]!=null);const el=$('#dec');
+ const imsBad=Object.entries(ims).filter(([k,v])=>v===2).map(([k])=>k), imsMid=Object.entries(ims).filter(([k,v])=>v===1).map(([k])=>k);
+ if(done.length<hz.length){el.innerHTML='<div class="res mid">Primero ubica los 6 peligros en la matriz (pestaña 3).</div>';return;}
+ const lv=done.map(h=>CELL[h.sel[0]][h.sel[1]]);const nH=lv.filter(v=>v==='H').length,nS=lv.filter(v=>v==='S').length,nM=lv.filter(v=>v==='M').length;
+ const mins=hz.filter(h=>h.bad&&['Techo en destino','Visibilidad','Viento cruzado','Combustible'].includes(h.n)).map(h=>h.n);
+ let cls,msg;
+ if(imsBad.length||nH||mins.length){cls='nogo';msg='<b>NO IR</b> (o cambiar el plan).';}
+ else if(nS||nM>=3||imsMid.length>=2){cls='mid';msg='<b>MITIGAR antes de ir</b>: el riesgo total se acumula.';}
+ else{cls='go';msg='<b>IR</b>: el riesgo es aceptable. Sigue evaluando en vuelo (5P).';}
+ const why=[];if(imsBad.length)why.push('IMSAFE con «sí» en: '+imsBad.join(', '));if(mins.length)why.push('Fuera de tus mínimos personales: '+mins.join(', '));if(nH)why.push(nH+' peligro(s) en riesgo alto');if(nS)why.push(nS+' peligro(s) en riesgo serio');if(nM)why.push(nM+' en riesgo medio');if(imsMid.length)why.push('IMSAFE «un poco» en: '+imsMid.join(', '));
+ const mit=[];hz.forEach(h=>{if(!h.bad)return;({'Techo en destino':'Esperar mejora, alterno con buen tiempo, salir más temprano','Visibilidad':'Esperar, o elegir otro destino','Viento cruzado':'Otra hora u otro aeropuerto con la pista alineada','Combustible':'Cargar más combustible o planear una parada','Noche':'Volar de día, o con un instructor si te falta experiencia nocturna','Presiones externas':'Avisar desde ya que podrías llegar tarde o no llegar'})[h.n]&&mit.push(`<li><b>${h.n}:</b> ${({'Techo en destino':'Esperar mejora, alterno con buen tiempo, salir más temprano','Visibilidad':'Esperar, o elegir otro destino','Viento cruzado':'Otra hora u otro aeropuerto con la pista alineada','Combustible':'Cargar más combustible o planear una parada','Noche':'Volar de día, o con un instructor si te falta experiencia nocturna','Presiones externas':'Avisar desde ya que podrías llegar tarde o no llegar'})[h.n]}</li>`);});
+ el.innerHTML=`<div class="res ${cls}">${msg}<ul style="font-weight:600">${why.map(w=>'<li>'+w+'</li>').join('')||'<li>Sin peligros importantes.</li>'}</ul></div>`+(mit.length?`<h2>Cómo mitigar</h2><ul style="line-height:1.6">${mit.join('')}</ul>`:'')+'<p class="ex">Esta herramienta es de entrenamiento. La decisión final es del piloto al mando.</p>';}
+$('#newDay').onclick=newDay;['mCeil','mVis','mXw','mWind','mFuel','mSleep'].forEach(k=>$('#'+k).onchange=newDay);newDay();
+quiz($('#qz'),[
+ {q:'En PAVE, la «E» se refiere a…',o:['El entorno (environment)','Las presiones externas (external pressures)','El equipo del avión'],a:1,e:'P-A-V-E: Pilot, Aircraft, enVironment, External pressures.'},
+ {q:'IMSAFE sirve para evaluar…',o:['Al piloto','Al avión','El tiempo'],a:0,e:'Illness, Medication, Stress, Alcohol, Fatigue, Emotion: la autoevaluación del piloto.'},
+ {q:'Un peligro probable con resultado catastrófico en la matriz es de riesgo…',o:['Medio','Serio','Alto'],a:2,e:'Esquina roja de la matriz: no se vuela así.'},
+ {q:'Los mínimos personales deben ser…',o:['Iguales a los mínimos legales','Más estrictos que los mínimos legales, y decididos en tierra','Ajustados el día del vuelo según la necesidad'],a:1,e:'Se escriben en tierra, con calma, y se respetan.'},
+ {q:'¿Qué significa mitigar un riesgo?',o:['Ignorarlo si es pequeño','Reducirlo con acciones concretas antes o durante el vuelo','Aceptarlo siempre'],a:1,e:'Por ejemplo: más combustible, otra hora, un alterno.'}]);
+
+</script><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script><script type="module" src="m3sim.js"></script></body></html>
