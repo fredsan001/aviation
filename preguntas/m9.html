@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preguntas C2-M9 · Virajes escarpados y precisión</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#071226;--panel:#0d1d38;--line:rgba(79,216,255,.35);--cyan:#4fd8ff;--txt:#e8f0fb;--mut:#a9bdd8;--green:#22c55e;--red:#ef4444}
+*{box-sizing:border-box}body{margin:0;background:var(--navy);color:var(--txt);font-family:Inter,system-ui,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:20px 16px 40px}
+.code{font-size:13px;font-weight:700;letter-spacing:.12em;color:var(--cyan)}h1{margin:4px 0 14px;font-size:26px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+nav a{padding:10px 14px;border-radius:999px;border:1px solid var(--line);color:var(--txt);text-decoration:none;font-weight:700;font-size:14px;min-height:44px;display:inline-flex;align-items:center}
+nav a[aria-current=page]{background:var(--cyan);color:var(--navy);border-color:var(--cyan)}
+.q{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
+.q h2{font-size:17px;margin:0 0 12px;line-height:1.4}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;padding:12px 14px;min-height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.04);color:var(--txt);font:600 15px Inter;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--cyan)}
+.opt.ok{background:rgba(34,197,94,.18);border-color:var(--green)}.opt.bad{background:rgba(239,68,68,.18);border-color:var(--red)}
+.fb{display:none;margin-top:10px;font-size:14px;line-height:1.5;color:var(--mut)}.fb.show{display:block}.fb b{color:var(--txt)}
+.rep{display:inline-block;margin-top:6px;padding:4px 10px;border-radius:999px;background:rgba(34,197,94,.15);color:#86efac;font-weight:700;font-size:13px}
+.score{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;font-size:16px}
+button.reset{margin-top:10px;min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--cyan);color:var(--navy);font:800 15px Inter;cursor:pointer}
+footer{text-align:right;color:var(--mut);font-size:12px;margin-top:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="code">C2 · M9 · VIRAJES ESCARPADOS Y PRECISIÓN</div>
+  <h1 id="h">Preguntas</h1>
+  <nav id="nav" aria-label="Lecciones"></nav>
+  <div id="qs"></div>
+  <div class="score" id="score" aria-live="polite"></div>
+  <footer>Maniobras · Piloto en USA · Freddy Sandoval</footer>
+</div>
+<script>
+const Q = {"L1": ["Virajes escarpados", [["¿Con cuánta inclinación se hace el viraje escarpado del ACS de piloto privado?", ["30°", "45°", "50°", "60°"], 1, "PA.V.A: 45° ± 5°.", "Video + Teoría"], ["¿Qué tolerancia de altitud pide el ACS?", ["± 50 ft", "± 100 ft", "± 200 ft", "± 300 ft"], 1, "Altitud de entrada ± 100 ft.", "Video + Teoría"], ["¿Por qué entras por debajo de VA?", ["Para gastar menos combustible", "Para que el avión entre en pérdida antes de exceder su carga estructural", "Porque lo pide la torre", "Para girar más rápido"], 1, "Por debajo de VA, una carga excesiva produce pérdida antes que daño estructural.", "Teoría"], ["Con 45° de inclinación, ¿cuál es el factor de carga aproximado?", ["1.0 G", "1.4 G", "2.0 G", "3.0 G"], 1, "Factor de carga = 1/cos 45° ≈ 1.41 G.", "Video + Teoría"], ["¿Cuándo empiezas a salir del viraje?", ["Justo en el rumbo de entrada", "Unos 20° antes del rumbo (la mitad de la inclinación)", "90° antes", "Cuando el instructor lo diga"], 1, "Se anticipa con la mitad de la inclinación: unos 20° antes del rumbo.", "Video + Teoría"]]], "L2": ["Maniobras de precisión combinadas", [["¿Cuál es la regla básica del control del avión?", ["Potencia = altitud", "Actitud + potencia = rendimiento", "Velocidad = rumbo", "Compensador = actitud"], 1, "Actitud + potencia = rendimiento.", "Video + Teoría"], ["Si subes a 500 ft/min, ¿cuándo empiezas a nivelar?", ["Al llegar a la altitud", "Unos 50 ft antes", "Unos 200 ft antes", "500 ft antes"], 1, "Regla del 10 % de la velocidad vertical: 50 ft antes.", "Video + Teoría"], ["¿Para qué sirve el compensador?", ["Para cambiar la potencia", "Para quitar la presión en la cabrilla", "Para girar", "Para bajar los flaps"], 1, "El compensador quita la presión de control una vez que la actitud está fija.", "Teoría"], ["¿Con cuánto anticipas la salida de un viraje?", ["Con la mitad de la inclinación", "Con el doble de la inclinación", "Con 45° siempre", "No hace falta anticipar"], 0, "Se anticipa con la mitad de la inclinación (17° de inclinación → unos 8° antes).", "Video"], ["¿Cuál es un error común en el vuelo de precisión?", ["Mirar afuera", "Perseguir las agujas de los instrumentos", "Usar el compensador", "Pisar la bola"], 1, "Perseguir las agujas: primero fija la actitud mirando afuera.", "Video"]]]};
+const keys = Object.keys(Q);
+function shuffle(a, seed) { const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647; const b = a.map((x, i) => [x, i]); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; }
+let cur, answers;
+function show() {
+  cur = keys.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'L1'; answers = {};
+  const [title, qs] = Q[cur];
+  document.getElementById('h').textContent = `${cur} · ${title}`;
+  document.getElementById('nav').innerHTML = keys.map(k => `<a href="#${k}" ${k === cur ? 'aria-current="page"' : ''}>${k} · ${Q[k][0]}</a>`).join('');
+  const box = document.getElementById('qs'); box.innerHTML = '';
+  qs.forEach(([text, opts, ok, why, part], qi) => {
+    const d = document.createElement('div'); d.className = 'q';
+    d.innerHTML = `<h2>${qi + 1}. ${text}</h2>`;
+    const fb = document.createElement('div'); fb.className = 'fb';
+    shuffle(opts, 7 + qi * 31 + cur.charCodeAt(1) * 13).forEach(([o, i]) => { const b = document.createElement('button'); b.className = 'opt'; b.textContent = o;
+      b.onclick = () => { d.querySelectorAll('.opt').forEach(x => x.disabled = true); const right = i === ok; b.classList.add(right ? 'ok' : 'bad');
+        if (!right) d.querySelectorAll('.opt').forEach(x => { if (x.textContent === opts[ok]) x.classList.add('ok'); });
+        fb.innerHTML = `<b>${right ? 'Correcto.' : 'No es correcto.'}</b> ${why}` + (right ? '' : `<br><span class="rep">Repasa: C2 · M9 · ${cur} ${title} → ${part}</span>`); fb.classList.add('show');
+        answers[qi] = right; score(); };
+      d.appendChild(b); });
+    d.appendChild(fb); box.appendChild(d); });
+  score();
+}
+function score() { const n = Object.keys(answers).length, c = Object.values(answers).filter(Boolean).length, t = Q[cur][1].length;
+  const el = document.getElementById('score');
+  el.innerHTML = n < t ? `Respondidas ${n} de ${t}` : `<b>Resultado: ${c} de ${t}.</b> ${c === t ? '¡Excelente! Pasa a la siguiente lección.' : 'Repasa las partes indicadas y vuelve a intentarlo.'}<br><button class="reset" onclick="show()">Intentar de nuevo</button>`; }
+addEventListener('hashchange', show); show();
+</script>
+</body>
+</html>

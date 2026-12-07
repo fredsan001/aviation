@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preguntas C2-M10 · Maniobras básicas por instrumentos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#071226;--panel:#0d1d38;--line:rgba(79,216,255,.35);--cyan:#4fd8ff;--txt:#e8f0fb;--mut:#a9bdd8;--green:#22c55e;--red:#ef4444}
+*{box-sizing:border-box}body{margin:0;background:var(--navy);color:var(--txt);font-family:Inter,system-ui,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:20px 16px 40px}
+.code{font-size:13px;font-weight:700;letter-spacing:.12em;color:var(--cyan)}h1{margin:4px 0 14px;font-size:26px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+nav a{padding:10px 14px;border-radius:999px;border:1px solid var(--line);color:var(--txt);text-decoration:none;font-weight:700;font-size:14px;min-height:44px;display:inline-flex;align-items:center}
+nav a[aria-current=page]{background:var(--cyan);color:var(--navy);border-color:var(--cyan)}
+.q{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
+.q h2{font-size:17px;margin:0 0 12px;line-height:1.4}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;padding:12px 14px;min-height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.04);color:var(--txt);font:600 15px Inter;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--cyan)}
+.opt.ok{background:rgba(34,197,94,.18);border-color:var(--green)}.opt.bad{background:rgba(239,68,68,.18);border-color:var(--red)}
+.fb{display:none;margin-top:10px;font-size:14px;line-height:1.5;color:var(--mut)}.fb.show{display:block}.fb b{color:var(--txt)}
+.rep{display:inline-block;margin-top:6px;padding:4px 10px;border-radius:999px;background:rgba(34,197,94,.15);color:#86efac;font-weight:700;font-size:13px}
+.score{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;font-size:16px}
+button.reset{margin-top:10px;min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--cyan);color:var(--navy);font:800 15px Inter;cursor:pointer}
+footer{text-align:right;color:var(--mut);font-size:12px;margin-top:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="code">C2 · M10 · MANIOBRAS BÁSICAS POR INSTRUMENTOS</div>
+  <h1 id="h">Preguntas</h1>
+  <nav id="nav" aria-label="Lecciones"></nav>
+  <div id="qs"></div>
+  <div class="score" id="score" aria-live="polite"></div>
+  <footer>Maniobras · Piloto en USA · Freddy Sandoval</footer>
+</div>
+<script>
+const Q = {"L1": ["Recto y nivelado por instrumentos", [["¿Qué instrumento es el centro del barrido?", ["El altímetro", "El indicador de actitud", "El velocímetro", "La brújula"], 1, "El indicador de actitud es el nuevo horizonte y el centro del barrido en estrella.", "Video + Teoría"], ["¿Cuáles son los instrumentos de control?", ["Altímetro y VSI", "Actitud y potencia", "Rumbo y coordinador", "Velocímetro y brújula"], 1, "Actitud y potencia: ahí haces los cambios.", "Video + Teoría"], ["¿Qué tolerancia de altitud pide el ACS de piloto privado en las maniobras por instrumentos?", ["± 100 ft", "± 200 ft", "± 300 ft", "± 50 ft"], 1, "PA.VIII: altitud ± 200 ft.", "Teoría"], ["¿Cuántas horas de entrenamiento por instrumentos pide 61.109 para la licencia de piloto privado?", ["1 h", "3 h", "5 h", "10 h"], 1, "61.109(a)(3): 3 horas con instructor.", "Video + Teoría"], ["¿Qué es la fijación?", ["Mirar solo un instrumento y olvidar los demás", "Compensar el avión", "Mirar afuera", "Usar el barrido en estrella"], 0, "La fijación es el error de quedarte mirando un solo instrumento.", "Video"]]], "L2": ["Ascensos a velocidad constante", [["Durante un ascenso a velocidad constante, ¿cuál es el instrumento principal para el cabeceo?", ["El altímetro", "El velocímetro", "El VSI", "La brújula"], 1, "Con la potencia fija, el velocímetro dice si el cabeceo es el correcto.", "Video + Teoría"], ["Si en el ascenso el velocímetro marca más rápido de lo que quieres, ¿qué haces?", ["Bajo la nariz", "Subo un poco la nariz", "Reduzco la potencia", "Bajo los flaps"], 1, "Más rápido → sube un poco la nariz.", "Video"], ["Subiendo a 700 ft/min, ¿cuándo empiezas a nivelar?", ["Al llegar", "70 ft antes", "300 ft antes", "700 ft antes"], 1, "Regla del 10 %: 70 ft antes.", "Video + Teoría"], ["Al nivelar, ¿cuál es el orden correcto?", ["Potencia → actitud", "Actitud → acelera → potencia → compensa", "Compensa → potencia → actitud", "Flaps → potencia"], 1, "Primero la actitud, deja que acelere, luego reduce la potencia y compensa.", "Video"], ["¿Qué tolerancia de velocidad pide el ACS?", ["± 5 kt", "± 10 kt", "± 15 kt", "± 20 kt"], 1, "PA.VIII.B: ± 10 kt.", "Teoría"]]], "L3": ["Descensos a velocidad constante", [["Para empezar un descenso a velocidad constante, ¿qué haces?", ["Subo la nariz", "Reduzco la potencia y bajo un poco la nariz", "Bajo los flaps completos", "Apago la mezcla"], 1, "Reducir la potencia y ajustar la actitud para mantener la velocidad.", "Video + Teoría"], ["Con la velocidad constante, ¿qué controla la velocidad vertical?", ["El compensador", "La potencia", "Los flaps", "El rumbo"], 1, "Con la velocidad fija, la potencia controla cuánto bajas.", "Video"], ["Bajando a 500 ft/min, ¿cuándo empiezas a nivelar?", ["50 ft antes", "200 ft antes", "500 ft antes", "Al llegar"], 0, "Regla del 10 %: 50 ft antes.", "Video + Teoría"], ["Al nivelar desde un descenso, ¿qué agregas mientras subes la nariz?", ["Flaps", "Potencia de crucero", "Calefacción", "Nada"], 1, "Potencia de crucero al mismo tiempo que la actitud de nivel.", "Video"], ["¿Qué tolerancia de rumbo pide el ACS en estas maniobras?", ["± 5°", "± 10°", "± 20°", "± 30°"], 2, "PA.VIII.C: rumbo ± 20°.", "Teoría"]]], "L4": ["Virajes a rumbos", [["¿Cuántos grados por segundo gira un viraje estándar?", ["1°", "2°", "3°", "5°"], 2, "Régimen estándar: 3° por segundo.", "Video + Teoría"], ["¿Cuánto tarda un giro de 180° a régimen estándar?", ["30 s", "1 minuto", "2 minutos", "3 minutos"], 1, "180° ÷ 3°/s = 60 s.", "Video"], ["A 100 kt, ¿qué inclinación aproximada da un viraje estándar?", ["5°", "17°", "30°", "45°"], 1, "100 ÷ 10 + 7 = 17°.", "Video + Teoría"], ["Con 17° de inclinación, ¿cuántos grados antes del rumbo empiezas a salir?", ["≈ 2°", "≈ 8°", "≈ 17°", "≈ 30°"], 1, "La mitad de la inclinación: unos 8°.", "Video"], ["¿Qué tolerancia de salida en el rumbo pide el ACS en los virajes a rumbos?", ["± 5°", "± 10°", "± 20°", "± 30°"], 1, "PA.VIII.D: salir en el rumbo ± 10°.", "Teoría"]]], "L5": ["Recuperación de actitudes anormales", [["Nariz arriba y velocidad bajando: ¿qué haces primero?", ["Reducir potencia", "Agregar potencia", "Subir más la nariz", "Bajar los flaps"], 1, "Nariz arriba: potencia → nariz abajo → alas niveladas.", "Video + Teoría"], ["Nariz abajo y velocidad subiendo: ¿qué haces primero?", ["Agregar potencia", "Reducir potencia", "Subir la nariz", "Nada"], 1, "Nariz abajo: potencia reducida → alas → nariz.", "Video + Teoría"], ["En la recuperación con nariz abajo, ¿por qué nivelas las alas antes de subir la nariz?", ["Para ahorrar combustible", "Para no apretar la espiral ni cargar la estructura", "Para que la bola se centre", "No importa el orden"], 1, "Con las alas inclinadas, subir la nariz aprieta el viraje y aumenta la carga.", "Video"], ["¿Qué instrumentos te dicen primero si es nariz arriba o abajo?", ["Brújula y reloj", "Indicador de actitud y velocímetro", "Tacómetro y amperímetro", "Solo el altímetro"], 1, "La actitud y la tendencia de la velocidad.", "Teoría"], ["¿Qué pide el ACS en esta tarea?", ["Recuperar despacio", "Recuperar rápido, en el orden correcto y coordinado", "Pedir ayuda a ATC", "Bajar los flaps"], 1, "PA.VIII.E: reconocer y recuperar con prontitud y en el orden correcto.", "Teoría"]]], "L6": ["Radio, navegación y vectores de ATC", [["Si entras sin querer en una nube, ¿qué haces primero?", ["Llamar por radio", "Volar el avión: actitud nivelada por instrumentos", "Bajar rápido", "Cambiar de tanque"], 1, "Primero vuela el avión; después navega y comunica.", "Video + Teoría"], ["¿Qué maniobra te saca normalmente por donde entraste?", ["Viraje escarpado de 360°", "Viraje estándar de 180°", "Ascenso a VX", "Resbale"], 1, "Un viraje estándar de 180° (1 minuto).", "Video"], ["¿Qué frecuencia de emergencia puedes usar?", ["118.0", "121.5", "122.8", "126.7"], 1, "121.5 MHz es la frecuencia de emergencia.", "Teoría"], ["¿Qué código de transponder indica emergencia?", ["1200", "7500", "7600", "7700"], 3, "7700 = emergencia (7600 falla de radio, 7500 interferencia ilícita).", "Video + Teoría"], ["Cuando ATC te da un rumbo, ¿qué haces?", ["Lo ignoro si no lo entiendo", "Lo colaciono y lo cumplo con un viraje estándar", "Pido otro", "Bajo a ver el suelo"], 1, "Colacionar y cumplir, manteniendo la altitud asignada.", "Video"]]]};
+const keys = Object.keys(Q);
+function shuffle(a, seed) { const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647; const b = a.map((x, i) => [x, i]); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; }
+let cur, answers;
+function show() {
+  cur = keys.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'L1'; answers = {};
+  const [title, qs] = Q[cur];
+  document.getElementById('h').textContent = `${cur} · ${title}`;
+  document.getElementById('nav').innerHTML = keys.map(k => `<a href="#${k}" ${k === cur ? 'aria-current="page"' : ''}>${k} · ${Q[k][0]}</a>`).join('');
+  const box = document.getElementById('qs'); box.innerHTML = '';
+  qs.forEach(([text, opts, ok, why, part], qi) => {
+    const d = document.createElement('div'); d.className = 'q';
+    d.innerHTML = `<h2>${qi + 1}. ${text}</h2>`;
+    const fb = document.createElement('div'); fb.className = 'fb';
+    shuffle(opts, 7 + qi * 31 + cur.charCodeAt(1) * 13).forEach(([o, i]) => { const b = document.createElement('button'); b.className = 'opt'; b.textContent = o;
+      b.onclick = () => { d.querySelectorAll('.opt').forEach(x => x.disabled = true); const right = i === ok; b.classList.add(right ? 'ok' : 'bad');
+        if (!right) d.querySelectorAll('.opt').forEach(x => { if (x.textContent === opts[ok]) x.classList.add('ok'); });
+        fb.innerHTML = `<b>${right ? 'Correcto.' : 'No es correcto.'}</b> ${why}` + (right ? '' : `<br><span class="rep">Repasa: C2 · M10 · ${cur} ${title} → ${part}</span>`); fb.classList.add('show');
+        answers[qi] = right; score(); };
+      d.appendChild(b); });
+    d.appendChild(fb); box.appendChild(d); });
+  score();
+}
+function score() { const n = Object.keys(answers).length, c = Object.values(answers).filter(Boolean).length, t = Q[cur][1].length;
+  const el = document.getElementById('score');
+  el.innerHTML = n < t ? `Respondidas ${n} de ${t}` : `<b>Resultado: ${c} de ${t}.</b> ${c === t ? '¡Excelente! Pasa a la siguiente lección.' : 'Repasa las partes indicadas y vuelve a intentarlo.'}<br><button class="reset" onclick="show()">Intentar de nuevo</button>`; }
+addEventListener('hashchange', show); show();
+</script>
+</body>
+</html>

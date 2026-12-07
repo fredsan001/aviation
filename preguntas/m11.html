@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preguntas C2-M11 · Travesías (cross-country)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#071226;--panel:#0d1d38;--line:rgba(79,216,255,.35);--cyan:#4fd8ff;--txt:#e8f0fb;--mut:#a9bdd8;--green:#22c55e;--red:#ef4444}
+*{box-sizing:border-box}body{margin:0;background:var(--navy);color:var(--txt);font-family:Inter,system-ui,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:20px 16px 40px}
+.code{font-size:13px;font-weight:700;letter-spacing:.12em;color:var(--cyan)}h1{margin:4px 0 14px;font-size:26px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+nav a{padding:10px 14px;border-radius:999px;border:1px solid var(--line);color:var(--txt);text-decoration:none;font-weight:700;font-size:14px;min-height:44px;display:inline-flex;align-items:center}
+nav a[aria-current=page]{background:var(--cyan);color:var(--navy);border-color:var(--cyan)}
+.q{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
+.q h2{font-size:17px;margin:0 0 12px;line-height:1.4}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;padding:12px 14px;min-height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.04);color:var(--txt);font:600 15px Inter;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--cyan)}
+.opt.ok{background:rgba(34,197,94,.18);border-color:var(--green)}.opt.bad{background:rgba(239,68,68,.18);border-color:var(--red)}
+.fb{display:none;margin-top:10px;font-size:14px;line-height:1.5;color:var(--mut)}.fb.show{display:block}.fb b{color:var(--txt)}
+.rep{display:inline-block;margin-top:6px;padding:4px 10px;border-radius:999px;background:rgba(34,197,94,.15);color:#86efac;font-weight:700;font-size:13px}
+.score{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;font-size:16px}
+button.reset{margin-top:10px;min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--cyan);color:var(--navy);font:800 15px Inter;cursor:pointer}
+footer{text-align:right;color:var(--mut);font-size:12px;margin-top:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="code">C2 · M11 · TRAVESÍAS (CROSS-COUNTRY)</div>
+  <h1 id="h">Preguntas</h1>
+  <nav id="nav" aria-label="Lecciones"></nav>
+  <div id="qs"></div>
+  <div class="score" id="score" aria-live="polite"></div>
+  <footer>Maniobras · Piloto en USA · Freddy Sandoval</footer>
+</div>
+<script>
+const Q = {"L1": ["El log de navegación en vuelo", [["¿Qué es el pilotaje?", ["Volar con el piloto automático", "Navegar reconociendo el terreno con la carta", "Volar solo con el GPS", "Calcular el peso y balance"], 1, "Pilotaje = reconocer puntos del terreno en la carta seccional.", "Video + Teoría"], ["¿Qué es la navegación a estima?", ["Volar un rumbo calculado y medir el tiempo", "Seguir a otro avión", "Volar por instrumentos", "Usar solo el VOR"], 0, "Dead reckoning: rumbo calculado con el viento, velocidad y tiempo.", "Video"], ["Según el ACS, ¿a qué distancia de la ruta debes mantenerte?", ["1 NM", "3 NM", "5 NM", "10 NM"], 1, "PA.VI.A: a 3 NM o menos de la ruta planeada.", "Video + Teoría"], ["¿Con qué diferencia de tiempo debes llegar a cada punto de control según el ACS?", ["± 1 min", "± 3 min", "± 5 min", "± 10 min"], 2, "PA.VI.A: ± 5 minutos de la ETA.", "Teoría"], ["¿Cuál es la reserva mínima de combustible VFR de día (91.151)?", ["15 min", "30 min", "45 min", "60 min"], 1, "De día, 30 min; de noche, 45 min.", "Teoría"]]], "L2": ["Sistemas de navegación y radar", [["Si la aguja del CDI está a la izquierda, ¿dónde está el curso?", ["A tu derecha", "A tu izquierda", "Detrás de ti", "Justo debajo"], 1, "La aguja muestra dónde está el curso: gira hacia ella.", "Video + Teoría"], ["¿Para qué sirve la bandera TO/FROM?", ["Para la altitud", "Para saber si vas hacia la estación o te alejas", "Para el combustible", "Para la frecuencia"], 1, "TO = hacia la estación; FROM = alejándote.", "Video"], ["Antes de usar un VOR, ¿qué haces?", ["Lo identificas por su código Morse", "Apagas el GPS", "Llamas a la torre", "Nada"], 0, "Sintonizar e identificar (Morse) para confirmar que es la estación correcta y que funciona.", "Video + Teoría"], ["¿Qué es flight following?", ["Un plan de vuelo IFR", "Avisos de tránsito del radar para vuelos VFR", "Seguir a otro avión", "Un tipo de GPS"], 1, "Servicio de radar que da avisos de tránsito en VFR.", "Video"], ["Con flight following, ¿quién es responsable de ver y evitar el tránsito?", ["El controlador", "Tú, el piloto", "El otro avión", "Nadie"], 1, "El piloto sigue siendo responsable de ver y evitar.", "Teoría"]]], "L3": ["Aeropuertos con torre y espacio aéreo", [["¿Qué necesitas para entrar a espacio aéreo Clase D?", ["Autorización explícita", "Comunicación de dos vías con la torre", "Plan de vuelo IFR", "Nada"], 1, "Clase D: comunicación de dos vías (te contestan con tu matrícula).", "Video + Teoría"], ["¿Qué necesitas para entrar a espacio aéreo Clase B?", ["Comunicación de dos vías", "Autorización explícita de ATC", "Solo el transponder", "Avisar por la frecuencia común"], 1, "Clase B: «cleared into the Class Bravo».", "Video + Teoría"], ["En vuelo, la torre te muestra una luz verde fija. ¿Qué significa?", ["Regresa para aterrizar", "Autorizado a aterrizar", "Cede el paso", "Aeropuerto inseguro"], 1, "Verde fija en vuelo: autorizado a aterrizar.", "Video"], ["En vuelo, luz roja intermitente significa:", ["Autorizado a aterrizar", "Aeropuerto inseguro: no aterrices", "Sigue en circuito", "Regresa al punto de partida"], 1, "Roja intermitente en vuelo: aeropuerto inseguro.", "Video + Teoría"], ["¿Qué código de transponder usas con falla de comunicaciones?", ["1200", "7500", "7600", "7700"], 2, "7600 = falla de radio.", "Video + Teoría"]]], "L4": ["Desvío a un alterno", [["Al decidir desviarte, ¿qué haces primero?", ["Calcular todo con precisión", "Girar hacia el alterno enseguida", "Llamar a la escuela", "Subir 2000 ft"], 1, "Primero gira; luego calcula y ajusta.", "Video + Teoría"], ["A 90 kt, ¿cuántas millas náuticas haces por minuto?", ["1", "1.5", "2", "3"], 1, "90 kt ÷ 60 = 1.5 NM por minuto.", "Video"], ["A 120 kt, ¿cuánto tardas en recorrer 20 NM?", ["5 min", "10 min", "15 min", "20 min"], 1, "120 kt = 2 NM/min → 20 NM en 10 min.", "Teoría"], ["¿Qué tolerancia de rumbo pide el ACS en el desvío?", ["± 5°", "± 10°", "± 15°", "± 30°"], 2, "PA.VI.C: rumbo ± 15°.", "Teoría"], ["¿Cuál es una buena razón para desviarte?", ["El tiempo en destino está empeorando", "Llegaste antes de lo previsto", "Quieres practicar el GPS", "El viento está en calma"], 0, "Tiempo, combustible o fallas son razones típicas.", "Video"]]], "L5": ["Procedimientos de piloto perdido", [["¿Para qué sirve subir cuando estás perdido?", ["Para gastar combustible", "Para ver más lejos y que el radar te vea mejor", "Para hacer un viraje escarpado", "No sirve"], 1, "Más altura = más alcance visual, de radio y de radar.", "Video + Teoría"], ["¿Qué significa \"Conserve\" en las 5 C?", ["Conservar la altitud", "Reducir la potencia para ahorrar combustible", "Guardar la carta", "Conservar la frecuencia"], 1, "Conserve: reduce la potencia para ahorrar combustible.", "Video"], ["¿Qué frecuencia de emergencia puedes usar?", ["121.5", "122.0", "118.7", "123.45"], 0, "121.5 MHz.", "Video + Teoría"], ["¿Cómo te ubica un VOR cuando estás perdido?", ["Con un solo radial", "Con dos radiales que se cruzan", "Con el Morse", "No sirve"], 1, "Dos radiales de VOR distintos se cruzan en tu posición.", "Video"], ["Si te queda poco combustible y sigues perdido, ¿qué haces?", ["Sigo buscando hasta encontrar mi destino", "Aterrizo en un aeropuerto o buen campo a tiempo", "Subo más", "Apago la radio"], 1, "Aterrizar a tiempo es más seguro que quedarse sin combustible.", "Teoría"]]], "L6": ["La travesía larga solo", [["¿Cuántas millas náuticas debe tener en total la travesía larga solo?", ["50 NM", "100 NM", "150 NM", "200 NM"], 2, "61.109(a)(5)(ii): 150 NM en total.", "Video + Teoría"], ["¿En cuántos puntos debes aterrizar en la travesía larga solo?", ["1", "2", "3", "5"], 2, "Aterrizajes completos en 3 puntos.", "Video"], ["¿Qué largo mínimo debe tener uno de los tramos?", ["Más de 25 NM", "Más de 50 NM en línea recta", "Más de 100 NM", "No hay mínimo"], 1, "Un tramo de más de 50 NM en línea recta.", "Video + Teoría"], ["¿Cuántas horas de travesía solo pide 61.109 en total?", ["3 h", "5 h", "10 h", "20 h"], 1, "5 horas de travesía solo.", "Teoría"], ["¿Qué regulación trata los endosos de travesía solo?", ["61.57", "61.87", "61.93", "91.151"], 2, "61.93: requisitos de travesía solo del alumno piloto.", "Teoría"]]]};
+const keys = Object.keys(Q);
+function shuffle(a, seed) { const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647; const b = a.map((x, i) => [x, i]); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; }
+let cur, answers;
+function show() {
+  cur = keys.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'L1'; answers = {};
+  const [title, qs] = Q[cur];
+  document.getElementById('h').textContent = `${cur} · ${title}`;
+  document.getElementById('nav').innerHTML = keys.map(k => `<a href="#${k}" ${k === cur ? 'aria-current="page"' : ''}>${k} · ${Q[k][0]}</a>`).join('');
+  const box = document.getElementById('qs'); box.innerHTML = '';
+  qs.forEach(([text, opts, ok, why, part], qi) => {
+    const d = document.createElement('div'); d.className = 'q';
+    d.innerHTML = `<h2>${qi + 1}. ${text}</h2>`;
+    const fb = document.createElement('div'); fb.className = 'fb';
+    shuffle(opts, 7 + qi * 31 + cur.charCodeAt(1) * 13).forEach(([o, i]) => { const b = document.createElement('button'); b.className = 'opt'; b.textContent = o;
+      b.onclick = () => { d.querySelectorAll('.opt').forEach(x => x.disabled = true); const right = i === ok; b.classList.add(right ? 'ok' : 'bad');
+        if (!right) d.querySelectorAll('.opt').forEach(x => { if (x.textContent === opts[ok]) x.classList.add('ok'); });
+        fb.innerHTML = `<b>${right ? 'Correcto.' : 'No es correcto.'}</b> ${why}` + (right ? '' : `<br><span class="rep">Repasa: C2 · M11 · ${cur} ${title} → ${part}</span>`); fb.classList.add('show');
+        answers[qi] = right; score(); };
+      d.appendChild(b); });
+    d.appendChild(fb); box.appendChild(d); });
+  score();
+}
+function score() { const n = Object.keys(answers).length, c = Object.values(answers).filter(Boolean).length, t = Q[cur][1].length;
+  const el = document.getElementById('score');
+  el.innerHTML = n < t ? `Respondidas ${n} de ${t}` : `<b>Resultado: ${c} de ${t}.</b> ${c === t ? '¡Excelente! Pasa a la siguiente lección.' : 'Repasa las partes indicadas y vuelve a intentarlo.'}<br><button class="reset" onclick="show()">Intentar de nuevo</button>`; }
+addEventListener('hashchange', show); show();
+</script>
+</body>
+</html>

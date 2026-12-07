@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preguntas C2-M13 · Preparación para el examen práctico</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#071226;--panel:#0d1d38;--line:rgba(79,216,255,.35);--cyan:#4fd8ff;--txt:#e8f0fb;--mut:#a9bdd8;--green:#22c55e;--red:#ef4444}
+*{box-sizing:border-box}body{margin:0;background:var(--navy);color:var(--txt);font-family:Inter,system-ui,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:20px 16px 40px}
+.code{font-size:13px;font-weight:700;letter-spacing:.12em;color:var(--cyan)}h1{margin:4px 0 14px;font-size:26px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+nav a{padding:10px 14px;border-radius:999px;border:1px solid var(--line);color:var(--txt);text-decoration:none;font-weight:700;font-size:14px;min-height:44px;display:inline-flex;align-items:center}
+nav a[aria-current=page]{background:var(--cyan);color:var(--navy);border-color:var(--cyan)}
+.q{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
+.q h2{font-size:17px;margin:0 0 12px;line-height:1.4}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;padding:12px 14px;min-height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.04);color:var(--txt);font:600 15px Inter;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--cyan)}
+.opt.ok{background:rgba(34,197,94,.18);border-color:var(--green)}.opt.bad{background:rgba(239,68,68,.18);border-color:var(--red)}
+.fb{display:none;margin-top:10px;font-size:14px;line-height:1.5;color:var(--mut)}.fb.show{display:block}.fb b{color:var(--txt)}
+.rep{display:inline-block;margin-top:6px;padding:4px 10px;border-radius:999px;background:rgba(34,197,94,.15);color:#86efac;font-weight:700;font-size:13px}
+.score{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;font-size:16px}
+button.reset{margin-top:10px;min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--cyan);color:var(--navy);font:800 15px Inter;cursor:pointer}
+footer{text-align:right;color:var(--mut);font-size:12px;margin-top:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="code">C2 · M13 · PREPARACIÓN PARA EL EXAMEN PRÁCTICO</div>
+  <h1 id="h">Preguntas</h1>
+  <nav id="nav" aria-label="Lecciones"></nav>
+  <div id="qs"></div>
+  <div class="score" id="score" aria-live="polite"></div>
+  <footer>Maniobras · Piloto en USA · Freddy Sandoval</footer>
+</div>
+<script>
+const Q = {"L1": ["Requisitos, endosos e IACRA", [["¿Qué edad mínima necesitas para la licencia de piloto privado?", ["16 años", "17 años", "18 años", "21 años"], 1, "61.103: 17 años.", "Video + Teoría"], ["¿Por cuánto tiempo vale el examen teórico aprobado para presentar el práctico?", ["12 meses calendario", "24 meses calendario", "36 meses", "Para siempre"], 1, "61.39: aprobado en los últimos 24 meses calendario.", "Video + Teoría"], ["¿Cuántas horas de preparación con instructor pide 61.109 en los 2 meses calendario antes del examen?", ["1 h", "3 h", "5 h", "10 h"], 1, "3 horas de preparación.", "Video + Teoría"], ["¿Qué sistema se usa para la solicitud del examen?", ["IACRA", "ForeFlight", "Skool", "MedXPress"], 0, "IACRA, el sistema en línea de la FAA. (MedXPress es para el médico.)", "Video"], ["¿Cuántas horas totales pide 61.109(a) como mínimo?", ["20 h", "35 h", "40 h", "60 h"], 2, "40 horas: 20 con instructor y 10 solo, como mínimo.", "Teoría"]]], "L2": ["El examen oral con el DPE", [["¿Qué busca principalmente el DPE en el oral?", ["Respuestas de memoria", "Que tomes buenas decisiones y manejes el riesgo", "Que hables rápido", "Que sepas todas las frecuencias"], 1, "El ACS evalúa conocimiento, manejo del riesgo y habilidad.", "Video + Teoría"], ["¿Qué regulación trata el equipo inoperativo?", ["91.103", "91.205", "91.213", "61.57"], 2, "91.213: equipo inoperativo.", "Video + Teoría"], ["¿Qué regulación lista el equipo mínimo para volar VFR?", ["91.205", "91.151", "61.109", "91.3"], 0, "91.205: equipo e instrumentos requeridos.", "Teoría"], ["Si no sabes una respuesta en el oral, ¿qué haces?", ["Invento algo", "Lo digo y muestro dónde lo buscaría", "Cambio de tema", "Me retiro"], 1, "Saber dónde buscar es una respuesta válida.", "Video"], ["¿Qué significa PAVE?", ["Piloto, Avión, (en)Vironment/ambiente, presiones Externas", "Potencia, Altitud, Velocidad, Elevador", "Plan, Avisar, Volar, Esperar", "Ninguna"], 0, "PAVE: Pilot, Aircraft, enVironment, External pressures.", "Teoría"]]], "L3": ["El vuelo del checkride", [["¿Qué suele pedir el DPE durante los primeros tramos de la travesía?", ["Un viraje escarpado", "Un desvío a un alterno", "Un aterrizaje", "Un ascenso a 10 000 ft"], 1, "Es típico pedir un desvío después de los primeros tramos.", "Video + Teoría"], ["¿Qué haces antes de cada maniobra en el examen?", ["Nada", "Virajes de reconocimiento para despejar el área", "Apagar la radio", "Bajar los flaps"], 1, "Despejar el área es parte del estándar.", "Video"], ["¿Qué aterrizajes te pueden pedir?", ["Solo normal", "Normal, pista corta, pista blanda y motor y al aire", "Solo de pista corta", "Ninguno"], 1, "El ACS incluye normales, de pista corta, de pista blanda y motor y al aire.", "Video"], ["¿Qué es una buena actitud durante el vuelo del examen?", ["Callar y volar", "Explicar en voz alta lo que haces y por qué", "Apurarse", "No usar la lista de chequeo"], 1, "Explicar tus decisiones muestra tu manejo del riesgo.", "Video + Teoría"], ["Si cometes un error por una causa clara, ¿qué puede pasar?", ["Siempre repruebas", "El DPE puede pedir que repitas la maniobra", "Se termina el vuelo", "Nada importa"], 1, "El DPE puede permitir repetir una maniobra en ciertos casos.", "Teoría"]]], "L4": ["Errores que más reprueban", [["¿Cuál es la tolerancia de altitud en los virajes escarpados?", ["± 50 ft", "± 100 ft", "± 200 ft", "± 300 ft"], 1, "PA.V.A: ± 100 ft.", "Video"], ["En el aterrizaje de pista corta del ACS de privado, ¿dónde debes tocar?", ["En el punto o hasta 200 ft después", "A ± 400 ft", "En cualquier parte", "A ± 50 ft"], 0, "PA.IV.F: en el punto o hasta 200 ft después.", "Video"], ["Con una aproximación inestable, ¿qué haces?", ["Fuerzo el aterrizaje", "Motor y al aire", "Bajo más flaps", "Apago el motor"], 1, "Ir a motor y al aire es la decisión correcta.", "Video"], ["¿Cuál es un error de decisión que reprueba?", ["Usar la lista de chequeo", "Entrar a espacio aéreo sin autorización", "Despejar el área", "Ir a motor y al aire"], 1, "Entrar sin autorización o comunicación es una falta grave.", "Video"], ["¿Cuál es la mejor forma de prepararte?", ["Memorizar el oral", "Practicar con las tolerancias del ACS y hacer checkrides simulados", "Volar solo el día antes", "No practicar para no cansarte"], 1, "Práctica con estándares reales y simulacros.", "Video"]]], "L5": ["Checkride simulado: repaso final", [["¿Qué tolerancia de altitud piden las maniobras por instrumentos del ACS de privado?", ["± 100 ft", "± 200 ft", "± 50 ft", "± 300 ft"], 1, "PA.VIII: ± 200 ft.", "Video + Teoría"], ["¿Dónde debes tocar en el aterrizaje normal según el ACS de privado?", ["En los 200 ft después del punto", "En los 400 ft después del punto", "En cualquier parte", "Exactamente en el punto"], 1, "PA.IV.B: en los 400 ft después del punto (con la actitud correcta).", "Video"], ["¿Qué tolerancia de velocidad aplica en las aproximaciones?", ["± 5 kt", "+10 / −5 kt", "± 20 kt", "+5 / −10 kt"], 1, "Velocidades de aproximación y ascenso: +10/−5 kt.", "Video + Teoría"], ["En navegación, ¿a cuántas millas de la ruta debes mantenerte?", ["1 NM", "3 NM", "5 NM", "10 NM"], 1, "PA.VI.A: 3 NM.", "Teoría"], ["En vuelo lento, ¿qué tolerancia de velocidad pide el ACS?", ["± 10 kt", "+10 / −0 kt", "+5 / −5 kt", "± 20 kt"], 1, "PA.VII.A: +10/−0 kt (nunca por debajo).", "Teoría"]]]};
+const keys = Object.keys(Q);
+function shuffle(a, seed) { const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647; const b = a.map((x, i) => [x, i]); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; }
+let cur, answers;
+function show() {
+  cur = keys.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'L1'; answers = {};
+  const [title, qs] = Q[cur];
+  document.getElementById('h').textContent = `${cur} · ${title}`;
+  document.getElementById('nav').innerHTML = keys.map(k => `<a href="#${k}" ${k === cur ? 'aria-current="page"' : ''}>${k} · ${Q[k][0]}</a>`).join('');
+  const box = document.getElementById('qs'); box.innerHTML = '';
+  qs.forEach(([text, opts, ok, why, part], qi) => {
+    const d = document.createElement('div'); d.className = 'q';
+    d.innerHTML = `<h2>${qi + 1}. ${text}</h2>`;
+    const fb = document.createElement('div'); fb.className = 'fb';
+    shuffle(opts, 7 + qi * 31 + cur.charCodeAt(1) * 13).forEach(([o, i]) => { const b = document.createElement('button'); b.className = 'opt'; b.textContent = o;
+      b.onclick = () => { d.querySelectorAll('.opt').forEach(x => x.disabled = true); const right = i === ok; b.classList.add(right ? 'ok' : 'bad');
+        if (!right) d.querySelectorAll('.opt').forEach(x => { if (x.textContent === opts[ok]) x.classList.add('ok'); });
+        fb.innerHTML = `<b>${right ? 'Correcto.' : 'No es correcto.'}</b> ${why}` + (right ? '' : `<br><span class="rep">Repasa: C2 · M13 · ${cur} ${title} → ${part}</span>`); fb.classList.add('show');
+        answers[qi] = right; score(); };
+      d.appendChild(b); });
+    d.appendChild(fb); box.appendChild(d); });
+  score();
+}
+function score() { const n = Object.keys(answers).length, c = Object.values(answers).filter(Boolean).length, t = Q[cur][1].length;
+  const el = document.getElementById('score');
+  el.innerHTML = n < t ? `Respondidas ${n} de ${t}` : `<b>Resultado: ${c} de ${t}.</b> ${c === t ? '¡Excelente! Pasa a la siguiente lección.' : 'Repasa las partes indicadas y vuelve a intentarlo.'}<br><button class="reset" onclick="show()">Intentar de nuevo</button>`; }
+addEventListener('hashchange', show); show();
+</script>
+</body>
+</html>
